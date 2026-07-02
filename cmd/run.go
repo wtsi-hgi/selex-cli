@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"fmt"
+	"selex-revenge/utils"
 
 	"github.com/spf13/cobra"
 )
@@ -43,6 +44,8 @@ var runCmd = &cobra.Command{
 		if cutoff != 50 && cutoff != 10 && cutoff != 0 {
 			panic("Cutoff must be 50 or 10")
 		}
+
+		utils.ReadGuideFile(guidePath, baseName)
 
 	},
 }
