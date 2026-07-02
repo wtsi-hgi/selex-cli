@@ -2,13 +2,12 @@ package utils
 
 import (
 	"bufio"
-	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 )
 
-func ReadGuideFile(guidePath, baseName string) {
+func ReadGuideFile(guidePath, baseName string) [][]string {
 	path := filepath.Join(guidePath, baseName+".txt")
 	file, _ := os.Open(path)
 	defer file.Close()
@@ -16,7 +15,7 @@ func ReadGuideFile(guidePath, baseName string) {
 	reader := bufio.NewReader(file)
 	tmp := ""
 	line := make([]string, 0)
-	lines := make([][]string, 0)
+	guideMap := make([][]string, 0)
 	for {
 		r, _, err := reader.ReadRune()
 		if err == io.EOF {
@@ -26,8 +25,11 @@ func ReadGuideFile(guidePath, baseName string) {
 
 		switch char {
 		case "\n":
-			line = append(line, tmp)
-			lines = append(lines, line)
+			if len(tmp) > 0 {
+				line = append(line, tmp)
+				tmp = ""
+			}
+			guideMap = append(guideMap, line)
 			line = make([]string, 0)
 		case " ":
 			if len(tmp) > 0 {
@@ -46,6 +48,6 @@ func ReadGuideFile(guidePath, baseName string) {
 		}
 	}
 
-	fmt.Println(lines)
+	return guideMap
 
 }

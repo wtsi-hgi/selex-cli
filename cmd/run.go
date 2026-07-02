@@ -45,7 +45,8 @@ var runCmd = &cobra.Command{
 			panic("Cutoff must be 50 or 10")
 		}
 
-		utils.ReadGuideFile(guidePath, baseName)
+		guide := utils.ReadGuideFile(guidePath, baseName)
+		fmt.Println("guide:", guide)
 
 	},
 }
