@@ -6,6 +6,7 @@ package cmd
 import (
 	"fmt"
 	"selex-revenge/utils"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -45,8 +46,54 @@ var runCmd = &cobra.Command{
 			panic("Cutoff must be 50 or 10")
 		}
 
+		cycleStart := 1
+		cycleEnd := 0
+
+		switch readCycle {
+		case "all":
+			cycleStart = 4
+			cycleEnd = 0
+		case "all3":
+			cycleStart = 3
+			cycleEnd = 0
+		case "ciona":
+			cycleStart = 7
+			cycleEnd = 0
+		case "ciona57":
+			cycleStart = 7
+			cycleEnd = 4
+		case "chip_all":
+			cycleStart = 4
+			cycleEnd = 0
+		}
+
 		guide := utils.ReadGuideFile(guidePath, baseName)
 		fmt.Println("guide:", guide)
+
+		motifColumns := 1
+		if guide[0][0] != "GROUP" {
+			motifColumns = 2
+			if len(guide[0]) >= 30 {
+				motifColumns = 3
+			}
+		}
+
+		for cycleIdx := cycleStart; cycleIdx > cycleEnd; cycleIdx-- {
+			for _, row := range guide {
+				if row[0] == "GROUP" {
+					break
+				}
+
+				for col := 0; col < motifColumns; col++ {
+					for unique := 0; unique < 2; unique++ {
+						if strings.HasPrefix(row[2], "CIP") && unique == 1 {
+							break
+						}
+
+					}
+				}
+			}
+		}
 
 	},
 }
