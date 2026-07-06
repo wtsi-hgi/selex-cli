@@ -5,7 +5,9 @@ package cmd
 
 import (
 	"fmt"
+	"path"
 	"selex-revenge/utils"
+	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -23,6 +25,8 @@ var autoseedOverwrite bool
 var automodelOverwrite bool
 var cutoff int
 var order []string
+
+var chipCycle = [4]string{"7b3", "6b3", "5b3", "4"}
 
 var baseName string
 
@@ -80,15 +84,36 @@ var runCmd = &cobra.Command{
 
 		for cycleIdx := cycleStart; cycleIdx > cycleEnd; cycleIdx-- {
 			for _, row := range guide {
-				if row[0] == "GROUP" {
-					break
-				}
-
-				for col := 0; col < motifColumns; col++ {
+				for colOffset := 0; colOffset < motifColumns; colOffset++ {
+					if row[0] == "GROUP" {
+						break
+					}
 					for unique := 0; unique < 2; unique++ {
-						if strings.HasPrefix(row[2], "CIP") && unique == 1 {
+						colOffset = 7 * colOffset
+
+						q := query{
+							name:    row[0+colOffset],
+							qType:   row[1+colOffset],
+							barcode: row[2+colOffset],
+							batch:   row[3+colOffset],
+							seed:    row[4+colOffset],
+							mul:     row[5+colOffset],
+							cycle:   row[6+colOffset],
+							f1:      row[7+colOffset],
+							f2:      row[8+colOffset],
+							f3:      row[9+colOffset],
+						}
+
+						if strings.HasPrefix(q.barcode, "CIP") && unique == 1 {
 							break
 						}
+
+						q.parseCycle(cycleIdx, unique == 1)
+						q.parseFileNames()
+						q.parseRandomLength()
+
+						q.buildRandomLengthOptions()
+						fmt.Println(q)
 
 					}
 				}
@@ -97,6 +122,125 @@ var runCmd = &cobra.Command{
 
 	},
 }
+
+type query struct {
+	name    string
+	qType   string
+	barcode string
+	batch   string
+	seed    string
+	mul     string
+	cycle   string
+	f1      string
+	f2      string
+	f3      string
+
+	backCycle string
+
+	filenameBase  string
+	spacekOutBase string
+	sigFile       string
+	sigUnique     string
+	bakFile       string
+	bakUnique     string
+	randomLength  string
+
+	randomLengthOptionsKS []string
+	randomLengthOptionsAS []string
+}
+
+func (q *query) parseCycle(cycleIdx int, unique bool) {
+	if readCycle == "chip_all" {
+		q.cycle = chipCycle[cycleIdx-1]
+	} else if readCycle != "guide" {
+		q.cycle = strconv.Itoa(cycleIdx)
+	}
+
+	if strings.Contains("u", q.cycle) {
+		q.cycle = strings.Replace(q.cycle, "u", "", -1)
+	}
+
+	if strings.Contains("b", q.cycle) {
+		tmp := strings.Split(q.cycle, "b")
+		q.cycle = tmp[0]
+		q.backCycle = tmp[1]
+		q.filenameBase = q.barcode + q.batch + q.cycle + "b" + q.backCycle
+	} else {
+		q.filenameBase = q.barcode + q.batch + q.cycle
+	}
+	q.spacekOutBase = q.barcode + q.batch + q.cycle
+
+	if unique {
+		q.filenameBase += "u"
+		q.spacekOutBase += "u"
+	}
+}
+
+func (q *query) parseFileNames() {
+	q.sigFile = q.barcode + q.batch + q.cycle + "_sig.seq"
+	q.sigUnique = q.barcode + q.batch + q.cycle + "u_sig.seq"
+
+	if q.backCycle == "" || q.backCycle == "0" {
+		q.bakFile = q.barcode + q.backCycle + "_sig.seq"
+		q.bakUnique = q.barcode + q.backCycle + "u_sig.seq"
+	} else if q.backCycle == "-" {
+		q.bakFile = "Empty.seq"
+		q.bakUnique = "Empty.seq"
+	} else {
+		q.bakFile = q.barcode + q.batch + q.backCycle + "_sig.seq"
+		q.bakUnique = q.barcode + q.batch + q.backCycle + "u_sig.seq"
+	}
+}
+
+func (q *query) parseRandomLength() {
+	nPos := strings.Index(q.barcode, "N")
+	if nPos < 2 || nPos-2+3 > len(q.barcode) {
+		panic("No nPos found. Can not compute random length")
+	} else {
+		q.randomLength = q.barcode[nPos-2 : nPos-2+3]
+	}
+}
+
+func (q *query) buildRandomLengthOptions() {
+
+	q.randomLengthOptionsKS = append(q.randomLengthOptionsKS, "-"+q.randomLength)
+	q.randomLengthOptionsAS = append(q.randomLengthOptionsAS, "-"+q.randomLength)
+
+	if q.batch == "CEX" && strings.HasPrefix(q.barcode, "CIP") {
+		q.randomLengthOptionsAS = append(q.randomLengthOptionsAS, "-mono")
+	}
+
+	if strings.Contains(q.f1+q.f2+q.f3, "oligo=Bisulfite;") {
+		q.randomLengthOptionsAS = append(q.randomLengthOptionsAS, "-lim=F")
+
+	}
+
+	if strings.Contains(q.f1+q.f2+q.f3, "oligo=RNA;") {
+		q.randomLengthOptionsAS = append(q.randomLengthOptionsAS, "-rna")
+		q.randomLengthOptionsAS = append(q.randomLengthOptionsAS, "-lim=R")
+	}
+}
+
+func (q query) sigFullPath() string {
+	return path.Join(dataPath, "sequence", q.sigFile)
+}
+
+func (q query) sigUniqueFullPath() string {
+	return path.Join(dataPath, "sequence", q.sigUnique)
+}
+
+func (q query) bakFullPath() string {
+	return path.Join(dataPath, "sequence", q.bakFile)
+}
+
+func (q query) bakUniqueFullPath() string {
+	return path.Join(dataPath, "sequence", q.bakUnique)
+}
+
+func kmerSpace()  {}
+func autoSeed8()  {}
+func autoSeed10() {}
+func autoModel()  {}
 
 func init() {
 	rootCmd.AddCommand(runCmd)
