@@ -4,7 +4,9 @@ Copyright © 2026 NAME HERE <EMAIL ADDRESS>
 package cmd
 
 import (
+	"errors"
 	"fmt"
+	"os"
 	"path"
 	"selex-revenge/utils"
 	"strconv"
@@ -25,6 +27,10 @@ var autoseedOverwrite bool
 var automodelOverwrite bool
 var cutoff int
 var order []string
+
+// Kmer args
+var emsa bool
+var kmerOption string
 
 var chipCycle = [4]string{"7b3", "6b3", "5b3", "4"}
 
@@ -113,7 +119,13 @@ var runCmd = &cobra.Command{
 						q.parseRandomLength()
 
 						q.buildRandomLengthOptions()
+
+						if kmerspaceRun {
+							q.kmerSpace(emsa, unique == 1)
+						}
+
 						fmt.Println(q)
+						fmt.Println(q.commands)
 
 					}
 				}
@@ -147,6 +159,8 @@ type query struct {
 
 	randomLengthOptionsKS []string
 	randomLengthOptionsAS []string
+
+	commands []string
 }
 
 func (q *query) parseCycle(cycleIdx int, unique bool) {
@@ -237,10 +251,62 @@ func (q query) bakUniqueFullPath() string {
 	return path.Join(dataPath, "sequence", q.bakUnique)
 }
 
-func kmerSpace()  {}
-func autoSeed8()  {}
-func autoSeed10() {}
-func autoModel()  {}
+func (q *query) kmerSpace(emsa, unique bool) {
+
+	kmsCutoff := 400
+	if !emsa {
+		kmsCutoff = 50000
+	}
+
+	kmerDirName := "kmerspace"
+	if kmerOption == "10" {
+		kmerDirName += "10"
+	}
+
+	outputFileName := q.filenameBase + "_sig.seq_Kmer_summary" + kmerOption + "to" + kmerOption + ".svg"
+	outputFilePath := path.Join(dataPath, "svg", kmerDirName, outputFileName)
+
+	if _, err := os.Stat(outputFilePath); err == nil && !kmerOverwrite && !overwrite {
+		return
+	}
+
+	//TODO: add load sequence import (Seems to do de duplication through perl)
+
+	if !unique {
+		q.createKmsAutoCommand(strconv.Itoa(kmsCutoff), q.sigFile, q.bakFile, outputFileName)
+	} else {
+		q.createKmsAutoCommand(strconv.Itoa(kmsCutoff), q.sigUnique, q.bakUnique, outputFileName)
+	}
+}
+
+func (q *query) createKmsAutoCommand(kmsCutoff, sigFile, bakFile, outputFileName string) {
+	var loadFiles []string
+	if _, err := os.Stat(sigFile); errors.Is(err, os.ErrNotExist) {
+		fmt.Println("MISSING FILE:" + sigFile)
+	}
+	if _, err := os.Stat(bakFile); errors.Is(err, os.ErrNotExist) {
+		fmt.Println("MISSING FILE:" + bakFile)
+	}
+	loadFiles = append(loadFiles, sigFile)
+	loadFiles = append(loadFiles, bakFile)
+
+	// TODO: Skipped additional records besides this
+	q.commands = append(q.commands, strings.Join(
+		[]string{
+			"spacek40",
+			strings.Join(q.randomLengthOptionsKS, " "),
+			"-o=" + outputFileName,
+			bakFile,
+			sigFile,
+			kmerOption,
+			kmerOption,
+			kmsCutoff,
+		}, " "))
+}
+
+func (q *query) autoSeed8()  {}
+func (q *query) autoSeed10() {}
+func (q *query) autoModel()  {}
 
 func init() {
 	rootCmd.AddCommand(runCmd)
@@ -263,6 +329,11 @@ func init() {
 	runCmd.Flags().StringArrayVar(&order, "order", []string{"Mix"}, "")
 
 	runCmd.Flags().StringVar(&baseName, "batch-file", "", "")
+
+	//kmerspace args
+	runCmd.Flags().BoolVar(&emsa, "emsa", true, "")
+	runCmd.Flags().StringVar(&kmerOption, "kmer-option", "10", "")
+
 	err := runCmd.MarkFlagRequired("batch-file")
 	if err != nil {
 		panic("batch-file is required")
