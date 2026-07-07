@@ -33,6 +33,7 @@ var baseName string
 
 var guidePath = "/home/ubuntu/selex-20TB-volume/test/selex-guide"
 var dataPath = "/home/ubuntu/selex-20TB-volume/test/selex-data"
+var allCommands []string
 
 var runCmd = &cobra.Command{
 	Use:   "run",
@@ -73,7 +74,7 @@ var runCmd = &cobra.Command{
 		}
 
 		guide := utils.ReadGuideFile(guidePath, baseName)
-		fmt.Println("guide:", guide)
+		//fmt.Println("guide:", guide)
 
 		motifColumns := 1
 		if guide[0][0] != "GROUP" {
@@ -120,17 +121,17 @@ var runCmd = &cobra.Command{
 							q.kmerSpace(emsa, unique == 1)
 						}
 						if autoseedRun {
-							q.autoSeed8()
-							q.autoSeed10()
+							q.autoSeed(emsa, unique == 1, "8")
+							q.autoSeed(emsa, unique == 1, "10")
 						}
 
 						if automodelRun {
-							q.autoModel()
+							q.autoModel(emsa, unique == 1)
 						}
 
-						fmt.Println(q)
-						fmt.Println(q.sigFile, q.bakFile)
-						//fmt.Println(q.commands)
+						for _, c := range q.commands {
+							allCommands = append(allCommands, c)
+						}
 
 					}
 				}
@@ -299,22 +300,19 @@ func (q *query) kmerSpace(emsa, unique bool) {
 	//TODO: add load sequence import (Seems to do de duplication through perl)
 
 	if !unique {
-		q.createKmsAutoCommand(strconv.Itoa(kmsCutoff), q.sigFile, q.bakFile, outputFileName)
+		q.createKmsAutoCommand(strconv.Itoa(kmsCutoff), q.sigFullPath(), q.bakFullPath(), outputFileName)
 	} else {
-		q.createKmsAutoCommand(strconv.Itoa(kmsCutoff), q.sigUnique, q.bakUnique, outputFileName)
+		q.createKmsAutoCommand(strconv.Itoa(kmsCutoff), q.sigUniqueFullPath(), q.bakUniqueFullPath(), outputFileName)
 	}
 }
 
 func (q *query) createKmsAutoCommand(kmsCutoff, sigFile, bakFile, outputFileName string) {
-	var loadFiles []string
-	if utils.FileExists(sigFile) {
+	if !utils.FileExists(sigFile) {
 		fmt.Println("MISSING FILE:" + sigFile)
 	}
-	if utils.FileExists(bakFile) {
+	if !utils.FileExists(bakFile) {
 		fmt.Println("MISSING FILE:" + bakFile)
 	}
-	loadFiles = append(loadFiles, sigFile)
-	loadFiles = append(loadFiles, bakFile)
 
 	// TODO: Skipped additional records besides this
 	q.commands = append(q.commands, strings.Join(
@@ -330,9 +328,149 @@ func (q *query) createKmsAutoCommand(kmsCutoff, sigFile, bakFile, outputFileName
 		}, " "))
 }
 
-func (q *query) autoSeed8()  {}
-func (q *query) autoSeed10() {}
-func (q *query) autoModel()  {}
+func (q *query) autoSeed(emsa, unique bool, minSeedLength string) {
+	multiNomial := "1"
+	maxSeedLength := "10"
+	lengthCutoff := "0.35"
+	iupacCutoff := "-" // "0.5"
+	localMaxCutoffCount := strconv.Itoa(cutoff)
+	logoNumberCutoff := "100"
+	timeLimit := "3h"
+
+	if emsa {
+		logoNumberCutoff = "200"
+		timeLimit = "50h"
+	}
+
+	params := strings.Join([]string{
+		multiNomial,
+		minSeedLength,
+		maxSeedLength,
+		lengthCutoff,
+		iupacCutoff,
+		localMaxCutoffCount,
+	}, "_")
+
+	//outputFile1 := q.filenameBase + "_sig.seq_" + params + "_logo.svg"
+	outputFile2 := q.filenameBase + "_sig.seq_" + params + "_logos.svg"
+	dummyOutputFile2 := q.filenameBase + "_sig.seq_" + params + "_logos.txt"
+	//spacekOutputFile1 := outputFile1
+	//spacekOutputFile2 := outputFile2
+
+	//outputFile1Path := path.Join(dataPath, "svg", "totalauto_logos", outputFile1)
+	outputFile2Path := path.Join(dataPath, "svg", "totalauto_logos", outputFile2)
+	dummyOutputFile2Path := path.Join(dataPath, "svg", "totalauto_logos", dummyOutputFile2)
+	//spacekOutputFile1Path := path.Join(dataPath, "svg", "totalauto_logos", spacekOutputFile1)
+	//spacekOutputFile2Path := path.Join(dataPath, "svg", "totalauto_logos", spacekOutputFile2)
+
+	if (!utils.FileExists(outputFile2Path) && !utils.FileExists(dummyOutputFile2Path)) || autoseedOverwrite || overwrite {
+		if utils.FileExists(dummyOutputFile2Path) {
+			// Delete file
+		}
+
+		script := "totalautoseed4"
+		if emsa {
+			script = "totalautoseed_folds2"
+		}
+
+		file1 := q.bakFullPath()
+		file2 := q.sigFullPath()
+		if unique {
+			file1 = q.bakUniqueFullPath()
+			file2 = q.sigUniqueFullPath()
+		}
+
+		// TODO Only added to commands
+
+		q.commands = append(q.commands, strings.Join([]string{
+			"timeout",
+			timeLimit,
+			script,
+			strings.Join(q.randomLengthOptionsAS, " "),
+			file1,
+			file2,
+			multiNomial,
+			minSeedLength,
+			maxSeedLength,
+			lengthCutoff,
+			iupacCutoff,
+			localMaxCutoffCount,
+			logoNumberCutoff,
+		}, " "))
+	}
+
+}
+
+func (q *query) autoModel(emsa, unique bool) {
+	multiNomial := "1"
+	minSeedLength := "8"
+	maxSeedLength := "8"
+	lengthCutoff := "0.35"
+	iupacCutoff := "-"
+	localMaxCutoffCount := "500" // uses given cut of which can be only 50 or 10 but also replaces it with 500 at times
+	logoNumberCutoff := "50"
+	logoSimilarityCutoff := "0.1"
+	timeLimit := "1h"
+
+	if emsa {
+		logoNumberCutoff = "160"
+	}
+
+	params := strings.Join([]string{
+		multiNomial,
+		minSeedLength,
+		maxSeedLength,
+		lengthCutoff,
+		iupacCutoff,
+		localMaxCutoffCount,
+		logoNumberCutoff,
+		logoSimilarityCutoff,
+	}, "_")
+
+	//outputFile1 := q.filenameBase + "_sig.seq_" + params + "_logo.svg"
+	outputNameBase := q.filenameBase + "_sig.seq_" + params
+	outputFile2 := q.filenameBase + "_sig.seq_" + params + "_logos.svg"
+	dummyOutputFile2 := q.filenameBase + "_sig.seq_" + params + "_logos.txt"
+	//spacekOutputFile1 := outputFile1
+	//spacekOutputFile2 := outputFile2
+	logFile := q.filenameBase + "_sig.seq_" + params + "_log.txt"
+	//outputFile1Path := path.Join(dataPath, "svg", "totalautomodel", outputFile1)
+	// outputFile2Path := path.Join(dataPath, "svg", "totalautomodel", outputFile2)
+	dummyOutputFile2Path := path.Join(dataPath, "svg", "totalautomodel", dummyOutputFile2)
+
+	if (!utils.FileExists(outputFile2) && !utils.FileExists(dummyOutputFile2Path)) || automodelOverwrite || overwrite {
+		if utils.FileExists(dummyOutputFile2Path) {
+			// Delete file
+		}
+	}
+
+	file1 := q.bakFullPath()
+	file2 := q.sigFullPath()
+	if unique {
+		file1 = q.bakUniqueFullPath()
+		file2 = q.sigUniqueFullPath()
+	}
+
+	q.commands = append(q.commands, strings.Join([]string{
+		"timeout",
+		timeLimit,
+		"totalautomodel",
+		strings.Join(q.randomLengthOptionsAS, " "),
+		file1,
+		file2,
+		multiNomial,
+		minSeedLength,
+		maxSeedLength,
+		lengthCutoff,
+		iupacCutoff,
+		localMaxCutoffCount,
+		logoNumberCutoff,
+		logoSimilarityCutoff,
+		outputNameBase,
+		">",
+		logFile,
+	}, " "))
+}
 
 func (q *query) loadSequences(unique bool) {
 	if unique {
@@ -396,13 +534,13 @@ func init() {
 	runCmd.Flags().BoolVar(&autoseedOverwrite, "asow", false, "")
 	runCmd.Flags().BoolVar(&automodelOverwrite, "amow", false, "")
 
-	runCmd.Flags().IntVar(&cutoff, "cutoff", 0, "")
+	runCmd.Flags().IntVar(&cutoff, "cutoff", 50, "")
 	runCmd.Flags().StringArrayVar(&order, "order", []string{"Mix"}, "")
 
 	runCmd.Flags().StringVar(&baseName, "batch-file", "", "")
 
 	//kmerspace args
-	runCmd.Flags().BoolVar(&emsa, "emsa", true, "")
+	runCmd.Flags().BoolVar(&emsa, "emsa", false, "")
 	runCmd.Flags().StringVar(&kmerOption, "kmer-option", "10", "")
 
 	err := runCmd.MarkFlagRequired("batch-file")
