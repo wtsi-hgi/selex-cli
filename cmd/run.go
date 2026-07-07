@@ -4,9 +4,7 @@ Copyright © 2026 NAME HERE <EMAIL ADDRESS>
 package cmd
 
 import (
-	"errors"
 	"fmt"
-	"os"
 	"path"
 	"selex-revenge/utils"
 	"strconv"
@@ -122,6 +120,14 @@ var runCmd = &cobra.Command{
 
 						if kmerspaceRun {
 							q.kmerSpace(emsa, unique == 1)
+						}
+						if autoseedRun {
+							q.autoSeed8()
+							q.autoSeed10()
+						}
+
+						if automodelRun {
+							q.autoModel()
 						}
 
 						fmt.Println(q)
@@ -266,7 +272,7 @@ func (q *query) kmerSpace(emsa, unique bool) {
 	outputFileName := q.filenameBase + "_sig.seq_Kmer_summary" + kmerOption + "to" + kmerOption + ".svg"
 	outputFilePath := path.Join(dataPath, "svg", kmerDirName, outputFileName)
 
-	if _, err := os.Stat(outputFilePath); err == nil && !kmerOverwrite && !overwrite {
+	if utils.FileExists(outputFilePath) && !kmerOverwrite && !overwrite {
 		return
 	}
 
@@ -281,10 +287,10 @@ func (q *query) kmerSpace(emsa, unique bool) {
 
 func (q *query) createKmsAutoCommand(kmsCutoff, sigFile, bakFile, outputFileName string) {
 	var loadFiles []string
-	if _, err := os.Stat(sigFile); errors.Is(err, os.ErrNotExist) {
+	if utils.FileExists(sigFile) {
 		fmt.Println("MISSING FILE:" + sigFile)
 	}
-	if _, err := os.Stat(bakFile); errors.Is(err, os.ErrNotExist) {
+	if utils.FileExists(bakFile) {
 		fmt.Println("MISSING FILE:" + bakFile)
 	}
 	loadFiles = append(loadFiles, sigFile)
@@ -307,6 +313,10 @@ func (q *query) createKmsAutoCommand(kmsCutoff, sigFile, bakFile, outputFileName
 func (q *query) autoSeed8()  {}
 func (q *query) autoSeed10() {}
 func (q *query) autoModel()  {}
+
+func (q *query) loadSequences(unique bool) {
+
+}
 
 func init() {
 	rootCmd.AddCommand(runCmd)
