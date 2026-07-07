@@ -1,6 +1,3 @@
-/*
-Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-*/
 package cmd
 
 import (
@@ -117,6 +114,7 @@ var runCmd = &cobra.Command{
 						q.parseRandomLength()
 
 						q.buildRandomLengthOptions()
+						q.loadSequences(unique == 1)
 
 						if kmerspaceRun {
 							q.kmerSpace(emsa, unique == 1)
@@ -131,7 +129,8 @@ var runCmd = &cobra.Command{
 						}
 
 						fmt.Println(q)
-						fmt.Println(q.commands)
+						fmt.Println(q.sigFile, q.bakFile)
+						//fmt.Println(q.commands)
 
 					}
 				}
@@ -186,6 +185,11 @@ func (q *query) parseCycle(cycleIdx int, unique bool) {
 		q.backCycle = tmp[1]
 		q.filenameBase = q.barcode + q.batch + q.cycle + "b" + q.backCycle
 	} else {
+		atoi, err := strconv.Atoi(q.cycle)
+		if err != nil {
+			panic(err)
+		}
+		q.backCycle = strconv.Itoa(atoi - 1)
 		q.filenameBase = q.barcode + q.batch + q.cycle
 	}
 	q.spacekOutBase = q.barcode + q.batch + q.cycle
@@ -245,16 +249,32 @@ func (q query) sigFullPath() string {
 	return path.Join(dataPath, "sequence", q.sigFile)
 }
 
-func (q query) sigUniqueFullPath() string {
-	return path.Join(dataPath, "sequence", q.sigUnique)
-}
-
 func (q query) bakFullPath() string {
 	return path.Join(dataPath, "sequence", q.bakFile)
 }
 
+func (q query) sigUniqueFullPath() string {
+	return path.Join(dataPath, "sequence", q.sigUnique)
+}
+
 func (q query) bakUniqueFullPath() string {
 	return path.Join(dataPath, "sequence", q.bakUnique)
+}
+
+func (q query) sigFullInfoPath() string {
+	return path.Join(dataPath, "sequence_info", q.sigFile)
+}
+
+func (q query) bakFullInfoPath() string {
+	return path.Join(dataPath, "sequence_info", q.bakFile)
+}
+
+func (q query) sigUniqueInfoPath() string {
+	return path.Join(dataPath, "sequence_info", q.sigUnique)
+}
+
+func (q query) bakUniqueInfoPath() string {
+	return path.Join(dataPath, "sequence_info", q.bakUnique)
 }
 
 func (q *query) kmerSpace(emsa, unique bool) {
@@ -315,6 +335,47 @@ func (q *query) autoSeed10() {}
 func (q *query) autoModel()  {}
 
 func (q *query) loadSequences(unique bool) {
+	if unique {
+
+		if !utils.FileExists(q.bakUniqueFullPath()) && utils.FileExists(q.bakFullPath()) {
+			// Remove duplicate genes and create unique file
+			if _, err := utils.RemoveDuplicates(q.bakFullPath(), q.bakUniqueFullPath()); err != nil {
+				panic(err)
+			}
+		}
+
+		if !utils.FileExists(q.sigUniqueFullPath()) && utils.FileExists(q.sigFullPath()) {
+			// Remove duplicate genes and create unique file
+			if _, err := utils.RemoveDuplicates(q.sigFullPath(), q.sigUniqueFullPath()); err != nil {
+				panic(err)
+			}
+		}
+
+		q.populeteSeqInfoFile(q.sigUniqueFullPath(), q.sigUniqueInfoPath())
+		q.populeteSeqInfoFile(q.bakUniqueFullPath(), q.bakUniqueInfoPath())
+	} else {
+		q.populeteSeqInfoFile(q.sigFullPath(), q.sigFullInfoPath())
+		q.populeteSeqInfoFile(q.bakFullPath(), q.bakFullInfoPath())
+	}
+
+}
+
+func (q query) populeteSeqInfoFile(seqPath, seqInfoPath string) {
+	// Count lines of sig unique
+	// Write to sequence info the number of lines in file
+	// Set perms of file to 666
+	if utils.FileExists(seqPath) {
+		lenFile, err := utils.CountLines(seqPath)
+		if err != nil {
+			panic(err)
+		}
+
+		if err := utils.WriteFile(seqInfoPath, strconv.Itoa(lenFile)); err != nil {
+			panic(err)
+		}
+	} else {
+		fmt.Printf("WARNING: sequence file %s does not exist\n", seqPath)
+	}
 
 }
 
