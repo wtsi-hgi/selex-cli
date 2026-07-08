@@ -1,4 +1,4 @@
-module selex-revenge
+module asks-gen
 
 go 1.22.2
 
