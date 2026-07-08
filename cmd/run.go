@@ -3,7 +3,6 @@ package cmd
 import (
 	"asks-gen/scripts"
 	"asks-gen/utils"
-	"fmt"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -126,7 +125,6 @@ var runCmd = &cobra.Command{
 
 						for _, c := range q.Commands {
 							allCommands = append(allCommands, c)
-							fmt.Println(strings.Replace(c, "/home/ubuntu/selex-20TB-volume/test/selex-data/", "/var/www/php/data/", -1))
 						}
 
 					}
