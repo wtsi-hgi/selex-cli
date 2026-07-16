@@ -21,11 +21,11 @@ var similarLogoPosition = 100
 var unrefinedLogoPosition = 100
 
 func trimPfm(pfmBaseFile string, input []string, a, b string) {
-	flankLength := 0.1
-	pfmFileName := pfmBaseFile + "tmp.pfm"
-	pfmEnd := 0
-	pfmStart := 0
-	seedCols := 0
+	//flankLength := 0.1
+	//pfmFileName := pfmBaseFile + "tmp.pfm"
+	//pfmEnd := 0
+	//pfmStart := 0
+	//seedCols := 0
 	endTrim := 2
 
 	var negNumRegex = regexp.MustCompile(`-[0-9]*`)

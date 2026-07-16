@@ -1,8 +1,8 @@
 package cmd
 
 import (
+	"asks-gen/guide"
 	"asks-gen/scripts"
-	"asks-gen/utils"
 	"os"
 	"strings"
 
@@ -68,7 +68,7 @@ var runCmd = &cobra.Command{
 			cycleEnd = 0
 		}
 
-		guide := utils.ReadGuideFile(guidePath, baseName)
+		guide := guide.ReadGuideFile(guidePath, baseName)
 		//fmt.Println("guide:", guide)
 
 		motifColumns := 1
