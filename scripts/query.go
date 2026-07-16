@@ -351,6 +351,25 @@ func (q *Query) AutoModel(emsa, unique, automodelOverwrite bool) {
 		">",
 		logFile,
 	}, " "))
+
+	fmt.Println(q.Commands[len(q.Commands)-1])
+
+	TotalAutomodel(
+		strings.Join(q.randomLengthOptionsAS, " "),
+		file1,
+		file2,
+		multiNomial,
+		minSeedLength,
+		maxSeedLength,
+		lengthCutoff,
+		iupacCutoff,
+		localMaxCutoffCount,
+		logoNumberCutoff,
+		logoSimilarityCutoff,
+		outputNameBase,
+		logFile,
+	)
+
 }
 
 func (q *Query) LoadSequences(unique bool) {
