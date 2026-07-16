@@ -27,17 +27,23 @@ func CountLines(path string) (int, error) {
 	return count, nil
 }
 
-func WriteFile(path string, data string) error {
+func WriteFile(path string, data string) {
 	file, err := os.Create(path)
 	if err != nil {
-		return err
+		panic(err)
 	}
 	defer file.Close()
 	writer := bufio.NewWriter(file)
 	defer writer.Flush()
 	_, err = writer.Write([]byte(data))
 	if err != nil {
-		return err
+		panic(err)
 	}
-	return nil
+}
+
+func DeleteFile(path string) {
+	err := os.Remove(path)
+	if err != nil {
+		panic(err)
+	}
 }

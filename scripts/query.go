@@ -389,9 +389,7 @@ func (q Query) PopuleteSeqInfoFile(seqPath, seqInfoPath string) {
 			panic(err)
 		}
 
-		if err := utils.WriteFile(seqInfoPath, strconv.Itoa(lenFile)); err != nil {
-			panic(err)
-		}
+		utils.WriteFile(seqInfoPath, strconv.Itoa(lenFile))
 	} else {
 		fmt.Printf("WARNING: sequence file %s does not exist\n", seqPath)
 	}

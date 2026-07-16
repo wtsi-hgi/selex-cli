@@ -3,6 +3,7 @@ package cmd
 import (
 	"asks-gen/scripts"
 	"asks-gen/utils"
+	"os"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -126,6 +127,7 @@ var runCmd = &cobra.Command{
 						for _, c := range q.Commands {
 							allCommands = append(allCommands, c)
 						}
+						os.Exit(0)
 
 					}
 				}
