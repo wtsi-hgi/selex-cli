@@ -2,11 +2,9 @@ package guide
 
 import (
 	"encoding/csv"
-	"fmt"
 	"io"
 	"os"
 	"path/filepath"
-	"strings"
 )
 
 const guideExtension = ".txt"
@@ -38,10 +36,8 @@ func (p *Parser) Parse(name string) (*Guide, error) {
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 
-	guide := &Guide{}
-	guide.table = make([][]string, 0)
+	guide := NewGuide()
 
-	cols := 0
 	for {
 		record, err := reader.Read()
 		if err == io.EOF {
@@ -50,17 +46,12 @@ func (p *Parser) Parse(name string) (*Guide, error) {
 		if err != nil {
 			return nil, err
 		}
-		guide.table = append(guide.table, record)
-		if !strings.HasPrefix(record[0], "GROUP") {
-			if cols == 0 {
-				cols = len(record) // Length of header
-			} else if len(record) > cols {
-				return nil, fmt.Errorf("Column count mismatch")
-			}
+
+		err = guide.ParseRow(record)
+		if err != nil {
+			return nil, err
 		}
 	}
-
-	guide.calculateMotifColumns()
 
 	return guide, nil
 }
@@ -75,17 +66,43 @@ func (p *Parser) guidePath(name string) string {
 type Guide struct {
 	MotifColumns int
 	table        [][]string
+	headerParsed bool
+}
+
+// NewGuide creates a new Guide instance with default values.
+func NewGuide() *Guide {
+	return &Guide{
+		MotifColumns: 1,
+		table:        make([][]string, 0),
+	}
+}
+
+func (g *Guide) ParseRow(row []string) error {
+	g.calculateMotifColumns(row)
+
+	if row[0] == "GROUP" {
+		g.headerParsed = true
+		return nil
+	}
+
+	g.table = append(g.table, row)
+
+	return nil
 }
 
 // calculateMotifColumns determines number of motif columns.
-func (g *Guide) calculateMotifColumns() {
-	g.MotifColumns = 1
-	if !strings.HasPrefix(g.table[0][0], "GROUP") {
-		if len(g.table[0]) >= 20 {
-			g.MotifColumns = 2
-		}
-		if len(g.table[0]) >= 30 {
-			g.MotifColumns = 3
-		}
+func (g *Guide) calculateMotifColumns(header []string) {
+	if g.headerParsed {
+		return
+	}
+
+	if header[0] == "GROUP" {
+		return
+	}
+
+	if len(header) >= 20 {
+		g.MotifColumns = 2
+	} else if len(header) >= 30 {
+		g.MotifColumns = 3
 	}
 }
