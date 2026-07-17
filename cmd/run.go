@@ -2,9 +2,8 @@ package cmd
 
 import (
 	"asks-gen/guide"
-	"asks-gen/scripts"
-	"os"
-	"strings"
+	"errors"
+	"fmt"
 
 	"github.com/spf13/cobra"
 )
@@ -21,6 +20,7 @@ var autoseedOverwrite bool
 var automodelOverwrite bool
 var cutoff int
 var order []string
+var guideDir string
 
 // Kmer args
 var emsa bool
@@ -28,14 +28,13 @@ var kmerOption string
 
 var baseName string
 
-var guidePath = "/home/ubuntu/selex-20TB-volume/test/selex-guide"
-var allCommands []string
+// var allCommands []string
 
 var runCmd = &cobra.Command{
 	Use:   "run",
 	Short: "",
 	Long:  ``,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 
 		if !(automodelRun && autoseedRun && kmerspaceRun) {
 			kmerspaceRun = true
@@ -44,95 +43,97 @@ var runCmd = &cobra.Command{
 		}
 
 		if cutoff != 50 && cutoff != 10 && cutoff != 0 {
-			panic("Cutoff must be 50 or 10")
+			return errors.New("Cutoff must be 50 or 10")
 		}
 
-		cycleStart := 1
-		cycleEnd := 0
+		// cycleStart := 1
+		// cycleEnd := 0
 
-		switch readCycle {
-		case "all":
-			cycleStart = 4
-			cycleEnd = 0
-		case "all3":
-			cycleStart = 3
-			cycleEnd = 0
-		case "ciona":
-			cycleStart = 7
-			cycleEnd = 0
-		case "ciona57":
-			cycleStart = 7
-			cycleEnd = 4
-		case "chip_all":
-			cycleStart = 4
-			cycleEnd = 0
+		// switch readCycle {
+		// case "all":
+		// 	cycleStart = 4
+		// 	cycleEnd = 0
+		// case "all3":
+		// 	cycleStart = 3
+		// 	cycleEnd = 0
+		// case "ciona":
+		// 	cycleStart = 7
+		// 	cycleEnd = 0
+		// case "ciona57":
+		// 	cycleStart = 7
+		// 	cycleEnd = 4
+		// case "chip_all":
+		// 	cycleStart = 4
+		// 	cycleEnd = 0
+		// }
+
+		parser, err := guide.New(guideDir)
+		if err != nil {
+			return err
 		}
 
-		guide := guide.ReadGuideFile(guidePath, baseName)
-		//fmt.Println("guide:", guide)
-
-		motifColumns := 1
-		if guide[0][0] != "GROUP" {
-			motifColumns = 2
-			if len(guide[0]) >= 30 {
-				motifColumns = 3
-			}
+		g, err := parser.Parse(baseName)
+		if err != nil {
+			return err
 		}
 
-		for cycleIdx := cycleStart; cycleIdx > cycleEnd; cycleIdx-- {
-			for _, row := range guide {
-				for colOffset := 0; colOffset < motifColumns; colOffset++ {
-					if row[0] == "GROUP" {
-						break
-					}
-					for unique := 0; unique < 2; unique++ {
-						colOffset = 7 * colOffset
+		fmt.Println(g.MotifColumns)
+		return nil
 
-						q := scripts.Query{
-							Name:    row[0+colOffset],
-							QType:   row[1+colOffset],
-							Barcode: row[2+colOffset],
-							Batch:   row[3+colOffset],
-							Seed:    row[4+colOffset],
-							Mul:     row[5+colOffset],
-							Cycle:   row[6+colOffset],
-							F1:      row[7+colOffset],
-							F2:      row[8+colOffset],
-							F3:      row[9+colOffset],
-						}
+		// for cycleIdx := cycleStart; cycleIdx > cycleEnd; cycleIdx-- {
+		// 	for _, row := range g.table {
+		// 		for colOffset := 0; colOffset < g.MotifColumns; colOffset++ {
+		// 			if row[0] == "GROUP" {
+		// 				break
+		// 			}
+		// 			for unique := 0; unique < 2; unique++ {
+		// 				colOffset = 7 * colOffset
 
-						if strings.HasPrefix(q.Barcode, "CIP") && unique == 1 {
-							break
-						}
+		// 				q := scripts.Query{
+		// 					Name:    row[0+colOffset],
+		// 					QType:   row[1+colOffset],
+		// 					Barcode: row[2+colOffset],
+		// 					Batch:   row[3+colOffset],
+		// 					Seed:    row[4+colOffset],
+		// 					Mul:     row[5+colOffset],
+		// 					Cycle:   row[6+colOffset],
+		// 					F1:      row[7+colOffset],
+		// 					F2:      row[8+colOffset],
+		// 					F3:      row[9+colOffset],
+		// 				}
 
-						q.ParseCycle(cycleIdx, unique == 1, readCycle)
-						q.ParseFileNames()
-						q.ParseRandomLength()
+		// 				if strings.HasPrefix(q.Barcode, "CIP") && unique == 1 {
+		// 					break
+		// 				}
 
-						q.BuildRandomLengthOptions()
-						q.LoadSequences(unique == 1)
+		// 				q.ParseCycle(cycleIdx, unique == 1, readCycle)
+		// 				q.ParseFileNames()
+		// 				q.ParseRandomLength()
 
-						if kmerspaceRun {
-							q.KmerSpace(emsa, unique == 1, kmerOverwrite, kmerOption)
-						}
-						if autoseedRun {
-							q.AutoSeed(emsa, unique == 1, "8", cutoff, autoseedOverwrite)
-							q.AutoSeed(emsa, unique == 1, "10", cutoff, autoseedOverwrite)
-						}
+		// 				q.BuildRandomLengthOptions()
+		// 				q.LoadSequences(unique == 1)
 
-						if automodelRun {
-							q.AutoModel(emsa, unique == 1, automodelOverwrite)
-						}
+		// 				if kmerspaceRun {
+		// 					q.KmerSpace(emsa, unique == 1, kmerOverwrite, kmerOption)
+		// 				}
+		// 				if autoseedRun {
+		// 					q.AutoSeed(emsa, unique == 1, "8", cutoff, autoseedOverwrite)
+		// 					q.AutoSeed(emsa, unique == 1, "10", cutoff, autoseedOverwrite)
+		// 				}
 
-						for _, c := range q.Commands {
-							allCommands = append(allCommands, c)
-						}
-						os.Exit(0)
+		// 				if automodelRun {
+		// 					q.AutoModel(emsa, unique == 1, automodelOverwrite)
+		// 				}
 
-					}
-				}
-			}
-		}
+		// 				for _, c := range q.Commands {
+		// 					allCommands = append(allCommands, c)
+		// 				}
+		// 				os.Exit(0)
+
+		// 			}
+		// 		}
+		// 	}
+		// }
 
 	},
 }
@@ -158,6 +159,7 @@ func init() {
 	runCmd.Flags().StringArrayVar(&order, "order", []string{"Mix"}, "")
 
 	runCmd.Flags().StringVar(&baseName, "batch-file", "", "")
+	runCmd.Flags().StringVar(&guideDir, "guide-dir", "", "")
 
 	//kmerspace args
 	runCmd.Flags().BoolVar(&emsa, "emsa", false, "")

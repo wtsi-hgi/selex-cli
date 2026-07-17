@@ -12,14 +12,14 @@ func TestGuideParsing(t *testing.T) {
 	Convey("Given a guide directory and file", t, func() {
 		guideDir := t.TempDir()
 
-		Convey("You can make a New Guide", func() {
+		Convey("You can make a New Parser", func() {
 			_, err := New("/non-existant")
 			So(err, ShouldNotBeNil)
 
 			p, err := New(guideDir)
 			So(err, ShouldBeNil)
 
-			Convey("You can use the Guide to parse a guide file that has GROUP and has 10 columns", func() {
+			Convey("which can parse a guide file that has GROUP and has 10 columns", func() {
 				name := "nameA"
 				guideFilePath := filepath.Join(guideDir, name+guideExtension)
 				os.WriteFile(guideFilePath, []byte(`GROUP                                                                   
@@ -34,8 +34,24 @@ EGR1    DBD     TCTCTT20NGA     Y       NMCGCCCMCGCANN  2       2       C2H2    
 				So(g.MotifColumns, ShouldEqual, 1)
 			})
 
-			Convey("You can use the Guide to parse a guide file that does not have GROUP and has 10 columns", func() {
+			Convey("which can parse a guide file that has 2 GROUP lines and has 10 columns", func() {
 				name := "nameB"
+				guideFilePath := filepath.Join(guideDir, name+guideExtension)
+				os.WriteFile(guideFilePath, []byte(`GROUP
+GROUP   bHLH    Max
+HsMAX   DBD     TGACCT20NGA     Y       NNCACGTGNN      1       2
+HsMAX   DBD     TGACCT20NGA     Y       CACGTGNNNNNCACGTG       1       3
+DmMax_bHLH      Full    TGCAAG20NAAC    KA      ANCACGTGNT      1       6
+`), 0777) //man_ciona_fly
+
+				g, err := p.Parse(name)
+				So(err, ShouldBeNil)
+				So(g, ShouldNotBeNil)
+				So(g.MotifColumns, ShouldEqual, 1)
+			})
+
+			Convey("which can parse a guide file that does not have GROUP and has 10 columns", func() {
+				name := "nameC"
 				guideFilePath := filepath.Join(guideDir, name+guideExtension)
 				os.WriteFile(guideFilePath, []byte(`HGNC	Length	Barcode	Batch	Seed	Mul	Cyc	DOMAIN
 40NALX3N	DBD	40NALX3N	NCAP	TAATTG	1	3b0	lig147
@@ -48,7 +64,7 @@ EGR1    DBD     TCTCTT20NGA     Y       NMCGCCCMCGCANN  2       2       C2H2    
 				So(g.MotifColumns, ShouldEqual, 1)
 			})
 
-			Convey("You can have a Guide that has GROUP and 20 columns", func() {
+			Convey("which can parse a guide file that has GROUP and 20 columns", func() {
 				name := "nameC"
 				guideFilePath := filepath.Join(guideDir, name+guideExtension)
 				os.WriteFile(guideFilePath, []byte(`GROUP	type	Barcode	Batch	Inplantedseed	Multinomialmismatchallowed	cycle	pos	signal	comment	Cp_cyc1	Cp_cyc2	Cp_cyc3	Cp_cyc4.problem.	mean200	TF	info_c1_100k_6	info_c2_100k_6	info_c3_100k_6	info_c4_100k_6	c4_peakH10_2	c3_peakH10_2	test	class	family	SigClustering	use	order
@@ -64,12 +80,12 @@ NU	Full	Trulig200v1S40N	.FJ4.4.CAP2.A04.TF98.RAX.c	YTAATTAN	1	4b0	A4	middle		5.9
 				So(g.MotifColumns, ShouldEqual, 1)
 			}) // FJ4.4CAP2_lig200_curate_v1.txt
 
-			Convey("You can't use the Guide to parse a non-existant guide file", func() {
+			Convey("which can't parse a non-existant guide file", func() {
 				_, err := p.Parse("non-existant")
 				So(err, ShouldNotBeNil)
 			})
 
-			Convey("You can't use the Guide to parse an invalid guide file", func() {
+			Convey("which can't parse an invalid guide file", func() {
 				name := "nameD"
 				guideFilePath := filepath.Join(guideDir, name+guideExtension)
 				os.WriteFile(guideFilePath, []byte(`HGNC	Length	Barcode	Batch	Seed	Mul	
