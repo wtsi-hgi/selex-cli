@@ -34,18 +34,6 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 				So(g, ShouldNotBeNil)
 				So(g.MotifColumns, ShouldEqual, 1)
 
-				// 					Name:    row[0+colOffset],
-				// 					IType:   row[1+colOffset],
-				// 					Barcode: row[2+colOffset],
-				// 					Batch:   row[3+colOffset],
-				// 					Seed:    row[4+colOffset],
-				// 					Mul:     row[5+colOffset],
-				// 					Cycle:   row[6+colOffset],
-				// 					F1:      row[7+colOffset],
-				// 					F2:      row[8+colOffset],
-				// 					F3:      row[9+colOffset],
-				// 				}
-
 				rowNum := 0
 
 				for g.Rows() {
@@ -287,28 +275,6 @@ NU	Full	Trulig200v1S40N	.FJ4.4.CAP2.A04.TF98.RAX.c	YTAATTAN	1	4b0	A4	middle		5.9
 				_, err := p.Parse("non-existant")
 				So(err, ShouldNotBeNil)
 			})
-
-			//			Convey("which can't parse a guide file with a mismatching number of header and row columns", func() {
-			//				name := "nameE"
-			//				guideFilePath := filepath.Join(guideDir, name+guideExtension)
-			//				os.WriteFile(guideFilePath, []byte(`GROUP
-			//GROUP	bHLH	Max
-			//HsMAX	DBD	TGACCT20NGA	Y	NNCACGTGNN	1	2
-			//HsMAX	DBD	TGACCT20NGA	Y	CACGTGNNNNNCACGTG	1	3
-			//DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
-			//			`), 0777) // Header row has smaller number of tab chars
-			//
-			//				g, err := p.Parse(name)
-			//				defer g.Close()
-			//
-			//				So(err, ShouldBeNil) // Header succeeds to be parsed
-			//				for g.Rows() {
-			//					for g.Motifs() {
-			//						So(g.err, ShouldNotBeNil)
-			//					}
-			//				}
-			//
-			//			})
 		})
 	})
 }
