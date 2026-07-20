@@ -160,13 +160,14 @@ func init() {
 
 	runCmd.Flags().StringVar(&baseName, "batch-file", "", "")
 	runCmd.Flags().StringVar(&guideDir, "guide-dir", "", "")
+	if err := runCmd.MarkFlagRequired("guide-dir"); err != nil {
+		panic("guide-dir is required")
+	}
 
 	//kmerspace args
 	runCmd.Flags().BoolVar(&emsa, "emsa", false, "")
 	runCmd.Flags().StringVar(&kmerOption, "kmer-option", "10", "")
-
-	err := runCmd.MarkFlagRequired("batch-file")
-	if err != nil {
+	if err := runCmd.MarkFlagRequired("batch-file"); err != nil {
 		panic("batch-file is required")
 	}
 }
