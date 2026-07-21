@@ -95,7 +95,7 @@ func (g *Guide) ParseHeader() error {
 }
 
 // parseCycle returns the corresponding sigCycle and bakCycle.
-func (g *Guide) parseCycle(cycle string) (*string, *string, error) {
+func parseCycle(cycle string) (*string, *string, error) {
 	var sigCycle, bakCycle string
 
 	if strings.Contains(cycle, "u") {
@@ -181,12 +181,7 @@ func (g *Guide) Info() (*GInfo, error) {
 		f3 = g.currentRow[9+offset]
 	}
 
-	sigCycle, bakCycle, err := g.parseCycle(g.currentRow[6+offset])
-	if err != nil {
-		return nil, err
-	}
-
-	return &GInfo{
+	info := &GInfo{
 		Name:    g.currentRow[0+offset],
 		IType:   g.currentRow[1+offset],
 		Barcode: g.currentRow[2+offset],
@@ -197,10 +192,26 @@ func (g *Guide) Info() (*GInfo, error) {
 		F1:      f1,
 		F2:      f2,
 		F3:      f3,
+	}
 
-		sigCycle: *sigCycle,
-		bakCycle: *bakCycle,
-	}, nil
+	err := info.SetCycle(info.Cycle)
+	if err != nil {
+		return nil, err
+	}
+
+	return info, nil
+}
+
+func (gI *GInfo) SetCycle(cycle string) error {
+	sigCycle, bakCycle, err := parseCycle(cycle)
+	if err != nil {
+		return err
+	}
+
+	gI.sigCycle = *sigCycle
+	gI.bakCycle = *bakCycle
+
+	return nil
 }
 
 func (g *Guide) Close() {

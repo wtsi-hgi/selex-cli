@@ -36,6 +36,8 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 
 				rowNum := 0
 
+				var infoRows []*GInfo
+
 				for g.Rows() {
 					for g.Motifs() {
 						So(g.Err, ShouldBeNil)
@@ -43,6 +45,7 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 						info, err := g.Info()
 						So(err, ShouldBeNil)
 						So(info, ShouldNotBeNil)
+
 						switch rowNum {
 						case 0:
 							So(info.Name, ShouldEqual, "BCL6B")
@@ -88,9 +91,39 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 							So(info.bakCycle, ShouldEqual, "1")
 						}
 
+						infoRows = append(infoRows, info)
+
 						rowNum++
 					}
 				}
+
+				Convey("You can override the sigCycle and bakCycle", func() {
+
+					for _, infoRow := range infoRows {
+						for idx, cycle := range []string{"7b3", "6b3", "5b3", "4", "5b3u"} {
+							err := infoRow.SetCycle(cycle)
+							So(err, ShouldBeNil)
+
+							switch idx {
+							case 0:
+								So(infoRow.sigCycle, ShouldEqual, "7")
+								So(infoRow.bakCycle, ShouldEqual, "3")
+							case 1:
+								So(infoRow.sigCycle, ShouldEqual, "6")
+								So(infoRow.bakCycle, ShouldEqual, "3")
+							case 2:
+								So(infoRow.sigCycle, ShouldEqual, "5")
+								So(infoRow.bakCycle, ShouldEqual, "3")
+							case 3:
+								So(infoRow.sigCycle, ShouldEqual, "4")
+								So(infoRow.bakCycle, ShouldEqual, "3")
+							case 4:
+								So(infoRow.sigCycle, ShouldEqual, "5")
+								So(infoRow.bakCycle, ShouldEqual, "3")
+							}
+						}
+					}
+				})
 			})
 
 			Convey("which can parse a guide file that has 2 GROUP lines and has 10 columns", func() {
@@ -118,6 +151,7 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 						info, err := g.Info()
 						So(err, ShouldBeNil)
 						So(info, ShouldNotBeNil)
+
 						switch rowNum {
 						case 0:
 							So(info.Name, ShouldEqual, "HsMAX")
@@ -190,6 +224,7 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 						info, err := g.Info()
 						So(err, ShouldBeNil)
 						So(info, ShouldNotBeNil)
+
 						switch rowNum {
 						case 0:
 							So(info.Name, ShouldEqual, "40NALX3N")
@@ -251,6 +286,7 @@ NU	Full	Trulig200v1S40N	.FJ4.4.CAP2.A04.TF98.RAX.c	YTAATTAN	1	4b0	A4	middle		5.9
 						info, err := g.Info()
 						So(err, ShouldBeNil)
 						So(info, ShouldNotBeNil)
+
 						switch rowNum {
 						case 0:
 							So(info.Name, ShouldEqual, "NU")
@@ -335,6 +371,7 @@ Hongya-10	Monocytes	TAC40NTCATAA	BWX	TGGCANNNTGCCA	1	4b0u	tissue from old mouse
 						info, err := g.Info()
 						So(err, ShouldBeNil)
 						So(info, ShouldNotBeNil)
+
 						switch rowNum {
 						case 0:
 							So(info.Name, ShouldEqual, "Hongya-10")
