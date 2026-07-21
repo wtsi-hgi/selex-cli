@@ -9,7 +9,9 @@ import (
 	"strings"
 )
 
-const Extension = ".txt"
+const GuideFileExtension = ".txt"
+const SeqFileSuffix = "_sig.seq"
+const UniqueFileSuffix = "u" + SeqFileSuffix
 
 // Parser is responsible for parsing guide files in a given directory.
 type Parser struct {
@@ -45,7 +47,7 @@ func (p *Parser) Parse(name string) (*Guide, error) {
 
 // guidePath joins the name given with the guide path stored on the parser.
 func (p *Parser) guidePath(name string) string {
-	return filepath.Join(p.guideDir, name+Extension)
+	return filepath.Join(p.guideDir, name+GuideFileExtension)
 }
 
 // Guide represents the parsed content of a guide file, including the number of
@@ -212,6 +214,28 @@ func (gI *GInfo) SetCycle(cycle string) error {
 	gI.bakCycle = *bakCycle
 
 	return nil
+}
+
+func (gI *GInfo) SigPath() string {
+	return gI.Barcode + gI.Batch + gI.sigCycle + SeqFileSuffix
+}
+
+func (gI *GInfo) BakPath() string {
+	if gI.bakCycle == "0" {
+		return gI.Barcode + SeqFileSuffix
+	}
+	return gI.Barcode + gI.Batch + gI.bakCycle + SeqFileSuffix
+}
+
+func (gI *GInfo) SigUniquePath() string {
+	return gI.Barcode + gI.Batch + gI.sigCycle + UniqueFileSuffix
+}
+
+func (gI *GInfo) BakUniquePath() string {
+	if gI.bakCycle == "0" {
+		return gI.Barcode + UniqueFileSuffix
+	}
+	return gI.Barcode + gI.Batch + gI.bakCycle + UniqueFileSuffix
 }
 
 func (g *Guide) Close() {
