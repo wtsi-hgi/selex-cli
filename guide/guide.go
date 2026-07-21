@@ -5,9 +5,11 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 )
 
-const guideExtension = ".txt"
+const Extension = ".txt"
 
 // Parser is responsible for parsing guide files in a given directory.
 type Parser struct {
@@ -43,7 +45,7 @@ func (p *Parser) Parse(name string) (*Guide, error) {
 
 // guidePath joins the name given with the guide path stored on the parser.
 func (p *Parser) guidePath(name string) string {
-	return filepath.Join(p.guideDir, name+guideExtension)
+	return filepath.Join(p.guideDir, name+Extension)
 }
 
 // Guide represents the parsed content of a guide file, including the number of
@@ -56,7 +58,7 @@ type Guide struct {
 	reader       *csv.Reader
 	motifIdx     int
 	currentRow   []string
-	err          error
+	Err          error
 }
 
 // NewGuide creates a new Guide instance with default values.
@@ -85,12 +87,40 @@ func (g *Guide) ParseHeader() error {
 
 	if g.currentRow[0] == "GROUP" {
 		g.headerParsed = true
+
 		return nil
 	}
 
 	return nil
 }
 
+// parseCycle returns the corresponding sigCycle and bakCycle.
+func (g *Guide) parseCycle(cycle string) (*string, *string, error) {
+	var sigCycle, bakCycle string
+
+	if strings.Contains(cycle, "u") {
+		cycle = strings.Replace(cycle, "u", "", -1)
+	}
+
+	if strings.Contains(cycle, "b") {
+		cycleTmp := strings.Split(cycle, "b")
+		sigCycle = cycleTmp[0]
+		bakCycle = cycleTmp[1]
+	} else {
+		sigCycle = cycle
+
+		intCycle, err := strconv.Atoi(cycle)
+		if err != nil {
+			return nil, nil, err
+		}
+
+		bakCycle = strconv.Itoa(intCycle - 1)
+	}
+
+	return &sigCycle, &bakCycle, nil
+}
+
+// Rows advance the currentRow and returns true as long as there are rows to read.
 func (g *Guide) Rows() bool {
 	record, err := g.reader.Read()
 	if g.headerParsed {
@@ -98,23 +128,27 @@ func (g *Guide) Rows() bool {
 			record, err = g.reader.Read()
 		}
 	}
+
 	g.currentRow = record
 	g.motifIdx = -1
 
 	if err == io.EOF {
 		return false
 	} else if err != nil {
-		g.err = err
+		g.Err = err
 	}
+
 	return true
 }
 
+// Motifs returns true as long as there's available motifs on a row.
 func (g *Guide) Motifs() bool {
 	g.motifIdx++
+
 	return g.motifIdx != g.MotifColumns
 }
 
-type gInfo struct {
+type GInfo struct {
 	Name    string
 	IType   string
 	Barcode string
@@ -125,23 +159,34 @@ type gInfo struct {
 	F1      string
 	F2      string
 	F3      string
+
+	sigCycle string
+	bakCycle string
 }
 
-func (g *Guide) Info() *gInfo {
+// Info parses the current Row.
+func (g *Guide) Info() (*GInfo, error) {
 	offset := g.motifIdx * 7
 
 	var f1, f2, f3 string
 	if len(g.currentRow) > 7+offset {
 		f1 = g.currentRow[7+offset]
 	}
+
 	if len(g.currentRow) > 8+offset {
 		f2 = g.currentRow[8+offset]
 	}
+
 	if len(g.currentRow) > 9+offset {
 		f3 = g.currentRow[9+offset]
 	}
 
-	return &gInfo{
+	sigCycle, bakCycle, err := g.parseCycle(g.currentRow[6+offset])
+	if err != nil {
+		return nil, err
+	}
+
+	return &GInfo{
 		Name:    g.currentRow[0+offset],
 		IType:   g.currentRow[1+offset],
 		Barcode: g.currentRow[2+offset],
@@ -152,7 +197,14 @@ func (g *Guide) Info() *gInfo {
 		F1:      f1,
 		F2:      f2,
 		F3:      f3,
-	}
+
+		sigCycle: *sigCycle,
+		bakCycle: *bakCycle,
+	}, nil
+}
+
+func (g *Guide) Close() {
+	g.file.Close()
 }
 
 // calculateMotifColumns determines number of motif columns.
@@ -170,8 +222,4 @@ func (g *Guide) calculateMotifColumns() {
 	} else if len(g.currentRow) >= 30 {
 		g.MotifColumns = 3
 	}
-}
-
-func (g *Guide) Close() {
-	g.file.Close()
 }
