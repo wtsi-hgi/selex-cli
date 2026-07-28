@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -162,7 +163,7 @@ type BInfo struct {
 	Barcode string
 	Batch   string
 	Seed    string
-	Mul     string
+	Mul     int
 	Cycle   string
 	F1      string
 	F2      string
@@ -191,20 +192,25 @@ func (b *Batch) Info() (*BInfo, error) {
 		f3 = b.currentRow[9+offset]
 	}
 
+	mul, err := strconv.Atoi(b.currentRow[5+offset])
+	if err != nil {
+		return nil, err
+	}
+
 	info := &BInfo{
 		Name:    b.currentRow[0+offset],
 		IType:   b.currentRow[1+offset],
 		Barcode: b.currentRow[2+offset],
 		Batch:   b.currentRow[3+offset],
 		Seed:    b.currentRow[4+offset],
-		Mul:     b.currentRow[5+offset],
+		Mul:     mul,
 		Cycle:   b.currentRow[6+offset],
 		F1:      f1,
 		F2:      f2,
 		F3:      f3,
 	}
 
-	err := info.SetCycle(info.Cycle)
+	err = info.SetCycle(info.Cycle)
 	if err != nil {
 		return nil, err
 	}
@@ -225,6 +231,21 @@ func (bI *BInfo) SetCycle(cycle string) error {
 	return nil
 }
 
+func (bI *BInfo) KmerSize() (int, error) {
+
+	r, err := regexp.Compile(`(\d\d)N`)
+	if err != nil {
+		return 0, err
+	}
+
+	kLen, err := strconv.Atoi(r.FindStringSubmatch(bI.Barcode)[1])
+	if err != nil {
+		return 0, err
+	}
+
+	return kLen, nil
+}
+
 func (bI *BInfo) SigPath() string {
 	return bI.sigBasePath() + SeqFileSuffix
 }
@@ -241,6 +262,10 @@ func (bI *BInfo) BakUniquePath() string {
 	return bI.bakBasePath() + UniqueFileSuffix
 }
 
+func (b *Batch) Close() {
+	b.file.Close()
+}
+
 func (bI *BInfo) sigBasePath() string {
 	return filepath.Join(SequencesDir, bI.Barcode+bI.Batch+bI.sigCycle)
 }
@@ -251,9 +276,6 @@ func (bI *BInfo) bakBasePath() string {
 		fileName = bI.Barcode
 	}
 	return filepath.Join(SequencesDir, fileName)
-}
-func (b *Batch) Close() {
-	b.file.Close()
 }
 
 // calculateMotifColumns determines number of motif columns.
