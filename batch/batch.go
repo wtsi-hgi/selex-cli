@@ -15,6 +15,8 @@ const (
 	UniqueFileSuffix   = "u" + SeqFileSuffix
 )
 
+var SequencesDir = ""
+
 // Parser is responsible for parsing batch files in a given directory.
 type Parser struct {
 	batchDir string
@@ -224,27 +226,32 @@ func (bI *BInfo) SetCycle(cycle string) error {
 }
 
 func (bI *BInfo) SigPath() string {
-	return bI.Barcode + bI.Batch + bI.sigCycle + SeqFileSuffix
+	return bI.sigBasePath() + SeqFileSuffix
 }
 
 func (bI *BInfo) BakPath() string {
-	if bI.bakCycle == "0" {
-		return bI.Barcode + SeqFileSuffix
-	}
-	return bI.Barcode + bI.Batch + bI.bakCycle + SeqFileSuffix
+	return bI.bakBasePath() + SeqFileSuffix
 }
 
 func (bI *BInfo) SigUniquePath() string {
-	return bI.Barcode + bI.Batch + bI.sigCycle + UniqueFileSuffix
+	return bI.sigBasePath() + UniqueFileSuffix
 }
 
 func (bI *BInfo) BakUniquePath() string {
-	if bI.bakCycle == "0" {
-		return bI.Barcode + UniqueFileSuffix
-	}
-	return bI.Barcode + bI.Batch + bI.bakCycle + UniqueFileSuffix
+	return bI.bakBasePath() + UniqueFileSuffix
 }
 
+func (bI *BInfo) sigBasePath() string {
+	return filepath.Join(SequencesDir, bI.Barcode+bI.Batch+bI.sigCycle)
+}
+
+func (bI *BInfo) bakBasePath() string {
+	fileName := bI.Barcode + bI.Batch + bI.bakCycle
+	if bI.bakCycle == "0" {
+		fileName = bI.Barcode
+	}
+	return filepath.Join(SequencesDir, fileName)
+}
 func (b *Batch) Close() {
 	b.file.Close()
 }
