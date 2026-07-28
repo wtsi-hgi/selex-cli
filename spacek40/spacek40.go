@@ -15,6 +15,10 @@ type Spacek40 struct {
 	nocall bool
 	rna    bool
 	dinuc  bool
+	logo   bool
+	path   bool
+	noName bool
+	kmer   bool
 
 	lim          string
 	lengthCutoff *float64
@@ -23,8 +27,6 @@ type Spacek40 struct {
 	output       string
 
 	randomLength   *int
-	minSeed        *int
-	maxSeed        *int
 	minSeedLength  *int
 	maxSeedLength  *int
 	kmerStart      *int
@@ -39,7 +41,6 @@ func NewEmpty() *Spacek40 {
 }
 
 func (s *Spacek40) NewKmerSpace(g guide.GInfo) *Spacek40 {
-	//TODO
 	return &Spacek40{}
 }
 
@@ -51,6 +52,18 @@ func (s *Spacek40) args() []string {
 	}
 	if s.f {
 		args = append(args, "--f")
+	}
+	if s.logo {
+		args = append(args, "--logo")
+	}
+	if s.path {
+		args = append(args, "-path")
+	}
+	if s.noName {
+		args = append(args, "-noname")
+	}
+	if s.kmer {
+		args = append(args, "-kmer")
 	}
 	if s.nocall {
 		args = append(args, "-nocall")
@@ -194,4 +207,20 @@ func (s *Spacek40) toggleDinuc() {
 
 func (s *Spacek40) setMultiNomial(i int) {
 	s.multiNomial = &i
+}
+
+func (s *Spacek40) toggleNoName() {
+	s.noName = !s.noName
+}
+
+func (s *Spacek40) toggleKmer() {
+	s.kmer = !s.kmer
+}
+
+func (s *Spacek40) togglePath() {
+	s.path = !s.path
+}
+
+func (s *Spacek40) toggleLogo() {
+	s.logo = !s.logo
 }
