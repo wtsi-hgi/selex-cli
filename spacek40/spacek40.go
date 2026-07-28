@@ -36,12 +36,29 @@ type Spacek40 struct {
 	multiNomial    *int
 }
 
-func NewEmpty() *Spacek40 {
-	return &Spacek40{}
+func NewEmpty() (*Spacek40, error) {
+	return &Spacek40{}, nil
 }
 
-func (s *Spacek40) NewKmerSpace(g batch.GInfo) *Spacek40 {
-	return &Spacek40{}
+func NewLogo(b batch.BInfo, cutoff int) (*Spacek40, error) {
+	sk40 := &Spacek40{
+		f:           true,
+		dinuc:       true,
+		nocall:      true,
+		multiNomial: &b.Mul,
+		cutoff:      &cutoff,
+		sigFile:     b.SigPath(),
+		bakFile:     b.BakPath(),
+		seed:        b.Seed,
+	}
+
+	kLen, err := b.KmerSize()
+	if err != nil {
+		return nil, err
+	}
+	sk40.setRandomLength(kLen)
+
+	return sk40, nil
 }
 
 func (s *Spacek40) args() []string {
@@ -52,6 +69,16 @@ func (s *Spacek40) args() []string {
 	}
 	if s.f {
 		args = append(args, "--f")
+	}
+	if s.dinuc {
+		args = append(args, "-dinuc")
+	}
+	if s.nocall {
+		args = append(args, "-nocall")
+	}
+	if s.multiNomial != nil {
+		multinomial := strconv.Itoa(*s.multiNomial)
+		args = append(args, "-m="+multinomial)
 	}
 	if s.logo {
 		args = append(args, "--logo")
@@ -64,9 +91,6 @@ func (s *Spacek40) args() []string {
 	}
 	if s.kmer {
 		args = append(args, "-kmer")
-	}
-	if s.nocall {
-		args = append(args, "-nocall")
 	}
 	if s.rna {
 		args = append(args, "-rna")
@@ -86,16 +110,9 @@ func (s *Spacek40) args() []string {
 	if s.bakFile != "" {
 		args = append(args, s.bakFile)
 	}
-	if s.dinuc {
-		args = append(args, "-dinuc")
-	}
 	if s.iupacCutoff != nil {
 		iCutoff := strconv.FormatFloat(*s.iupacCutoff, 'f', -1, 64)
 		args = append(args, "-iupca="+iCutoff)
-	}
-	if s.multiNomial != nil {
-		multinomial := strconv.Itoa(*s.multiNomial)
-		args = append(args, "-m="+multinomial)
 	}
 	if s.seed != "" {
 		args = append(args, s.seed)

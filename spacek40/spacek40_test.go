@@ -14,20 +14,21 @@ func TestSpacek40(t *testing.T) {
 		batchDir := t.TempDir()
 		p, err := batch.New(batchDir)
 		So(err, ShouldBeNil)
-		name := "nameC"
+		name := "name"
 		batchFilePath := filepath.Join(batchDir, name+batch.BatchFileExtension)
 		_ = os.WriteFile(batchFilePath, []byte(`HGNC	Length	Barcode	Batch	Seed	Mul	Cyc	DOMAIN
 40NALX3N	DBD	40NALX3N	NCAP	TAATTG	1	3b0	lig147
 40NALX3N	DBD	40NALX3N	NCAP	TAATTG	1	4b0	lig147
 `), 0777) // Tushars Test
 
-		g, err := p.Parse(name)
+		b, err := p.Parse(name)
 		So(err, ShouldBeNil)
-		defer g.Close()
+		defer b.Close()
 
 		Convey("You can make a plain spacek40 command", func() {
-			sk40 := NewEmpty()
+			sk40, err := NewEmpty()
 			So(sk40, ShouldNotBeNil)
+			So(err, ShouldBeNil)
 			So(sk40.command(), ShouldEqual, "spacek40")
 
 			Convey("You can toggle the mono flag", func() {
@@ -188,6 +189,7 @@ func TestSpacek40(t *testing.T) {
 				So(sk40.output, ShouldEqual, "output")
 				So(sk40.command(), ShouldEqual, "spacek40 -o=output")
 			})
+
 			Convey("You can set the multinomial", func() {
 				So(sk40.multiNomial, ShouldBeNil)
 				sk40.setMultiNomial(6)
@@ -197,7 +199,28 @@ func TestSpacek40(t *testing.T) {
 
 		})
 
-		Convey("You can make a kmer space spacek40 command given a specific row", func() {
+		Convey("You can make a logo command given a specific row", func() {
+
+			rowNums := 0
+
+			for b.Rows() {
+				for b.Motifs() {
+					info, err := b.Info()
+					So(err, ShouldBeNil)
+					cutoff := 100
+					sk40, err := NewLogo(*info, cutoff)
+					So(sk40, ShouldNotBeNil)
+					So(err, ShouldBeNil)
+					switch rowNums {
+					case 0:
+						So(sk40.command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3NNCAP3_sig.seq 40NALX3N_sig.seq TAATTG 100")
+					case 1:
+						So(sk40.command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3NNCAP4_sig.seq 40NALX3N_sig.seq TAATTG 100")
+					}
+
+					rowNums++
+				}
+			}
 		})
 	})
 }
