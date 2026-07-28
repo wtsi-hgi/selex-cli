@@ -11,12 +11,12 @@ import (
 
 func TestSpacek40(t *testing.T) {
 	Convey("Given a batch directory and batch file", t, func() {
-		guideDir := t.TempDir()
-		p, err := batch.New(guideDir)
+		batchDir := t.TempDir()
+		p, err := batch.New(batchDir)
 		So(err, ShouldBeNil)
 		name := "nameC"
-		guideFilePath := filepath.Join(guideDir, name+batch.BatchFileExtension)
-		_ = os.WriteFile(guideFilePath, []byte(`HGNC	Length	Barcode	Batch	Seed	Mul	Cyc	DOMAIN
+		batchFilePath := filepath.Join(batchDir, name+batch.BatchFileExtension)
+		_ = os.WriteFile(batchFilePath, []byte(`HGNC	Length	Barcode	Batch	Seed	Mul	Cyc	DOMAIN
 40NALX3N	DBD	40NALX3N	NCAP	TAATTG	1	3b0	lig147
 40NALX3N	DBD	40NALX3N	NCAP	TAATTG	1	4b0	lig147
 `), 0777) // Tushars Test
