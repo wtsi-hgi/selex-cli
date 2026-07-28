@@ -36,7 +36,7 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 
 				rowNum := 0
 
-				var infoRows []*GInfo
+				var infoRows []*BInfo
 
 				for b.Rows() {
 					for b.Motifs() {
