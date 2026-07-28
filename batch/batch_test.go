@@ -46,6 +46,9 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 						So(err, ShouldBeNil)
 						So(info, ShouldNotBeNil)
 
+						kLen, err := info.KmerSize()
+						So(err, ShouldBeNil)
+
 						switch rowNum {
 						case 0:
 							So(info.Name, ShouldEqual, "BCL6B")
@@ -53,12 +56,13 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 							So(info.Barcode, ShouldEqual, "TGCGGG20NGA")
 							So(info.Batch, ShouldEqual, "AC")
 							So(info.Seed, ShouldEqual, "TGCTTTCTAGGAATTMM")
-							So(info.Mul, ShouldEqual, "2")
+							So(info.Mul, ShouldEqual, 2)
 							So(info.Cycle, ShouldEqual, "4")
 							So(info.F1, ShouldEqual, "C2H2")
 							So(info.F2, ShouldEqual, "monomeric")
 							So(info.F3, ShouldEqual, "")
 
+							So(kLen, ShouldEqual, 20)
 							So(info.sigCycle, ShouldEqual, "4")
 							So(info.bakCycle, ShouldEqual, "3")
 							So(info.unique, ShouldBeFalse)
@@ -73,12 +77,13 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 							So(info.Barcode, ShouldEqual, "TAGCGA20NGCT")
 							So(info.Batch, ShouldEqual, "AJ")
 							So(info.Seed, ShouldEqual, "NGCGCCMYCTAGYGGTN")
-							So(info.Mul, ShouldEqual, "2")
+							So(info.Mul, ShouldEqual, 2)
 							So(info.Cycle, ShouldEqual, "4")
 							So(info.F1, ShouldEqual, "C2H2")
 							So(info.F2, ShouldEqual, "monomeric")
 							So(info.F3, ShouldEqual, "")
 
+							So(kLen, ShouldEqual, 20)
 							So(info.sigCycle, ShouldEqual, "4")
 							So(info.bakCycle, ShouldEqual, "3")
 							So(info.unique, ShouldBeFalse)
@@ -93,12 +98,13 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 							So(info.Barcode, ShouldEqual, "TCTCTT20NGA")
 							So(info.Batch, ShouldEqual, "Y")
 							So(info.Seed, ShouldEqual, "NMCGCCCMCGCANN")
-							So(info.Mul, ShouldEqual, "2")
+							So(info.Mul, ShouldEqual, 2)
 							So(info.Cycle, ShouldEqual, "2")
 							So(info.F1, ShouldEqual, "C2H2")
 							So(info.F2, ShouldEqual, "monomeric")
 							So(info.F3, ShouldEqual, "")
 
+							So(kLen, ShouldEqual, 20)
 							So(info.sigCycle, ShouldEqual, "2")
 							So(info.bakCycle, ShouldEqual, "1")
 							So(info.unique, ShouldBeFalse)
@@ -204,6 +210,9 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 						So(err, ShouldBeNil)
 						So(info, ShouldNotBeNil)
 
+						kLen, err := info.KmerSize()
+						So(err, ShouldBeNil)
+
 						switch rowNum {
 						case 0:
 							So(info.Name, ShouldEqual, "HsMAX")
@@ -211,12 +220,13 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 							So(info.Barcode, ShouldEqual, "TGACCT20NGA")
 							So(info.Batch, ShouldEqual, "Y")
 							So(info.Seed, ShouldEqual, "NNCACGTGNN")
-							So(info.Mul, ShouldEqual, "1")
+							So(info.Mul, ShouldEqual, 1)
 							So(info.Cycle, ShouldEqual, "2")
 							So(info.F1, ShouldEqual, "")
 							So(info.F2, ShouldEqual, "")
 							So(info.F3, ShouldEqual, "")
 
+							So(kLen, ShouldEqual, 20)
 							So(info.sigCycle, ShouldEqual, "2")
 							So(info.bakCycle, ShouldEqual, "1")
 							So(info.unique, ShouldBeFalse)
@@ -231,12 +241,13 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 							So(info.Barcode, ShouldEqual, "TGACCT20NGA")
 							So(info.Batch, ShouldEqual, "Y")
 							So(info.Seed, ShouldEqual, "CACGTGNNNNNCACGTG")
-							So(info.Mul, ShouldEqual, "1")
+							So(info.Mul, ShouldEqual, 1)
 							So(info.Cycle, ShouldEqual, "3")
 							So(info.F1, ShouldEqual, "")
 							So(info.F2, ShouldEqual, "")
 							So(info.F3, ShouldEqual, "")
 
+							So(kLen, ShouldEqual, 20)
 							So(info.sigCycle, ShouldEqual, "3")
 							So(info.bakCycle, ShouldEqual, "2")
 							So(info.unique, ShouldBeFalse)
@@ -252,12 +263,13 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 							So(info.Barcode, ShouldEqual, "TGCAAG20NAAC")
 							So(info.Batch, ShouldEqual, "KA")
 							So(info.Seed, ShouldEqual, "ANCACGTGNT")
-							So(info.Mul, ShouldEqual, "1")
+							So(info.Mul, ShouldEqual, 1)
 							So(info.Cycle, ShouldEqual, "6")
 							So(info.F1, ShouldEqual, "")
 							So(info.F2, ShouldEqual, "")
 							So(info.F3, ShouldEqual, "")
 
+							So(kLen, ShouldEqual, 20)
 							So(info.sigCycle, ShouldEqual, "6")
 							So(info.bakCycle, ShouldEqual, "5")
 							So(info.unique, ShouldBeFalse)
@@ -298,6 +310,9 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 						So(err, ShouldBeNil)
 						So(info, ShouldNotBeNil)
 
+						kLen, err := info.KmerSize()
+						So(err, ShouldBeNil)
+
 						switch rowNum {
 						case 0:
 							So(info.Name, ShouldEqual, "40NALX3N")
@@ -305,12 +320,13 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 							So(info.Barcode, ShouldEqual, "40NALX3N")
 							So(info.Batch, ShouldEqual, "NCAP")
 							So(info.Seed, ShouldEqual, "TAATTG")
-							So(info.Mul, ShouldEqual, "1")
+							So(info.Mul, ShouldEqual, 1)
 							So(info.Cycle, ShouldEqual, "3b0")
 							So(info.F1, ShouldEqual, "lig147")
 							So(info.F2, ShouldEqual, "")
 							So(info.F3, ShouldEqual, "")
 
+							So(kLen, ShouldEqual, 40)
 							So(info.sigCycle, ShouldEqual, "3")
 							So(info.bakCycle, ShouldEqual, "0")
 							So(info.unique, ShouldBeFalse)
@@ -325,12 +341,13 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 							So(info.Barcode, ShouldEqual, "40NALX3N")
 							So(info.Batch, ShouldEqual, "NCAP")
 							So(info.Seed, ShouldEqual, "TAATTG")
-							So(info.Mul, ShouldEqual, "1")
+							So(info.Mul, ShouldEqual, 1)
 							So(info.Cycle, ShouldEqual, "4b0")
 							So(info.F1, ShouldEqual, "lig147")
 							So(info.F2, ShouldEqual, "")
 							So(info.F3, ShouldEqual, "")
 
+							So(kLen, ShouldEqual, 40)
 							So(info.sigCycle, ShouldEqual, "4")
 							So(info.bakCycle, ShouldEqual, "0")
 							So(info.unique, ShouldBeFalse)
@@ -371,6 +388,9 @@ Hongya-10	Monocytes	TAC40NTCATAA	BWX	TGGCANNNTGCCA	1	4b0u	tissue from old mouse
 						So(err, ShouldBeNil)
 						So(info, ShouldNotBeNil)
 
+						kLen, err := info.KmerSize()
+						So(err, ShouldBeNil)
+
 						switch rowNum {
 						case 0:
 							So(info.Name, ShouldEqual, "Hongya-10")
@@ -378,12 +398,13 @@ Hongya-10	Monocytes	TAC40NTCATAA	BWX	TGGCANNNTGCCA	1	4b0u	tissue from old mouse
 							So(info.Barcode, ShouldEqual, "TAC40NTCATAA")
 							So(info.Batch, ShouldEqual, "BWX")
 							So(info.Seed, ShouldEqual, "GTCACGTGAC")
-							So(info.Mul, ShouldEqual, "1")
+							So(info.Mul, ShouldEqual, 1)
 							So(info.Cycle, ShouldEqual, "4b0u")
 							So(info.F1, ShouldEqual, "tissue from old mouse")
 							So(info.F2, ShouldEqual, "")
 							So(info.F3, ShouldEqual, "")
 
+							So(kLen, ShouldEqual, 40)
 							So(info.sigCycle, ShouldEqual, "4")
 							So(info.bakCycle, ShouldEqual, "0")
 							So(info.unique, ShouldBeTrue)
@@ -399,12 +420,13 @@ Hongya-10	Monocytes	TAC40NTCATAA	BWX	TGGCANNNTGCCA	1	4b0u	tissue from old mouse
 							So(info.Barcode, ShouldEqual, "TAC40NTCATAA")
 							So(info.Batch, ShouldEqual, "BWX")
 							So(info.Seed, ShouldEqual, "GCGCATGCGC")
-							So(info.Mul, ShouldEqual, "1")
+							So(info.Mul, ShouldEqual, 1)
 							So(info.Cycle, ShouldEqual, "4b0u")
 							So(info.F1, ShouldEqual, "tissue from old mouse")
 							So(info.F2, ShouldEqual, "")
 							So(info.F3, ShouldEqual, "")
 
+							So(kLen, ShouldEqual, 40)
 							So(info.sigCycle, ShouldEqual, "4")
 							So(info.bakCycle, ShouldEqual, "0")
 							So(info.unique, ShouldBeTrue)
@@ -420,12 +442,13 @@ Hongya-10	Monocytes	TAC40NTCATAA	BWX	TGGCANNNTGCCA	1	4b0u	tissue from old mouse
 							So(info.Barcode, ShouldEqual, "TAC40NTCATAA")
 							So(info.Batch, ShouldEqual, "BWX")
 							So(info.Seed, ShouldEqual, "TGGCANNNTGCCA")
-							So(info.Mul, ShouldEqual, "1")
+							So(info.Mul, ShouldEqual, 1)
 							So(info.Cycle, ShouldEqual, "4b0u")
 							So(info.F1, ShouldEqual, "tissue from old mouse")
 							So(info.F2, ShouldEqual, "")
 							So(info.F3, ShouldEqual, "")
 
+							So(kLen, ShouldEqual, 40)
 							So(info.sigCycle, ShouldEqual, "4")
 							So(info.bakCycle, ShouldEqual, "0")
 							So(info.unique, ShouldBeTrue)
