@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"asks-gen/guide"
+	"asks-gen/batch"
 	"errors"
 	"fmt"
 
@@ -20,7 +20,7 @@ var autoseedOverwrite bool
 var automodelOverwrite bool
 var cutoff int
 var order []string
-var guideDir string
+var batchDir string
 
 // Kmer args
 var emsa bool
@@ -67,7 +67,7 @@ var runCmd = &cobra.Command{
 		// 	cycleEnd = 0
 		// }
 
-		parser, err := guide.New(guideDir)
+		parser, err := batch.New(batchDir)
 		if err != nil {
 			return err
 		}
@@ -141,7 +141,7 @@ var runCmd = &cobra.Command{
 func init() {
 	rootCmd.AddCommand(runCmd)
 
-	runCmd.Flags().StringVarP(&readCycle, "cycle", "c", "guide", "")
+	runCmd.Flags().StringVarP(&readCycle, "cycle", "c", "batch", "")
 	// all | all3 | ciona | ciona57 | chip_all
 	runCmd.Flags().IntVarP(&kmerLength, "kmer-length", "l", 10, "")
 	// 8 || 10
@@ -159,9 +159,9 @@ func init() {
 	runCmd.Flags().StringArrayVar(&order, "order", []string{"Mix"}, "")
 
 	runCmd.Flags().StringVar(&baseName, "batch-file", "", "")
-	runCmd.Flags().StringVar(&guideDir, "guide-dir", "", "")
-	if err := runCmd.MarkFlagRequired("guide-dir"); err != nil {
-		panic("guide-dir is required")
+	runCmd.Flags().StringVar(&batchDir, "batch-dir", "", "")
+	if err := runCmd.MarkFlagRequired("batch-dir"); err != nil {
+		panic("batch-dir is required")
 	}
 
 	//kmerspace args
