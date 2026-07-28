@@ -104,11 +104,11 @@ func (s *Spacek40) args() []string {
 	if s.output != "" {
 		args = append(args, "-o="+s.output)
 	}
-	if s.sigFile != "" {
-		args = append(args, s.sigFile)
-	}
 	if s.bakFile != "" {
 		args = append(args, s.bakFile)
+	}
+	if s.sigFile != "" {
+		args = append(args, s.sigFile)
 	}
 	if s.iupacCutoff != nil {
 		iCutoff := strconv.FormatFloat(*s.iupacCutoff, 'f', -1, 64)
