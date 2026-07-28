@@ -1,4 +1,4 @@
-package guide
+package batch
 
 import (
 	"os"
@@ -8,41 +8,41 @@ import (
 	. "github.com/smartystreets/goconvey/convey"
 )
 
-func TestGuideParsing(t *testing.T) {
-	Convey("Given a guide directory and file", t, func() {
-		guideDir := t.TempDir()
+func TestBatchParsing(t *testing.T) {
+	Convey("Given a batch directory and file", t, func() {
+		batchDir := t.TempDir()
 
 		Convey("You can make a New Parser", func() {
 			_, err := New("/non-existent")
 			So(err, ShouldNotBeNil)
 
-			p, err := New(guideDir)
+			p, err := New(batchDir)
 			So(err, ShouldBeNil)
 
-			Convey("which can parse a guide file that has GROUP and has 10 columns", func() {
+			Convey("which can parse a batch file that has GROUP and has 10 columns", func() {
 				name := "nameA"
-				guideFilePath := filepath.Join(guideDir, name+GuideFileExtension)
-				_ = os.WriteFile(guideFilePath, []byte(`GROUP									
+				batchFilePath := filepath.Join(batchDir, name+BatchFileExtension)
+				_ = os.WriteFile(batchFilePath, []byte(`GROUP									
 BCL6B	DBD	TGCGGG20NGA	AC	TGCTTTCTAGGAATTMM	2	4	C2H2	monomeric	
 CTCF	Full	TAGCGA20NGCT	AJ	NGCGCCMYCTAGYGGTN	2	4	C2H2	monomeric	
 EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric	
 `), 0777) //Test4AllHuman
 
-				g, err := p.Parse(name)
+				b, err := p.Parse(name)
 				So(err, ShouldBeNil)
-				defer g.Close()
-				So(g, ShouldNotBeNil)
-				So(g.MotifColumns, ShouldEqual, 1)
+				defer b.Close()
+				So(b, ShouldNotBeNil)
+				So(b.MotifColumns, ShouldEqual, 1)
 
 				rowNum := 0
 
 				var infoRows []*GInfo
 
-				for g.Rows() {
-					for g.Motifs() {
-						So(g.Err, ShouldBeNil)
+				for b.Rows() {
+					for b.Motifs() {
+						So(b.Err, ShouldBeNil)
 
-						info, err := g.Info()
+						info, err := b.Info()
 						So(err, ShouldBeNil)
 						So(info, ShouldNotBeNil)
 
@@ -177,30 +177,30 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 				})
 			})
 
-			Convey("which can parse a guide file that has 2 GROUP lines and has 10 columns", func() {
+			Convey("which can parse a batch file that has 2 GROUP lines and has 10 columns", func() {
 				name := "nameB"
-				guideFilePath := filepath.Join(guideDir, name+GuideFileExtension)
-				_ = os.WriteFile(guideFilePath, []byte(`GROUP						
+				batchFilePath := filepath.Join(batchDir, name+BatchFileExtension)
+				_ = os.WriteFile(batchFilePath, []byte(`GROUP						
 GROUP	bHLH	Max							
 HsMAX	DBD	TGACCT20NGA	Y	NNCACGTGNN	1	2			
 HsMAX	DBD	TGACCT20NGA	Y	CACGTGNNNNNCACGTG	1	3			
 DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6			
 `), 0777) //man_ciona_fly
 
-				g, err := p.Parse(name)
+				b, err := p.Parse(name)
 				So(err, ShouldBeNil)
-				defer g.Close()
+				defer b.Close()
 
-				So(g, ShouldNotBeNil)
-				So(g.MotifColumns, ShouldEqual, 1)
+				So(b, ShouldNotBeNil)
+				So(b.MotifColumns, ShouldEqual, 1)
 
 				rowNum := 0
 
-				for g.Rows() {
-					for g.Motifs() {
-						So(g.Err, ShouldBeNil)
+				for b.Rows() {
+					for b.Motifs() {
+						So(b.Err, ShouldBeNil)
 
-						info, err := g.Info()
+						info, err := b.Info()
 						So(err, ShouldBeNil)
 						So(info, ShouldNotBeNil)
 
@@ -273,28 +273,28 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 				}
 			})
 
-			Convey("which can parse a guide file that does not have GROUP and has 10 columns", func() {
+			Convey("which can parse a batch file that does not have GROUP and has 10 columns", func() {
 				name := "nameC"
-				guideFilePath := filepath.Join(guideDir, name+GuideFileExtension)
-				_ = os.WriteFile(guideFilePath, []byte(`HGNC	Length	Barcode	Batch	Seed	Mul	Cyc	DOMAIN
+				batchFilePath := filepath.Join(batchDir, name+BatchFileExtension)
+				_ = os.WriteFile(batchFilePath, []byte(`HGNC	Length	Barcode	Batch	Seed	Mul	Cyc	DOMAIN
 40NALX3N	DBD	40NALX3N	NCAP	TAATTG	1	3b0	lig147
 40NALX3N	DBD	40NALX3N	NCAP	TAATTG	1	4b0	lig147
 `), 0777) // Tushars Test
 
-				g, err := p.Parse(name)
+				b, err := p.Parse(name)
 				So(err, ShouldBeNil)
-				defer g.Close()
+				defer b.Close()
 
-				So(g, ShouldNotBeNil)
-				So(g.MotifColumns, ShouldEqual, 1)
+				So(b, ShouldNotBeNil)
+				So(b.MotifColumns, ShouldEqual, 1)
 
 				rowNum := 0
 
-				for g.Rows() {
-					for g.Motifs() {
-						So(g.Err, ShouldBeNil)
+				for b.Rows() {
+					for b.Motifs() {
+						So(b.Err, ShouldBeNil)
 
-						info, err := g.Info()
+						info, err := b.Info()
 						So(err, ShouldBeNil)
 						So(info, ShouldNotBeNil)
 
@@ -346,28 +346,28 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 
 			})
 
-			Convey("which can parse a guide file that has GROUP, 20 columns and a cycle with b and u", func() {
+			Convey("which can parse a batch file that has GROUP, 20 columns and a cycle with b and u", func() {
 				name := "nameE"
-				guideFilePath := filepath.Join(guideDir, name+GuideFileExtension)
-				_ = os.WriteFile(guideFilePath, []byte(`Hng	Clone	BARCODE	BBATCH	SEED	MULTINOMIAL	CYCLE	comment 1	Comment 2	Comment 3
+				batchFilePath := filepath.Join(batchDir, name+BatchFileExtension)
+				_ = os.WriteFile(batchFilePath, []byte(`Hng	Clone	BARCODE	BBATCH	SEED	MULTINOMIAL	CYCLE	comment 1	Comment 2	Comment 3
 Hongya-10	Monocytes	TAC40NTCATAA	BWX	GTCACGTGAC	1	4b0u	tissue from old mouse
 Hongya-10	Monocytes	TAC40NTCATAA	BWX	GCGCATGCGC	1	4b0u	tissue from old mouse
 Hongya-10	Monocytes	TAC40NTCATAA	BWX	TGGCANNNTGCCA	1	4b0u	tissue from old mouse
 `), 0777) // commonTFs_BWX.txt
 
-				g, err := p.Parse(name)
+				b, err := p.Parse(name)
 				So(err, ShouldBeNil)
-				defer g.Close()
-				So(g, ShouldNotBeNil)
-				So(g.MotifColumns, ShouldEqual, 1)
+				defer b.Close()
+				So(b, ShouldNotBeNil)
+				So(b.MotifColumns, ShouldEqual, 1)
 
 				rowNum := 0
 
-				for g.Rows() {
-					for g.Motifs() {
-						So(g.Err, ShouldBeNil)
+				for b.Rows() {
+					for b.Motifs() {
+						So(b.Err, ShouldBeNil)
 
-						info, err := g.Info()
+						info, err := b.Info()
 						So(err, ShouldBeNil)
 						So(info, ShouldNotBeNil)
 
@@ -442,7 +442,7 @@ Hongya-10	Monocytes	TAC40NTCATAA	BWX	TGGCANNNTGCCA	1	4b0u	tissue from old mouse
 				}
 			})
 
-			Convey("which can't parse a non-existant guide file", func() {
+			Convey("which can't parse a non-existant batch file", func() {
 				_, err := p.Parse("non-existent")
 				So(err, ShouldNotBeNil)
 			})

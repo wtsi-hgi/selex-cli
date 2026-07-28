@@ -1,7 +1,7 @@
 package spacek40
 
 import (
-	"asks-gen/guide"
+	"asks-gen/batch"
 	"os"
 	"path/filepath"
 	"testing"
@@ -10,12 +10,12 @@ import (
 )
 
 func TestSpacek40(t *testing.T) {
-	Convey("Given a guide directory and guide file", t, func() {
+	Convey("Given a batch directory and batch file", t, func() {
 		guideDir := t.TempDir()
-		p, err := guide.New(guideDir)
+		p, err := batch.New(guideDir)
 		So(err, ShouldBeNil)
 		name := "nameC"
-		guideFilePath := filepath.Join(guideDir, name+guide.GuideFileExtension)
+		guideFilePath := filepath.Join(guideDir, name+batch.BatchFileExtension)
 		_ = os.WriteFile(guideFilePath, []byte(`HGNC	Length	Barcode	Batch	Seed	Mul	Cyc	DOMAIN
 40NALX3N	DBD	40NALX3N	NCAP	TAATTG	1	3b0	lig147
 40NALX3N	DBD	40NALX3N	NCAP	TAATTG	1	4b0	lig147

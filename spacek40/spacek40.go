@@ -1,7 +1,7 @@
 package spacek40
 
 import (
-	"asks-gen/guide"
+	"asks-gen/batch"
 	"strconv"
 	"strings"
 )
@@ -40,7 +40,7 @@ func NewEmpty() *Spacek40 {
 	return &Spacek40{}
 }
 
-func (s *Spacek40) NewKmerSpace(g guide.GInfo) *Spacek40 {
+func (s *Spacek40) NewKmerSpace(g batch.GInfo) *Spacek40 {
 	return &Spacek40{}
 }
 
