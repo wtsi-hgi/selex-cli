@@ -11,7 +11,7 @@ import (
 
 const (
 	BatchFileExtension = ".txt"
-	SeqFileSuffix      = "_sib.seq"
+	SeqFileSuffix      = "_sig.seq"
 	UniqueFileSuffix   = "u" + SeqFileSuffix
 )
 
