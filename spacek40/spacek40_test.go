@@ -58,6 +58,41 @@ func TestSpacek40(t *testing.T) {
 				So(sk40.command(), ShouldEqual, "spacek40 -rna")
 			})
 
+			Convey("You can toggle the dinuc flag", func() {
+				So(sk40.dinuc, ShouldBeFalse)
+				sk40.toggleDinuc()
+				So(sk40.dinuc, ShouldBeTrue)
+				So(sk40.command(), ShouldEqual, "spacek40 -dinuc")
+			})
+
+			Convey("You can toggle the logo flag", func() {
+				So(sk40.logo, ShouldBeFalse)
+				sk40.toggleLogo()
+				So(sk40.logo, ShouldBeTrue)
+				So(sk40.command(), ShouldEqual, "spacek40 --logo")
+			})
+
+			Convey("You can toggle the path flag", func() {
+				So(sk40.path, ShouldBeFalse)
+				sk40.togglePath()
+				So(sk40.path, ShouldBeTrue)
+				So(sk40.command(), ShouldEqual, "spacek40 -path")
+			})
+
+			Convey("You can toggle the noName flag", func() {
+				So(sk40.noName, ShouldBeFalse)
+				sk40.toggleNoName()
+				So(sk40.noName, ShouldBeTrue)
+				So(sk40.command(), ShouldEqual, "spacek40 -noname")
+			})
+
+			Convey("You can toggle the kmer flag", func() {
+				So(sk40.kmer, ShouldBeFalse)
+				sk40.toggleKmer()
+				So(sk40.kmer, ShouldBeTrue)
+				So(sk40.command(), ShouldEqual, "spacek40 -kmer")
+			})
+
 			Convey("You can set the random length flag to a value", func() {
 				So(sk40.randomLength, ShouldBeNil)
 				sk40.setRandomLength(20)
@@ -160,17 +195,9 @@ func TestSpacek40(t *testing.T) {
 				So(sk40.command(), ShouldEqual, "spacek40 -m=6")
 			})
 
-			Convey("You can toggle the dinuc flag", func() {
-				So(sk40.dinuc, ShouldBeFalse)
-				sk40.toggleDinuc()
-				So(sk40.dinuc, ShouldBeTrue)
-				So(sk40.command(), ShouldEqual, "spacek40 -dinuc")
-			})
-
 		})
 
 		Convey("You can make a kmer space spacek40 command given a specific row", func() {
-			//TODO
 		})
 	})
 }
