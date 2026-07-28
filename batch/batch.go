@@ -154,7 +154,7 @@ func (b *Batch) Motifs() bool {
 	return b.motifIdx != b.MotifColumns
 }
 
-type GInfo struct {
+type BInfo struct {
 	Name    string
 	IType   string
 	Barcode string
@@ -173,7 +173,7 @@ type GInfo struct {
 }
 
 // Info parses the current Row.
-func (b *Batch) Info() (*GInfo, error) {
+func (b *Batch) Info() (*BInfo, error) {
 	offset := b.motifIdx * 7
 
 	var f1, f2, f3 string
@@ -189,7 +189,7 @@ func (b *Batch) Info() (*GInfo, error) {
 		f3 = b.currentRow[9+offset]
 	}
 
-	info := &GInfo{
+	info := &BInfo{
 		Name:    b.currentRow[0+offset],
 		IType:   b.currentRow[1+offset],
 		Barcode: b.currentRow[2+offset],
@@ -210,7 +210,7 @@ func (b *Batch) Info() (*GInfo, error) {
 	return info, nil
 }
 
-func (bI *GInfo) SetCycle(cycle string) error {
+func (bI *BInfo) SetCycle(cycle string) error {
 	sigCycle, bakCycle, unique, err := parseCycle(cycle)
 	if err != nil {
 		return err
@@ -223,22 +223,22 @@ func (bI *GInfo) SetCycle(cycle string) error {
 	return nil
 }
 
-func (bI *GInfo) SigPath() string {
+func (bI *BInfo) SigPath() string {
 	return bI.Barcode + bI.Batch + bI.sigCycle + SeqFileSuffix
 }
 
-func (bI *GInfo) BakPath() string {
+func (bI *BInfo) BakPath() string {
 	if bI.bakCycle == "0" {
 		return bI.Barcode + SeqFileSuffix
 	}
 	return bI.Barcode + bI.Batch + bI.bakCycle + SeqFileSuffix
 }
 
-func (bI *GInfo) SigUniquePath() string {
+func (bI *BInfo) SigUniquePath() string {
 	return bI.Barcode + bI.Batch + bI.sigCycle + UniqueFileSuffix
 }
 
-func (bI *GInfo) BakUniquePath() string {
+func (bI *BInfo) BakUniquePath() string {
 	if bI.bakCycle == "0" {
 		return bI.Barcode + UniqueFileSuffix
 	}
