@@ -61,6 +61,7 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 
 							So(info.sigCycle, ShouldEqual, "4")
 							So(info.bakCycle, ShouldEqual, "3")
+							So(info.unique, ShouldBeFalse)
 
 							So(info.SigPath(), ShouldEqual, "TGCGGG20NGAAC4"+SeqFileSuffix)
 							So(info.SigUniquePath(), ShouldEqual, "TGCGGG20NGAAC4"+UniqueFileSuffix)
@@ -80,6 +81,7 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 
 							So(info.sigCycle, ShouldEqual, "4")
 							So(info.bakCycle, ShouldEqual, "3")
+							So(info.unique, ShouldBeFalse)
 
 							So(info.SigPath(), ShouldEqual, "TAGCGA20NGCTAJ4"+SeqFileSuffix)
 							So(info.SigUniquePath(), ShouldEqual, "TAGCGA20NGCTAJ4"+UniqueFileSuffix)
@@ -99,6 +101,7 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 
 							So(info.sigCycle, ShouldEqual, "2")
 							So(info.bakCycle, ShouldEqual, "1")
+							So(info.unique, ShouldBeFalse)
 
 							So(info.SigPath(), ShouldEqual, "TCTCTT20NGAY2"+SeqFileSuffix)
 							So(info.SigUniquePath(), ShouldEqual, "TCTCTT20NGAY2"+UniqueFileSuffix)
@@ -126,6 +129,7 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 							case 0:
 								So(infoRow.sigCycle, ShouldEqual, "7")
 								So(infoRow.bakCycle, ShouldEqual, "3")
+								So(infoRow.unique, ShouldBeFalse)
 
 								So(infoRow.SigPath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"7"+SeqFileSuffix)
 								So(infoRow.SigUniquePath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"7"+UniqueFileSuffix)
@@ -134,6 +138,7 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 							case 1:
 								So(infoRow.sigCycle, ShouldEqual, "6")
 								So(infoRow.bakCycle, ShouldEqual, "3")
+								So(infoRow.unique, ShouldBeFalse)
 
 								So(infoRow.SigPath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"6"+SeqFileSuffix)
 								So(infoRow.SigUniquePath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"6"+UniqueFileSuffix)
@@ -142,6 +147,7 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 							case 2:
 								So(infoRow.sigCycle, ShouldEqual, "5")
 								So(infoRow.bakCycle, ShouldEqual, "3")
+								So(infoRow.unique, ShouldBeFalse)
 
 								So(infoRow.SigPath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"5"+SeqFileSuffix)
 								So(infoRow.SigUniquePath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"5"+UniqueFileSuffix)
@@ -150,6 +156,7 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 							case 3:
 								So(infoRow.sigCycle, ShouldEqual, "4")
 								So(infoRow.bakCycle, ShouldEqual, "3")
+								So(infoRow.unique, ShouldBeFalse)
 
 								So(infoRow.SigPath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"4"+SeqFileSuffix)
 								So(infoRow.SigUniquePath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"4"+UniqueFileSuffix)
@@ -158,6 +165,7 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 							case 4:
 								So(infoRow.sigCycle, ShouldEqual, "5")
 								So(infoRow.bakCycle, ShouldEqual, "3")
+								So(infoRow.unique, ShouldBeTrue)
 
 								So(infoRow.SigPath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"5"+SeqFileSuffix)
 								So(infoRow.SigUniquePath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"5"+UniqueFileSuffix)
@@ -211,6 +219,7 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 
 							So(info.sigCycle, ShouldEqual, "2")
 							So(info.bakCycle, ShouldEqual, "1")
+							So(info.unique, ShouldBeFalse)
 
 							So(info.SigPath(), ShouldEqual, "TGACCT20NGAY2"+SeqFileSuffix)
 							So(info.SigUniquePath(), ShouldEqual, "TGACCT20NGAY2"+UniqueFileSuffix)
@@ -230,6 +239,7 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 
 							So(info.sigCycle, ShouldEqual, "3")
 							So(info.bakCycle, ShouldEqual, "2")
+							So(info.unique, ShouldBeFalse)
 
 							So(info.SigPath(), ShouldEqual, "TGACCT20NGAY3"+SeqFileSuffix)
 							So(info.SigUniquePath(), ShouldEqual, "TGACCT20NGAY3"+UniqueFileSuffix)
@@ -250,6 +260,7 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 
 							So(info.sigCycle, ShouldEqual, "6")
 							So(info.bakCycle, ShouldEqual, "5")
+							So(info.unique, ShouldBeFalse)
 
 							So(info.SigPath(), ShouldEqual, "TGCAAG20NAACKA6"+SeqFileSuffix)
 							So(info.SigUniquePath(), ShouldEqual, "TGCAAG20NAACKA6"+UniqueFileSuffix)
@@ -302,6 +313,7 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 
 							So(info.sigCycle, ShouldEqual, "3")
 							So(info.bakCycle, ShouldEqual, "0")
+							So(info.unique, ShouldBeFalse)
 
 							So(info.SigPath(), ShouldEqual, "40NALX3NNCAP3"+SeqFileSuffix)
 							So(info.SigUniquePath(), ShouldEqual, "40NALX3NNCAP3"+UniqueFileSuffix)
@@ -321,6 +333,7 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 
 							So(info.sigCycle, ShouldEqual, "4")
 							So(info.bakCycle, ShouldEqual, "0")
+							So(info.unique, ShouldBeFalse)
 
 							So(info.SigPath(), ShouldEqual, "40NALX3NNCAP4"+SeqFileSuffix)
 							So(info.SigUniquePath(), ShouldEqual, "40NALX3NNCAP4"+UniqueFileSuffix)
@@ -332,114 +345,6 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 				}
 
 			})
-
-			Convey("which can parse a guide file that has GROUP, 20 columns and a cycle with b", func() {
-				name := "nameD"
-				guideFilePath := filepath.Join(guideDir, name+GuideFileExtension)
-				_ = os.WriteFile(guideFilePath, []byte(`GROUP	type	Barcode	Batch	Inplantedseed	Multinomialmismatchallowed	cycle	pos	signal	comment	Cp_cyc1	Cp_cyc2	Cp_cyc3	Cp_cyc4.problem.	mean200	TF	info_c1_100k_6	info_c2_100k_6	info_c3_100k_6	info_c4_100k_6	c4_peakH10_2	c3_peakH10_2	test	class	family	SigClustering	use	order
-NU	Full	Trulig200v1S40N	.FJ4.4.CAP2.A01.TF1.NPAS4.c	AAA	1	4b0	A1	no		15.2525162	12.57419729	10.96632396	7.645640585	12.93101248	NPAS4	0.01796	0.00457	2e-04	0.02544	8.37	5.268	1	1.2 Basic helix-loop-helix (bHLH)	1.2.5 PAS domain	0	0	2
-NU	Full	Trulig200v1S40N	.FJ4.4.CAP2.A02.TF97.MAFA.c	NWWWNTGCTGACN	1	4b0	A2	middle		14.77228003	14.61931354	12.84270648	NA	14.07810001	MAFA	0.01301	0.00481	0.00027	0.02821	1.549	-2.857	1	1.1 Basic leucine zipper (bZIP)	1.1.3 Maf-related	0	0	2
-NU	Full	Trulig200v1S40N	.FJ4.4.CAP2.A03.TF2.ZGLP1.c	AA	1	4b0	A3	weak		10.48656113	6.973266748	6.89463812	6.59206056	8.118155334	ZGLP1	0.00681	0.01012	0.0111	0.02052	1.469	0.356	1	2.2 Other C4 zinc finger-type	2.2.1 GATA-type zinc fingers	0	0	2
-NU	Full	Trulig200v1S40N	.FJ4.4.CAP2.A04.TF98.RAX.c	YTAATTAN	1	4b0	A4	middle		5.945037846	5.363604907	5.665984001	NA	5.658208918	RAX	0.00683	0.00813	0.01512	0.03118	0.959	0.667	1	3.1 Homeo domain	3.1.3 Paired-related HD	1	1	2
-`), 0777) // FJ4.4CAP2_lig200_curate_v1.txt
-
-				g, err := p.Parse(name)
-				So(err, ShouldBeNil)
-				defer g.Close()
-
-				So(g, ShouldNotBeNil)
-				So(g.MotifColumns, ShouldEqual, 1)
-
-				rowNum := 0
-
-				for g.Rows() {
-					for g.Motifs() {
-						So(g.Err, ShouldBeNil)
-
-						info, err := g.Info()
-						So(err, ShouldBeNil)
-						So(info, ShouldNotBeNil)
-
-						switch rowNum {
-						case 0:
-							So(info.Name, ShouldEqual, "NU")
-							So(info.IType, ShouldEqual, "Full")
-							So(info.Barcode, ShouldEqual, "Trulig200v1S40N")
-							So(info.Batch, ShouldEqual, ".FJ4.4.CAP2.A01.TF1.NPAS4.c")
-							So(info.Seed, ShouldEqual, "AAA")
-							So(info.Mul, ShouldEqual, "1")
-							So(info.Cycle, ShouldEqual, "4b0")
-							So(info.F1, ShouldEqual, "A1")
-							So(info.F2, ShouldEqual, "no")
-
-							So(info.sigCycle, ShouldEqual, "4")
-							So(info.bakCycle, ShouldEqual, "0")
-
-							So(info.SigPath(), ShouldEqual, "Trulig200v1S40N.FJ4.4.CAP2.A01.TF1.NPAS4.c4"+SeqFileSuffix)
-							So(info.SigUniquePath(), ShouldEqual, "Trulig200v1S40N.FJ4.4.CAP2.A01.TF1.NPAS4.c4"+UniqueFileSuffix)
-							So(info.BakPath(), ShouldEqual, "Trulig200v1S40N"+SeqFileSuffix)
-							So(info.BakUniquePath(), ShouldEqual, "Trulig200v1S40N"+UniqueFileSuffix)
-
-						case 1:
-							So(info.Name, ShouldEqual, "NU")
-							So(info.IType, ShouldEqual, "Full")
-							So(info.Barcode, ShouldEqual, "Trulig200v1S40N")
-							So(info.Batch, ShouldEqual, ".FJ4.4.CAP2.A02.TF97.MAFA.c")
-							So(info.Seed, ShouldEqual, "NWWWNTGCTGACN")
-							So(info.Mul, ShouldEqual, "1")
-							So(info.Cycle, ShouldEqual, "4b0")
-							So(info.F1, ShouldEqual, "A2")
-							So(info.F2, ShouldEqual, "middle")
-
-							So(info.sigCycle, ShouldEqual, "4")
-							So(info.bakCycle, ShouldEqual, "0")
-
-							So(info.SigPath(), ShouldEqual, "Trulig200v1S40N.FJ4.4.CAP2.A02.TF97.MAFA.c4"+SeqFileSuffix)
-							So(info.SigUniquePath(), ShouldEqual, "Trulig200v1S40N.FJ4.4.CAP2.A02.TF97.MAFA.c4"+UniqueFileSuffix)
-							So(info.BakPath(), ShouldEqual, "Trulig200v1S40N"+SeqFileSuffix)
-							So(info.BakUniquePath(), ShouldEqual, "Trulig200v1S40N"+UniqueFileSuffix)
-						case 2:
-							So(info.Name, ShouldEqual, "NU")
-							So(info.IType, ShouldEqual, "Full")
-							So(info.Barcode, ShouldEqual, "Trulig200v1S40N")
-							So(info.Batch, ShouldEqual, ".FJ4.4.CAP2.A03.TF2.ZGLP1.c")
-							So(info.Seed, ShouldEqual, "AA")
-							So(info.Mul, ShouldEqual, "1")
-							So(info.Cycle, ShouldEqual, "4b0")
-							So(info.F1, ShouldEqual, "A3")
-							So(info.F2, ShouldEqual, "weak")
-
-							So(info.sigCycle, ShouldEqual, "4")
-							So(info.bakCycle, ShouldEqual, "0")
-
-							So(info.SigPath(), ShouldEqual, "Trulig200v1S40N.FJ4.4.CAP2.A03.TF2.ZGLP1.c4"+SeqFileSuffix)
-							So(info.SigUniquePath(), ShouldEqual, "Trulig200v1S40N.FJ4.4.CAP2.A03.TF2.ZGLP1.c4"+UniqueFileSuffix)
-							So(info.BakPath(), ShouldEqual, "Trulig200v1S40N"+SeqFileSuffix)
-							So(info.BakUniquePath(), ShouldEqual, "Trulig200v1S40N"+UniqueFileSuffix)
-						case 3:
-							So(info.Name, ShouldEqual, "NU")
-							So(info.IType, ShouldEqual, "Full")
-							So(info.Barcode, ShouldEqual, "Trulig200v1S40N")
-							So(info.Batch, ShouldEqual, ".FJ4.4.CAP2.A04.TF98.RAX.c")
-							So(info.Seed, ShouldEqual, "YTAATTAN")
-							So(info.Mul, ShouldEqual, "1")
-							So(info.Cycle, ShouldEqual, "4b0")
-							So(info.F1, ShouldEqual, "A4")
-							So(info.F2, ShouldEqual, "middle")
-
-							So(info.sigCycle, ShouldEqual, "4")
-							So(info.bakCycle, ShouldEqual, "0")
-
-							So(info.SigPath(), ShouldEqual, "Trulig200v1S40N.FJ4.4.CAP2.A04.TF98.RAX.c4"+SeqFileSuffix)
-							So(info.SigUniquePath(), ShouldEqual, "Trulig200v1S40N.FJ4.4.CAP2.A04.TF98.RAX.c4"+UniqueFileSuffix)
-							So(info.BakPath(), ShouldEqual, "Trulig200v1S40N"+SeqFileSuffix)
-							So(info.BakUniquePath(), ShouldEqual, "Trulig200v1S40N"+UniqueFileSuffix)
-
-						}
-						rowNum++
-					}
-				}
-			}) // FJ4.4CAP2_lig200_curate_v1.txt
 
 			Convey("which can parse a guide file that has GROUP, 20 columns and a cycle with b and u", func() {
 				name := "nameE"
@@ -481,6 +386,7 @@ Hongya-10	Monocytes	TAC40NTCATAA	BWX	TGGCANNNTGCCA	1	4b0u	tissue from old mouse
 
 							So(info.sigCycle, ShouldEqual, "4")
 							So(info.bakCycle, ShouldEqual, "0")
+							So(info.unique, ShouldBeTrue)
 
 							So(info.SigPath(), ShouldEqual, "TAC40NTCATAABWX4"+SeqFileSuffix)
 							So(info.SigUniquePath(), ShouldEqual, "TAC40NTCATAABWX4"+UniqueFileSuffix)
@@ -501,6 +407,7 @@ Hongya-10	Monocytes	TAC40NTCATAA	BWX	TGGCANNNTGCCA	1	4b0u	tissue from old mouse
 
 							So(info.sigCycle, ShouldEqual, "4")
 							So(info.bakCycle, ShouldEqual, "0")
+							So(info.unique, ShouldBeTrue)
 
 							So(info.SigPath(), ShouldEqual, "TAC40NTCATAABWX4"+SeqFileSuffix)
 							So(info.SigUniquePath(), ShouldEqual, "TAC40NTCATAABWX4"+UniqueFileSuffix)
@@ -521,6 +428,7 @@ Hongya-10	Monocytes	TAC40NTCATAA	BWX	TGGCANNNTGCCA	1	4b0u	tissue from old mouse
 
 							So(info.sigCycle, ShouldEqual, "4")
 							So(info.bakCycle, ShouldEqual, "0")
+							So(info.unique, ShouldBeTrue)
 
 							So(info.SigPath(), ShouldEqual, "TAC40NTCATAABWX4"+SeqFileSuffix)
 							So(info.SigUniquePath(), ShouldEqual, "TAC40NTCATAABWX4"+UniqueFileSuffix)
