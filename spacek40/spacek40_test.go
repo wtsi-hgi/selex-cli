@@ -213,9 +213,9 @@ func TestSpacek40(t *testing.T) {
 					So(err, ShouldBeNil)
 					switch rowNums {
 					case 0:
-						So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3NNCAP3_sig.seq 40NALX3N_sig.seq TAATTG 100")
+						So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3N_sig.seq 40NALX3NNCAP3_sig.seq TAATTG 100")
 					case 1:
-						So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3NNCAP4_sig.seq 40NALX3N_sig.seq TAATTG 100")
+						So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3N_sig.seq 40NALX3NNCAP4_sig.seq TAATTG 100")
 					}
 
 					rowNums++
