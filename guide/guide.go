@@ -9,9 +9,11 @@ import (
 	"strings"
 )
 
-const GuideFileExtension = ".txt"
-const SeqFileSuffix = "_sig.seq"
-const UniqueFileSuffix = "u" + SeqFileSuffix
+const (
+	GuideFileExtension = ".txt"
+	SeqFileSuffix      = "_sig.seq"
+	UniqueFileSuffix   = "u" + SeqFileSuffix
+)
 
 // Parser is responsible for parsing guide files in a given directory.
 type Parser struct {
@@ -97,11 +99,13 @@ func (g *Guide) ParseHeader() error {
 }
 
 // parseCycle returns the corresponding sigCycle and bakCycle.
-func parseCycle(cycle string) (*string, *string, error) {
+func parseCycle(cycle string) (*string, *string, *bool, error) {
 	var sigCycle, bakCycle string
+	var uniqueFlag bool
 
 	if strings.Contains(cycle, "u") {
 		cycle = strings.Replace(cycle, "u", "", -1)
+		uniqueFlag = true
 	}
 
 	if strings.Contains(cycle, "b") {
@@ -113,13 +117,13 @@ func parseCycle(cycle string) (*string, *string, error) {
 
 		intCycle, err := strconv.Atoi(cycle)
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 
 		bakCycle = strconv.Itoa(intCycle - 1)
 	}
 
-	return &sigCycle, &bakCycle, nil
+	return &sigCycle, &bakCycle, &uniqueFlag, nil
 }
 
 // Rows advance the currentRow and returns true as long as there are rows to read.
@@ -164,6 +168,8 @@ type GInfo struct {
 
 	sigCycle string
 	bakCycle string
+
+	unique bool
 }
 
 // Info parses the current Row.
@@ -205,13 +211,14 @@ func (g *Guide) Info() (*GInfo, error) {
 }
 
 func (gI *GInfo) SetCycle(cycle string) error {
-	sigCycle, bakCycle, err := parseCycle(cycle)
+	sigCycle, bakCycle, unique, err := parseCycle(cycle)
 	if err != nil {
 		return err
 	}
 
 	gI.sigCycle = *sigCycle
 	gI.bakCycle = *bakCycle
+	gI.unique = *unique
 
 	return nil
 }
