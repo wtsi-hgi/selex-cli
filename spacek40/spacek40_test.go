@@ -29,128 +29,128 @@ func TestSpacek40(t *testing.T) {
 			sk40, err := NewEmpty()
 			So(sk40, ShouldNotBeNil)
 			So(err, ShouldBeNil)
-			So(sk40.command(), ShouldEqual, "spacek40")
+			So(sk40.Command(), ShouldEqual, "spacek40")
 
 			Convey("You can toggle the mono flag", func() {
 				So(sk40.mono, ShouldBeFalse)
 				sk40.toggleMono()
 				So(sk40.mono, ShouldBeTrue)
-				So(sk40.command(), ShouldEqual, "spacek40 -mono")
+				So(sk40.Command(), ShouldEqual, "spacek40 -mono")
 			})
 
 			Convey("You can toggle f flag", func() {
 				So(sk40.f, ShouldBeFalse)
 				sk40.toggleF()
 				So(sk40.f, ShouldBeTrue)
-				So(sk40.command(), ShouldEqual, "spacek40 --f")
+				So(sk40.Command(), ShouldEqual, "spacek40 --f")
 			})
 
 			Convey("You can toggle the nocall flag", func() {
 				So(sk40.nocall, ShouldBeFalse)
 				sk40.toggleNocall()
 				So(sk40.nocall, ShouldBeTrue)
-				So(sk40.command(), ShouldEqual, "spacek40 -nocall")
+				So(sk40.Command(), ShouldEqual, "spacek40 -nocall")
 			})
 
 			Convey("You can toggle the rna flag", func() {
 				So(sk40.rna, ShouldBeFalse)
 				sk40.toggleRna()
 				So(sk40.rna, ShouldBeTrue)
-				So(sk40.command(), ShouldEqual, "spacek40 -rna")
+				So(sk40.Command(), ShouldEqual, "spacek40 -rna")
 			})
 
 			Convey("You can toggle the dinuc flag", func() {
 				So(sk40.dinuc, ShouldBeFalse)
 				sk40.toggleDinuc()
 				So(sk40.dinuc, ShouldBeTrue)
-				So(sk40.command(), ShouldEqual, "spacek40 -dinuc")
+				So(sk40.Command(), ShouldEqual, "spacek40 -dinuc")
 			})
 
 			Convey("You can toggle the logo flag", func() {
 				So(sk40.logo, ShouldBeFalse)
 				sk40.toggleLogo()
 				So(sk40.logo, ShouldBeTrue)
-				So(sk40.command(), ShouldEqual, "spacek40 --logo")
+				So(sk40.Command(), ShouldEqual, "spacek40 --logo")
 			})
 
 			Convey("You can toggle the path flag", func() {
 				So(sk40.path, ShouldBeFalse)
 				sk40.togglePath()
 				So(sk40.path, ShouldBeTrue)
-				So(sk40.command(), ShouldEqual, "spacek40 -path")
+				So(sk40.Command(), ShouldEqual, "spacek40 -path")
 			})
 
 			Convey("You can toggle the noName flag", func() {
 				So(sk40.noName, ShouldBeFalse)
 				sk40.toggleNoName()
 				So(sk40.noName, ShouldBeTrue)
-				So(sk40.command(), ShouldEqual, "spacek40 -noname")
+				So(sk40.Command(), ShouldEqual, "spacek40 -noname")
 			})
 
 			Convey("You can toggle the kmer flag", func() {
 				So(sk40.kmer, ShouldBeFalse)
 				sk40.toggleKmer()
 				So(sk40.kmer, ShouldBeTrue)
-				So(sk40.command(), ShouldEqual, "spacek40 -kmer")
+				So(sk40.Command(), ShouldEqual, "spacek40 -kmer")
 			})
 
 			Convey("You can set the random length flag to a value", func() {
 				So(sk40.randomLength, ShouldBeNil)
 				sk40.setRandomLength(20)
 				So(*sk40.randomLength, ShouldEqual, 20)
-				So(sk40.command(), ShouldEqual, "spacek40 -20N")
+				So(sk40.Command(), ShouldEqual, "spacek40 -20N")
 			})
 
 			Convey("You can set the lim flag to a value", func() {
 				So(sk40.lim, ShouldBeEmpty)
 				sk40.setLim("R")
 				So(sk40.lim, ShouldEqual, "R")
-				So(sk40.command(), ShouldEqual, "spacek40 -lim=R")
+				So(sk40.Command(), ShouldEqual, "spacek40 -lim=R")
 				sk40.setLim("F")
 				So(sk40.lim, ShouldEqual, "F")
-				So(sk40.command(), ShouldEqual, "spacek40 -lim=F")
+				So(sk40.Command(), ShouldEqual, "spacek40 -lim=F")
 			})
 
 			Convey("You can set the length cutoff", func() {
 				So(sk40.lengthCutoff, ShouldBeNil)
 				sk40.setLengthCutoff(0.35)
 				So(*sk40.lengthCutoff, ShouldEqual, 0.35)
-				So(sk40.command(), ShouldEqual, "spacek40 --longer=0.35")
+				So(sk40.Command(), ShouldEqual, "spacek40 --longer=0.35")
 			})
 
 			Convey("You can set iupca cutoff", func() {
 				So(sk40.iupacCutoff, ShouldBeNil)
 				sk40.setIupcaCutoff(0.5)
 				So(*sk40.iupacCutoff, ShouldEqual, 0.5)
-				So(sk40.command(), ShouldEqual, "spacek40 -iupca=0.5")
+				So(sk40.Command(), ShouldEqual, "spacek40 -iupca=0.5")
 			})
 
 			Convey("You can set min seed length", func() {
 				So(sk40.minSeedLength, ShouldBeNil)
 				sk40.setMinSeedLength(8)
 				So(*sk40.minSeedLength, ShouldEqual, 8)
-				So(sk40.command(), ShouldEqual, "spacek40 8")
+				So(sk40.Command(), ShouldEqual, "spacek40 8")
 			})
 
 			Convey("You can set max seed length", func() {
 				So(sk40.maxSeedLength, ShouldBeNil)
 				sk40.setMaxSeedLength(10)
 				So(*sk40.maxSeedLength, ShouldEqual, 10)
-				So(sk40.command(), ShouldEqual, "spacek40 10")
+				So(sk40.Command(), ShouldEqual, "spacek40 10")
 			})
 
 			Convey("You can set local max cutoff", func() {
 				So(sk40.localMaxCutoff, ShouldBeNil)
 				sk40.setLocalMaxCutoff(50)
 				So(*sk40.localMaxCutoff, ShouldEqual, 50)
-				So(sk40.command(), ShouldEqual, "spacek40 50")
+				So(sk40.Command(), ShouldEqual, "spacek40 50")
 			})
 
 			Convey("You can set the seed flag", func() {
 				So(sk40.seed, ShouldBeEmpty)
 				sk40.setSeed("TTT")
 				So(sk40.seed, ShouldEqual, "TTT")
-				So(sk40.command(), ShouldEqual, "spacek40 TTT")
+				So(sk40.Command(), ShouldEqual, "spacek40 TTT")
 			})
 
 			Convey("You can set the kmer Start and End options", func() {
@@ -159,42 +159,42 @@ func TestSpacek40(t *testing.T) {
 				sk40.setKmerRange(8, 10)
 				So(*sk40.kmerStart, ShouldEqual, 8)
 				So(*sk40.kmerEnd, ShouldEqual, 10)
-				So(sk40.command(), ShouldEqual, "spacek40 8 10")
+				So(sk40.Command(), ShouldEqual, "spacek40 8 10")
 			})
 
 			Convey("You can set a sig file as input", func() {
 				sigFile := "sigFile"
 				sk40.setSigFile(sigFile)
 				So(sk40.sigFile, ShouldEqual, sigFile)
-				So(sk40.command(), ShouldEqual, "spacek40 "+sigFile)
+				So(sk40.Command(), ShouldEqual, "spacek40 "+sigFile)
 			})
 
 			Convey("You can set a bak file as input", func() {
 				bakfile := "bakFile"
 				sk40.setBakFile(bakfile)
 				So(sk40.bakFile, ShouldEqual, bakfile)
-				So(sk40.command(), ShouldEqual, "spacek40 "+bakfile)
+				So(sk40.Command(), ShouldEqual, "spacek40 "+bakfile)
 			})
 
 			Convey("You can set the cutoff", func() {
 				So(sk40.cutoff, ShouldBeNil)
 				sk40.setCutoff(100)
 				So(*sk40.cutoff, ShouldEqual, 100)
-				So(sk40.command(), ShouldEqual, "spacek40 100")
+				So(sk40.Command(), ShouldEqual, "spacek40 100")
 			})
 
 			Convey("You can set the output path", func() {
 				So(sk40.output, ShouldBeEmpty)
 				sk40.setOutput("output")
 				So(sk40.output, ShouldEqual, "output")
-				So(sk40.command(), ShouldEqual, "spacek40 -o=output")
+				So(sk40.Command(), ShouldEqual, "spacek40 -o=output")
 			})
 
 			Convey("You can set the multinomial", func() {
 				So(sk40.multiNomial, ShouldBeNil)
 				sk40.setMultiNomial(6)
 				So(*sk40.multiNomial, ShouldEqual, 6)
-				So(sk40.command(), ShouldEqual, "spacek40 -m=6")
+				So(sk40.Command(), ShouldEqual, "spacek40 -m=6")
 			})
 
 		})
@@ -213,9 +213,9 @@ func TestSpacek40(t *testing.T) {
 					So(err, ShouldBeNil)
 					switch rowNums {
 					case 0:
-						So(sk40.command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3NNCAP3_sig.seq 40NALX3N_sig.seq TAATTG 100")
+						So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3NNCAP3_sig.seq 40NALX3N_sig.seq TAATTG 100")
 					case 1:
-						So(sk40.command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3NNCAP4_sig.seq 40NALX3N_sig.seq TAATTG 100")
+						So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3NNCAP4_sig.seq 40NALX3N_sig.seq TAATTG 100")
 					}
 
 					rowNums++

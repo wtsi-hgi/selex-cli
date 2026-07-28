@@ -145,7 +145,7 @@ func (s *Spacek40) args() []string {
 	return args
 }
 
-func (s *Spacek40) command() string {
+func (s *Spacek40) Command() string {
 	return strings.TrimSpace("spacek40 " + strings.Join(s.args(), " "))
 }
 
