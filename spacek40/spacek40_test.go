@@ -204,22 +204,20 @@ func TestSpacek40(t *testing.T) {
 			rowNums := 0
 
 			for b.Rows() {
-				for b.Motifs() {
-					info, err := b.Info()
-					So(err, ShouldBeNil)
-					cutoff := 100
-					sk40, err := NewLogo(*info, cutoff)
-					So(sk40, ShouldNotBeNil)
-					So(err, ShouldBeNil)
-					switch rowNums {
-					case 0:
-						So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3N_sig.seq 40NALX3NNCAP3_sig.seq TAATTG 100")
-					case 1:
-						So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3N_sig.seq 40NALX3NNCAP4_sig.seq TAATTG 100")
-					}
-
-					rowNums++
+				info, err := b.Info()
+				So(err, ShouldBeNil)
+				cutoff := 100
+				sk40, err := NewLogo(*info, cutoff)
+				So(sk40, ShouldNotBeNil)
+				So(err, ShouldBeNil)
+				switch rowNums {
+				case 0:
+					So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3N_sig.seq 40NALX3NNCAP3_sig.seq TAATTG 100")
+				case 1:
+					So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3N_sig.seq 40NALX3NNCAP4_sig.seq TAATTG 100")
 				}
+
+				rowNums++
 			}
 		})
 	})
