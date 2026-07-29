@@ -150,13 +150,6 @@ func (b *Batch) Rows() bool {
 	return true
 }
 
-// Motifs returns true as long as there's available motifs on a row.
-func (b *Batch) Motifs() bool {
-	b.motifIdx++
-
-	return b.motifIdx != b.MotifColumns
-}
-
 type BInfo struct {
 	Name    string
 	IType   string
@@ -177,34 +170,32 @@ type BInfo struct {
 
 // Info parses the current Row.
 func (b *Batch) Info() (*BInfo, error) {
-	offset := b.motifIdx * 7
-
 	var f1, f2, f3 string
-	if len(b.currentRow) > 7+offset {
-		f1 = b.currentRow[7+offset]
+	if len(b.currentRow) > 7 {
+		f1 = b.currentRow[7]
 	}
 
-	if len(b.currentRow) > 8+offset {
-		f2 = b.currentRow[8+offset]
+	if len(b.currentRow) > 8 {
+		f2 = b.currentRow[8]
 	}
 
-	if len(b.currentRow) > 9+offset {
-		f3 = b.currentRow[9+offset]
+	if len(b.currentRow) > 9 {
+		f3 = b.currentRow[9]
 	}
 
-	mul, err := strconv.Atoi(b.currentRow[5+offset])
+	mul, err := strconv.Atoi(b.currentRow[5])
 	if err != nil {
 		return nil, err
 	}
 
 	info := &BInfo{
-		Name:    b.currentRow[0+offset],
-		IType:   b.currentRow[1+offset],
-		Barcode: b.currentRow[2+offset],
-		Batch:   b.currentRow[3+offset],
-		Seed:    b.currentRow[4+offset],
+		Name:    b.currentRow[0],
+		IType:   b.currentRow[1],
+		Barcode: b.currentRow[2],
+		Batch:   b.currentRow[3],
+		Seed:    b.currentRow[4],
 		Mul:     mul,
-		Cycle:   b.currentRow[6+offset],
+		Cycle:   b.currentRow[6],
 		F1:      f1,
 		F2:      f2,
 		F3:      f3,
@@ -288,9 +279,4 @@ func (b *Batch) calculateMotifColumns() {
 		return
 	}
 
-	if len(b.currentRow) >= 20 {
-		b.MotifColumns = 2
-	} else if len(b.currentRow) >= 30 {
-		b.MotifColumns = 3
-	}
 }
