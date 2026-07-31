@@ -1,1 +1,62 @@
 package wr
+
+import (
+	"context"
+	"time"
+
+	"github.com/VertebrateResequencing/wr/client"
+	"github.com/VertebrateResequencing/wr/jobqueue"
+	"github.com/inconshreveable/log15/v3"
+)
+
+const (
+	repGroup = "asks-gen-CLI"
+	reqGroup = "asks-gen-CLI"
+	depGroup = ""
+	dep      = ""
+)
+
+type Wr struct {
+	scheduler client.Scheduler
+	context   context.Context
+	ctxCancel context.CancelFunc
+}
+
+func New(timeout time.Duration) (*Wr, error) {
+	s, err := client.New(client.SchedulerSettings{
+		Deployment: "production",
+		Timeout:    time.Minute * 5,
+		Logger:     log15.New(),
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+
+	return &Wr{
+		scheduler: *s,
+		context:   ctx,
+		ctxCancel: cancel,
+	}, nil
+}
+
+func (w *Wr) Close() error {
+	w.ctxCancel()
+	err := w.scheduler.Disconnect()
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (w *Wr) ExectuteAndWait(cmds []string) error {
+	var jobs []*jobqueue.Job
+	for _, cmd := range cmds {
+		j := w.scheduler.NewJob(cmd, repGroup, reqGroup, depGroup, depGroup, nil)
+		jobs = append(jobs, j)
+	}
+
+	_, err := w.scheduler.SubmitJobsAndWait(w.context, jobs, client.SubmitJobsOptions{})
+	return err
+}
