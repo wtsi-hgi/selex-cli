@@ -2,6 +2,7 @@ package spacek40
 
 import (
 	"asks-gen/batch"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -34,7 +35,15 @@ type Spacek40 struct {
 	localMaxCutoff *int
 	cutoff         *int
 	multiNomial    *int
+
+	commandType CommandType
 }
+
+type CommandType int
+
+const (
+	Logo = iota
+)
 
 func NewEmpty() (*Spacek40, error) {
 	return &Spacek40{}, nil
@@ -50,6 +59,7 @@ func NewLogo(b batch.BInfo, cutoff int) (*Spacek40, error) {
 		sigFile:     b.SigPath(),
 		bakFile:     b.BakPath(),
 		seed:        b.Seed,
+		commandType: Logo,
 	}
 
 	kLen, err := b.KmerSize()
@@ -59,6 +69,28 @@ func NewLogo(b batch.BInfo, cutoff int) (*Spacek40, error) {
 	sk40.setRandomLength(kLen)
 
 	return sk40, nil
+}
+
+func (s *Spacek40) OutputFiles() []string {
+	var out []string
+
+	fName := filepath.Base(s.sigFile)
+	extPos := strings.LastIndexByte(fName, '.')
+
+	basename := fName[:extPos]
+	basePath := filepath.Join(filepath.Dir(s.sigFile), basename)
+	switch s.commandType {
+	case Logo:
+		out = append(out, basePath+".seq_ADM_background_corrected_riverlake_logo.svg")
+		out = append(out, basePath+".seq_ADM_logo.svg")
+		out = append(out, basePath+".seq_ADM_riverlake_logo.svg")
+		out = append(out, basePath+".seq_logo.svg")
+	}
+	return out
+}
+
+func (s *Spacek40) Command() string {
+	return strings.TrimSpace("spacek40 " + strings.Join(s.args(), " "))
 }
 
 func (s *Spacek40) args() []string {
@@ -143,10 +175,6 @@ func (s *Spacek40) args() []string {
 	}
 
 	return args
-}
-
-func (s *Spacek40) Command() string {
-	return strings.TrimSpace("spacek40 " + strings.Join(s.args(), " "))
 }
 
 func (s *Spacek40) toggleMono() {
