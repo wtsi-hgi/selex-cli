@@ -210,11 +210,24 @@ func TestSpacek40(t *testing.T) {
 				sk40, err := NewLogo(*info, cutoff)
 				So(sk40, ShouldNotBeNil)
 				So(err, ShouldBeNil)
+				So(sk40.commandType, ShouldEqual, Logo)
 				switch rowNums {
 				case 0:
 					So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3N_sig.seq 40NALX3NNCAP3_sig.seq TAATTG 100")
+					So(sk40.OutputFiles(), ShouldEqual, []string{
+						"40NALX3NNCAP3_sig.seq_ADM_background_corrected_riverlake_logo.svg",
+						"40NALX3NNCAP3_sig.seq_ADM_logo.svg",
+						"40NALX3NNCAP3_sig.seq_ADM_riverlake_logo.svg",
+						"40NALX3NNCAP3_sig.seq_logo.svg",
+					})
 				case 1:
 					So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3N_sig.seq 40NALX3NNCAP4_sig.seq TAATTG 100")
+					So(sk40.OutputFiles(), ShouldEqual, []string{
+						"40NALX3NNCAP4_sig.seq_ADM_background_corrected_riverlake_logo.svg",
+						"40NALX3NNCAP4_sig.seq_ADM_logo.svg",
+						"40NALX3NNCAP4_sig.seq_ADM_riverlake_logo.svg",
+						"40NALX3NNCAP4_sig.seq_logo.svg",
+					})
 				}
 
 				rowNums++
