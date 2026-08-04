@@ -165,7 +165,7 @@ type BInfo struct {
 	sigCycle string
 	bakCycle string
 
-	unique bool
+	Unique bool
 }
 
 // Info parses the current Row.
@@ -217,7 +217,7 @@ func (bI *BInfo) SetCycle(cycle string) error {
 
 	bI.sigCycle = *sigCycle
 	bI.bakCycle = *bakCycle
-	bI.unique = *unique
+	bI.Unique = *unique
 
 	return nil
 }
