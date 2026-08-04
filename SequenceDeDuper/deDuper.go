@@ -1,6 +1,7 @@
 package SequenceDeDuper
 
 import (
+	"asks-gen/batch"
 	"bufio"
 	"fmt"
 	"os"
@@ -65,4 +66,23 @@ func RemoveDuplicates(sourceFile, destFile string) (Stats, error) {
 	}
 
 	return stats, nil
+}
+
+func CreateUniques(row *batch.BInfo) error {
+	row.SigPath()
+	row.BakPath()
+
+	if _, err := os.Stat(row.SigUniquePath()); os.IsNotExist(err) {
+		_, err := RemoveDuplicates(row.SigPath(), row.SigUniquePath())
+		if err != nil {
+			return err
+		}
+	}
+	if _, err := os.Stat(row.BakUniquePath()); os.IsNotExist(err) {
+		_, err := RemoveDuplicates(row.BakPath(), row.BakUniquePath())
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }

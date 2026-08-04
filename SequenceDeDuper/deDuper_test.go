@@ -1,6 +1,7 @@
 package SequenceDeDuper
 
 import (
+	"asks-gen/batch"
 	"os"
 	"path/filepath"
 	"testing"
@@ -142,6 +143,76 @@ func TestDeDup(t *testing.T) {
 			So(stat.Lines, ShouldEqual, 50)
 			So(stat.Dupes, ShouldEqual, 0)
 		})
-	})
 
+		Convey("Given a batch file row", func() {
+			batchDir := t.TempDir()
+			name := "nameA"
+			batchFilePath := filepath.Join(batchDir, name+batch.BatchFileExtension)
+			_ = os.WriteFile(batchFilePath, []byte(`GROUP									
+BCL6B	DBD	TGCGGG20NGA	AC	TGCTTTCTAGGAATTMM	2	4	C2H2	monomeric
+`), 0777) //Test4AllHuman
+
+			p, err := batch.New(batchDir)
+			b, err := p.Parse(name)
+			So(err, ShouldBeNil)
+			defer b.Close()
+			b.Rows()
+
+			row, err := b.Info()
+			So(err, ShouldBeNil)
+
+			Convey("Given sig and bak files", func() {
+				batch.SequencesDir = t.TempDir()
+
+				dupContent := []byte(`TATACTACAACTTCTGCGCT
+ATTAGCGATGCCCCGCCGAC
+AAGTTCTCACGGACCCCACC
+AACGATCTCAGATGCTAATC
+TTATCCCTAATCCCCGCAAT
+ATGTCACAACATAAGATACG
+TATACTACAACTTCTGCGCT
+ATTAGCGATGCCCCGCCGAC
+AAGTTCTCACGGACCCCACC
+AACGATCTCAGATGCTAATC
+TTATCCCTAATCCCCGCAAT
+ATGTCACAACATAAGATACG`)
+
+				_ = os.WriteFile(row.SigPath(), dupContent, 0777)
+				_ = os.WriteFile(row.BakPath(), dupContent, 0777)
+
+				sigContent, err := getFileContent(row.SigPath())
+				So(err, ShouldBeNil)
+				So(sigContent, ShouldEqual, dupContent)
+
+				bakContent, err := getFileContent(row.BakPath())
+				So(err, ShouldBeNil)
+				So(bakContent, ShouldEqual, dupContent)
+
+				err = CreateUniques(row)
+
+				deDupContent := []byte(`TATACTACAACTTCTGCGCT
+ATTAGCGATGCCCCGCCGAC
+AAGTTCTCACGGACCCCACC
+AACGATCTCAGATGCTAATC
+TTATCCCTAATCCCCGCAAT
+ATGTCACAACATAAGATACG
+`)
+
+				sigUniqueContent, err := getFileContent(row.SigUniquePath())
+				So(err, ShouldBeNil)
+				So(sigUniqueContent, ShouldEqual, deDupContent)
+				So(sigContent, ShouldNotEqual, sigUniqueContent)
+
+				bakUniqueContent, err := getFileContent(row.BakUniquePath())
+				So(err, ShouldBeNil)
+				So(bakUniqueContent, ShouldEqual, deDupContent)
+				So(bakContent, ShouldNotEqual, bakUniqueContent)
+			})
+
+		})
+	})
+}
+
+func getFileContent(path string) ([]byte, error) {
+	return os.ReadFile(path)
 }
