@@ -1,9 +1,15 @@
 package output
 
-import "asks-gen/spacek40"
+import (
+	"asks-gen/spacek40"
+	"os"
+)
 
 func MoveOutputFilesCmds(sk40 *spacek40.Spacek40, destPath string) []string {
 	cmds := []string{}
+	if _, err := os.Stat(destPath); os.IsNotExist(err) {
+		cmds = append(cmds, "mkdir -p "+destPath)
+	}
 	for _, outPath := range sk40.OutputFiles() {
 		cmds = append(cmds, moveFileCommand(outPath, destPath))
 	}
