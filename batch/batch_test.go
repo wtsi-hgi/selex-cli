@@ -325,8 +325,8 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 
 						So(info.SigPath(), ShouldEqual, "40NALX3NNCAP3"+SeqFileSuffix)
 						So(info.SigUniquePath(), ShouldEqual, "40NALX3NNCAP3"+UniqueFileSuffix)
-						So(info.BakPath(), ShouldEqual, "40NALX3N"+SeqFileSuffix)
-						So(info.BakUniquePath(), ShouldEqual, "40NALX3N"+UniqueFileSuffix)
+						So(info.BakPath(), ShouldEqual, "40NALX3N0"+SeqFileSuffix)
+						So(info.BakUniquePath(), ShouldEqual, "40NALX3N0"+UniqueFileSuffix)
 					case 1:
 						So(info.Name, ShouldEqual, "40NALX3N")
 						So(info.IType, ShouldEqual, "DBD")
@@ -346,8 +346,8 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 
 						So(info.SigPath(), ShouldEqual, "40NALX3NNCAP4"+SeqFileSuffix)
 						So(info.SigUniquePath(), ShouldEqual, "40NALX3NNCAP4"+UniqueFileSuffix)
-						So(info.BakPath(), ShouldEqual, "40NALX3N"+SeqFileSuffix)
-						So(info.BakUniquePath(), ShouldEqual, "40NALX3N"+UniqueFileSuffix)
+						So(info.BakPath(), ShouldEqual, "40NALX3N0"+SeqFileSuffix)
+						So(info.BakUniquePath(), ShouldEqual, "40NALX3N0"+UniqueFileSuffix)
 					}
 					rowNum++
 				}
@@ -400,8 +400,8 @@ Hongya-10	Monocytes	TAC40NTCATAA	BWX	TGGCANNNTGCCA	1	4b0u	tissue from old mouse
 
 						So(info.SigPath(), ShouldEqual, "TAC40NTCATAABWX4"+SeqFileSuffix)
 						So(info.SigUniquePath(), ShouldEqual, "TAC40NTCATAABWX4"+UniqueFileSuffix)
-						So(info.BakPath(), ShouldEqual, "TAC40NTCATAA"+SeqFileSuffix)
-						So(info.BakUniquePath(), ShouldEqual, "TAC40NTCATAA"+UniqueFileSuffix)
+						So(info.BakPath(), ShouldEqual, "TAC40NTCATAA0"+SeqFileSuffix)
+						So(info.BakUniquePath(), ShouldEqual, "TAC40NTCATAA0"+UniqueFileSuffix)
 
 					case 1:
 						So(info.Name, ShouldEqual, "Hongya-10")
@@ -422,8 +422,8 @@ Hongya-10	Monocytes	TAC40NTCATAA	BWX	TGGCANNNTGCCA	1	4b0u	tissue from old mouse
 
 						So(info.SigPath(), ShouldEqual, "TAC40NTCATAABWX4"+SeqFileSuffix)
 						So(info.SigUniquePath(), ShouldEqual, "TAC40NTCATAABWX4"+UniqueFileSuffix)
-						So(info.BakPath(), ShouldEqual, "TAC40NTCATAA"+SeqFileSuffix)
-						So(info.BakUniquePath(), ShouldEqual, "TAC40NTCATAA"+UniqueFileSuffix)
+						So(info.BakPath(), ShouldEqual, "TAC40NTCATAA0"+SeqFileSuffix)
+						So(info.BakUniquePath(), ShouldEqual, "TAC40NTCATAA0"+UniqueFileSuffix)
 
 					case 2:
 						So(info.Name, ShouldEqual, "Hongya-10")
@@ -444,8 +444,8 @@ Hongya-10	Monocytes	TAC40NTCATAA	BWX	TGGCANNNTGCCA	1	4b0u	tissue from old mouse
 
 						So(info.SigPath(), ShouldEqual, "TAC40NTCATAABWX4"+SeqFileSuffix)
 						So(info.SigUniquePath(), ShouldEqual, "TAC40NTCATAABWX4"+UniqueFileSuffix)
-						So(info.BakPath(), ShouldEqual, "TAC40NTCATAA"+SeqFileSuffix)
-						So(info.BakUniquePath(), ShouldEqual, "TAC40NTCATAA"+UniqueFileSuffix)
+						So(info.BakPath(), ShouldEqual, "TAC40NTCATAA0"+SeqFileSuffix)
+						So(info.BakUniquePath(), ShouldEqual, "TAC40NTCATAA0"+UniqueFileSuffix)
 
 					}
 

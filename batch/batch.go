@@ -264,7 +264,7 @@ func (bI *BInfo) sigBasePath() string {
 func (bI *BInfo) bakBasePath() string {
 	fileName := bI.Barcode + bI.Batch + bI.bakCycle
 	if bI.bakCycle == "0" {
-		fileName = bI.Barcode
+		fileName = bI.Barcode + "0"
 	}
 	return filepath.Join(SequencesDir, fileName)
 }
