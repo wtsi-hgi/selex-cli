@@ -162,8 +162,8 @@ type BInfo struct {
 	F2      string
 	F3      string
 
-	sigCycle string
-	bakCycle string
+	SigCycle string
+	BakCycle string
 
 	Unique bool
 }
@@ -215,8 +215,8 @@ func (bI *BInfo) SetCycle(cycle string) error {
 		return err
 	}
 
-	bI.sigCycle = *sigCycle
-	bI.bakCycle = *bakCycle
+	bI.SigCycle = *sigCycle
+	bI.BakCycle = *bakCycle
 	bI.Unique = *unique
 
 	return nil
@@ -258,12 +258,12 @@ func (b *Batch) Close() {
 }
 
 func (bI *BInfo) sigBasePath() string {
-	return filepath.Join(SequencesDir, bI.Barcode+bI.Batch+bI.sigCycle)
+	return filepath.Join(SequencesDir, bI.Barcode+bI.Batch+bI.SigCycle)
 }
 
 func (bI *BInfo) bakBasePath() string {
-	fileName := bI.Barcode + bI.Batch + bI.bakCycle
-	if bI.bakCycle == "0" {
+	fileName := bI.Barcode + bI.Batch + bI.BakCycle
+	if bI.BakCycle == "0" {
 		fileName = bI.Barcode + "0"
 	}
 	return filepath.Join(SequencesDir, fileName)

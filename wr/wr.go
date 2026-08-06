@@ -58,5 +58,8 @@ func (w *Wr) ExectuteAndWait(cmds []string) error {
 	}
 
 	_, err := w.scheduler.SubmitJobsAndWait(w.context, jobs, client.SubmitJobsOptions{})
+	if err != nil {
+		return err
+	}
 	return err
 }
