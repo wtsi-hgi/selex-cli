@@ -4,6 +4,8 @@ Copyright © 2026 NAME HERE <EMAIL ADDRESS>
 package cmd
 
 import (
+	"errors"
+	"os"
 	"path/filepath"
 	"selex-cli/SequenceDeDuper"
 	"selex-cli/batch"
@@ -26,10 +28,30 @@ var phpDataRoot string
 // logoCmd represents the logo command
 var logoCmd = &cobra.Command{
 	Use:   "logo",
-	Short: "Generate logo files",
-	Long:  `The logo command will generate the logo files of a given batch file`,
+	Short: "Generate logo files.",
+	Long: `The logo command will generate the logo files of a given batch file. The following env variables and wr are needed:
+
+SELEX-PHP-ROOT: Directory matching the php data folder
+SELEX-SEQ-DIR: Directory matching the sequence directory
+SELEX-BATCH-DIR: Directory matching the batch directory
+`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 
+		if val, ok := os.LookupEnv("SELEX-PHP-ROOT"); ok {
+			phpDataRoot = val
+		} else {
+			return errors.New("SELEX-PHP-ROOT environment variable not set")
+		}
+		if val, ok := os.LookupEnv("SELEX-SEQ-DIR"); ok {
+			seqDir = val
+		} else {
+			return errors.New("SELEX-PHP-ROOT environment variable not set")
+		}
+		if val, ok := os.LookupEnv("SELEX-BATCH-DIR"); ok {
+			batchPath = val
+		} else {
+			return errors.New("SELEX-BATCH-DIR environment variable not set")
+		}
 		if seqDir != "" {
 			batch.SequencesDir = seqDir
 		}
@@ -39,11 +61,7 @@ var logoCmd = &cobra.Command{
 			return err
 		}
 
-		fName := filepath.Base(batchPath)
-		extPos := strings.LastIndexByte(fName, '.')
-		basename := fName[:extPos]
-
-		batch, err := parser.Parse(basename)
+		batch, err := parser.Parse(batchName)
 		if err != nil {
 			return err
 		}
@@ -110,19 +128,10 @@ var logoCmd = &cobra.Command{
 func init() {
 	rootCmd.AddCommand(logoCmd)
 
-	logoCmd.Flags().StringVar(&batchPath, "batch-path", "", "Path to a batch file")
+	logoCmd.Flags().StringVar(&batchName, "batch-name", "", "The name of the batch file to calculate")
+	logoCmd.MarkFlagsOneRequired("batch-name")
 
 	logoCmd.Flags().IntVar(&logoCutoff, "cutoff", 200, "The cutoff to use when generating the files")
-
-	logoCmd.Flags().StringVar(&seqDir, "seq-dir", "", "The absolute path to the sequence directory")
-	err := logoCmd.MarkFlagRequired("seq-dir")
-	if err != nil {
-		return
-	}
-
-	logoCmd.Flags().StringVar(&destDir, "dest-dir", "", "The absolute path to the output directory")
-	logoCmd.Flags().StringVar(&phpDataRoot, "dest-selex", "", "The absolute path to the data root dir in PHP server")
-
-	logoCmd.MarkFlagsMutuallyExclusive("dest-dir", "dest-selex")
+	logoCmd.Flags().StringVar(&destDir, "dest-dir", "", "Optionally: The absolute path to the output directory")
 
 }
