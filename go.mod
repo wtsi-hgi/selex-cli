@@ -1,4 +1,4 @@
-module asks-gen
+module selex-cli
 
 go 1.26.3
 

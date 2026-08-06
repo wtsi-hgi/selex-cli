@@ -3,7 +3,7 @@ Copyright © 2026 NAME HERE <EMAIL ADDRESS>
 */
 package main
 
-import "asks-gen/cmd"
+import "selex-cli/cmd"
 
 func main() {
 	cmd.Execute()

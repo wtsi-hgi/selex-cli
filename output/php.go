@@ -1,13 +1,13 @@
 package output
 
 import (
-	"asks-gen/batch"
-	"asks-gen/spacek40"
 	"fmt"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"selex-cli/batch"
+	"selex-cli/spacek40"
 	"slices"
 	"strconv"
 	"strings"

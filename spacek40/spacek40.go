@@ -1,8 +1,8 @@
 package spacek40
 
 import (
-	"asks-gen/batch"
 	"path/filepath"
+	"selex-cli/batch"
 	"strconv"
 	"strings"
 )

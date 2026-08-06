@@ -1,9 +1,9 @@
 package spacek40
 
 import (
-	"asks-gen/batch"
 	"os"
 	"path/filepath"
+	"selex-cli/batch"
 	"testing"
 
 	. "github.com/smartystreets/goconvey/convey"
