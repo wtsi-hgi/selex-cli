@@ -15,28 +15,29 @@ import (
 	"github.com/beevik/etree"
 )
 
-type PhpIntegration struct {
+type ToPhp struct {
 	sk40     *spacek40.Spacek40
 	batchRow *batch.BInfo
 	phpRoot  string
 }
 
-func New(sk40 *spacek40.Spacek40, batchRow *batch.BInfo, phpRoot string) *PhpIntegration {
-	return &PhpIntegration{
+func New(sk40 *spacek40.Spacek40, batchRow *batch.BInfo, phpRoot string) *ToPhp {
+	return &ToPhp{
 		sk40:     sk40,
 		batchRow: batchRow,
 		phpRoot:  phpRoot,
 	}
 }
 
-func (p *PhpIntegration) MoveToPHPRoot() error {
+// IntegrateToPHPRoot() will crop the files created by a spacek40 command and row and then move the to where the php server expects them.
+func (p *ToPhp) IntegrateToPHPRoot() error {
 	outFiles := p.sk40.OutputFiles()
 	logoIdx := slices.IndexFunc(outFiles, func(s string) bool { return strings.HasSuffix(s, "_sig.seq_logo.svg") })
 	logoFile := outFiles[logoIdx]
 
 	files := []string{}
 
-	oneHitLogo, err := pruneSvgToFile(
+	oneHitLogo, err := pruneSvg(
 		logoFile,
 		"group4",
 		"1600",
@@ -55,7 +56,7 @@ func (p *PhpIntegration) MoveToPHPRoot() error {
 	}
 	files = append(files, oneHitLogo)
 
-	dinucFile, err := pruneSvgToFile(
+	dinucFile, err := pruneSvg(
 		logoFile,
 		"group_Dinucleotide_dependencies",
 		"700",
@@ -108,7 +109,9 @@ func (p *PhpIntegration) MoveToPHPRoot() error {
 	return nil
 }
 
-func pruneSvgToFile(sourcePath, svgGroup, width, height, destPath string) (string, error) {
+// pruneSvg removes all elements of the svg save for the one passed through svgGroup and crops it to the width
+// and height provided and places the file on the destPath.
+func pruneSvg(sourcePath, svgGroup, width, height, destPath string) (string, error) {
 	destPath = destPath + ".svg"
 	svg := etree.NewDocument()
 	err := svg.ReadFromFile(sourcePath)
@@ -154,6 +157,7 @@ func pruneSvgToFile(sourcePath, svgGroup, width, height, destPath string) (strin
 	return destPath, nil
 }
 
+// convertToPng converts the srcPath file into a png using imagemagick
 func convertToPng(srcPath string) (string, error) {
 	fName := filepath.Base(srcPath)
 	extPos := strings.LastIndexByte(fName, '.')

@@ -49,7 +49,7 @@ var logoCmd = &cobra.Command{
 
 		var cmds []string
 
-		var phpInterg []*output.PhpIntegration
+		var phpInterg []*output.ToPhp
 		for batch.Rows() {
 			info, err := batch.Info()
 			if err != nil {
@@ -88,7 +88,7 @@ var logoCmd = &cobra.Command{
 
 		if phpDataRoot != "" {
 			for _, p := range phpInterg {
-				err := p.MoveToPHPRoot()
+				err := p.IntegrateToPHPRoot()
 				if err != nil {
 					return err
 				}
