@@ -211,6 +211,6 @@ func getBaseFilename(batchRow *batch.BInfo) string {
 		batchRow.Batch,
 		batchRow.Seed,
 		"m" + strconv.Itoa(batchRow.Mul),
-		"c" + string(batchRow.Cycle),
+		"c" + batchRow.Cycle,
 	}, "_")
 }

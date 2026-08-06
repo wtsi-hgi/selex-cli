@@ -107,7 +107,6 @@ func parseCycle(cycle string) (*string, *string, *bool, error) {
 	var uniqueFlag bool
 
 	if strings.Contains(cycle, "u") {
-		cycle = strings.Replace(cycle, "u", "", -1)
 		uniqueFlag = true
 	}
 
@@ -124,6 +123,10 @@ func parseCycle(cycle string) (*string, *string, *bool, error) {
 		}
 
 		bakCycle = strconv.Itoa(intCycle - 1)
+	}
+
+	if uniqueFlag {
+		bakCycle = strings.Replace(bakCycle, "u", "", -1)
 	}
 
 	return &sigCycle, &bakCycle, &uniqueFlag, nil
