@@ -61,8 +61,8 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 						So(info.F3, ShouldEqual, "")
 
 						So(kLen, ShouldEqual, 20)
-						So(info.sigCycle, ShouldEqual, "4")
-						So(info.bakCycle, ShouldEqual, "3")
+						So(info.SigCycle, ShouldEqual, "4")
+						So(info.BakCycle, ShouldEqual, "3")
 						So(info.Unique, ShouldBeFalse)
 
 						So(info.SigPath(), ShouldEqual, "TGCGGG20NGAAC4"+SeqFileSuffix)
@@ -82,8 +82,8 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 						So(info.F3, ShouldEqual, "")
 
 						So(kLen, ShouldEqual, 20)
-						So(info.sigCycle, ShouldEqual, "4")
-						So(info.bakCycle, ShouldEqual, "3")
+						So(info.SigCycle, ShouldEqual, "4")
+						So(info.BakCycle, ShouldEqual, "3")
 						So(info.Unique, ShouldBeFalse)
 
 						So(info.SigPath(), ShouldEqual, "TAGCGA20NGCTAJ4"+SeqFileSuffix)
@@ -103,8 +103,8 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 						So(info.F3, ShouldEqual, "")
 
 						So(kLen, ShouldEqual, 20)
-						So(info.sigCycle, ShouldEqual, "2")
-						So(info.bakCycle, ShouldEqual, "1")
+						So(info.SigCycle, ShouldEqual, "2")
+						So(info.BakCycle, ShouldEqual, "1")
 						So(info.Unique, ShouldBeFalse)
 
 						So(info.SigPath(), ShouldEqual, "TCTCTT20NGAY2"+SeqFileSuffix)
@@ -130,8 +130,8 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 
 							switch idx {
 							case 0:
-								So(infoRow.sigCycle, ShouldEqual, "7")
-								So(infoRow.bakCycle, ShouldEqual, "3")
+								So(infoRow.SigCycle, ShouldEqual, "7")
+								So(infoRow.BakCycle, ShouldEqual, "3")
 								So(infoRow.Unique, ShouldBeFalse)
 
 								So(infoRow.SigPath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"7"+SeqFileSuffix)
@@ -139,8 +139,8 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 								So(infoRow.BakPath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"3"+SeqFileSuffix)
 								So(infoRow.BakUniquePath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"3"+UniqueFileSuffix)
 							case 1:
-								So(infoRow.sigCycle, ShouldEqual, "6")
-								So(infoRow.bakCycle, ShouldEqual, "3")
+								So(infoRow.SigCycle, ShouldEqual, "6")
+								So(infoRow.BakCycle, ShouldEqual, "3")
 								So(infoRow.Unique, ShouldBeFalse)
 
 								So(infoRow.SigPath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"6"+SeqFileSuffix)
@@ -148,8 +148,8 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 								So(infoRow.BakPath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"3"+SeqFileSuffix)
 								So(infoRow.BakUniquePath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"3"+UniqueFileSuffix)
 							case 2:
-								So(infoRow.sigCycle, ShouldEqual, "5")
-								So(infoRow.bakCycle, ShouldEqual, "3")
+								So(infoRow.SigCycle, ShouldEqual, "5")
+								So(infoRow.BakCycle, ShouldEqual, "3")
 								So(infoRow.Unique, ShouldBeFalse)
 
 								So(infoRow.SigPath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"5"+SeqFileSuffix)
@@ -157,8 +157,8 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 								So(infoRow.BakPath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"3"+SeqFileSuffix)
 								So(infoRow.BakUniquePath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"3"+UniqueFileSuffix)
 							case 3:
-								So(infoRow.sigCycle, ShouldEqual, "4")
-								So(infoRow.bakCycle, ShouldEqual, "3")
+								So(infoRow.SigCycle, ShouldEqual, "4")
+								So(infoRow.BakCycle, ShouldEqual, "3")
 								So(infoRow.Unique, ShouldBeFalse)
 
 								So(infoRow.SigPath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"4"+SeqFileSuffix)
@@ -166,8 +166,8 @@ EGR1	DBD	TCTCTT20NGA	Y	NMCGCCCMCGCANN	2	2	C2H2	monomeric
 								So(infoRow.BakPath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"3"+SeqFileSuffix)
 								So(infoRow.BakUniquePath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"3"+UniqueFileSuffix)
 							case 4:
-								So(infoRow.sigCycle, ShouldEqual, "5")
-								So(infoRow.bakCycle, ShouldEqual, "3")
+								So(infoRow.SigCycle, ShouldEqual, "5")
+								So(infoRow.BakCycle, ShouldEqual, "3")
 								So(infoRow.Unique, ShouldBeTrue)
 
 								So(infoRow.SigPath(), ShouldEqual, rowsBarcodeBatch[rIdx]+"5"+SeqFileSuffix)
@@ -222,8 +222,8 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 						So(info.F3, ShouldEqual, "")
 
 						So(kLen, ShouldEqual, 20)
-						So(info.sigCycle, ShouldEqual, "2")
-						So(info.bakCycle, ShouldEqual, "1")
+						So(info.SigCycle, ShouldEqual, "2")
+						So(info.BakCycle, ShouldEqual, "1")
 						So(info.Unique, ShouldBeFalse)
 
 						So(info.SigPath(), ShouldEqual, "TGACCT20NGAY2"+SeqFileSuffix)
@@ -243,8 +243,8 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 						So(info.F3, ShouldEqual, "")
 
 						So(kLen, ShouldEqual, 20)
-						So(info.sigCycle, ShouldEqual, "3")
-						So(info.bakCycle, ShouldEqual, "2")
+						So(info.SigCycle, ShouldEqual, "3")
+						So(info.BakCycle, ShouldEqual, "2")
 						So(info.Unique, ShouldBeFalse)
 
 						So(info.SigPath(), ShouldEqual, "TGACCT20NGAY3"+SeqFileSuffix)
@@ -265,8 +265,8 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 						So(info.F3, ShouldEqual, "")
 
 						So(kLen, ShouldEqual, 20)
-						So(info.sigCycle, ShouldEqual, "6")
-						So(info.bakCycle, ShouldEqual, "5")
+						So(info.SigCycle, ShouldEqual, "6")
+						So(info.BakCycle, ShouldEqual, "5")
 						So(info.Unique, ShouldBeFalse)
 
 						So(info.SigPath(), ShouldEqual, "TGCAAG20NAACKA6"+SeqFileSuffix)
@@ -319,8 +319,8 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 						So(info.F3, ShouldEqual, "")
 
 						So(kLen, ShouldEqual, 40)
-						So(info.sigCycle, ShouldEqual, "3")
-						So(info.bakCycle, ShouldEqual, "0")
+						So(info.SigCycle, ShouldEqual, "3")
+						So(info.BakCycle, ShouldEqual, "0")
 						So(info.Unique, ShouldBeFalse)
 
 						So(info.SigPath(), ShouldEqual, "40NALX3NNCAP3"+SeqFileSuffix)
@@ -340,8 +340,8 @@ DmMax_bHLH	Full	TGCAAG20NAAC	KA	ANCACGTGNT	1	6
 						So(info.F3, ShouldEqual, "")
 
 						So(kLen, ShouldEqual, 40)
-						So(info.sigCycle, ShouldEqual, "4")
-						So(info.bakCycle, ShouldEqual, "0")
+						So(info.SigCycle, ShouldEqual, "4")
+						So(info.BakCycle, ShouldEqual, "0")
 						So(info.Unique, ShouldBeFalse)
 
 						So(info.SigPath(), ShouldEqual, "40NALX3NNCAP4"+SeqFileSuffix)
@@ -394,8 +394,8 @@ Hongya-10	Monocytes	TAC40NTCATAA	BWX	TGGCANNNTGCCA	1	4b0u	tissue from old mouse
 						So(info.F3, ShouldEqual, "")
 
 						So(kLen, ShouldEqual, 40)
-						So(info.sigCycle, ShouldEqual, "4")
-						So(info.bakCycle, ShouldEqual, "0")
+						So(info.SigCycle, ShouldEqual, "4")
+						So(info.BakCycle, ShouldEqual, "0")
 						So(info.Unique, ShouldBeTrue)
 
 						So(info.SigPath(), ShouldEqual, "TAC40NTCATAABWX4"+SeqFileSuffix)
@@ -416,8 +416,8 @@ Hongya-10	Monocytes	TAC40NTCATAA	BWX	TGGCANNNTGCCA	1	4b0u	tissue from old mouse
 						So(info.F3, ShouldEqual, "")
 
 						So(kLen, ShouldEqual, 40)
-						So(info.sigCycle, ShouldEqual, "4")
-						So(info.bakCycle, ShouldEqual, "0")
+						So(info.SigCycle, ShouldEqual, "4")
+						So(info.BakCycle, ShouldEqual, "0")
 						So(info.Unique, ShouldBeTrue)
 
 						So(info.SigPath(), ShouldEqual, "TAC40NTCATAABWX4"+SeqFileSuffix)
@@ -438,8 +438,8 @@ Hongya-10	Monocytes	TAC40NTCATAA	BWX	TGGCANNNTGCCA	1	4b0u	tissue from old mouse
 						So(info.F3, ShouldEqual, "")
 
 						So(kLen, ShouldEqual, 40)
-						So(info.sigCycle, ShouldEqual, "4")
-						So(info.bakCycle, ShouldEqual, "0")
+						So(info.SigCycle, ShouldEqual, "4")
+						So(info.BakCycle, ShouldEqual, "0")
 						So(info.Unique, ShouldBeTrue)
 
 						So(info.SigPath(), ShouldEqual, "TAC40NTCATAABWX4"+SeqFileSuffix)
