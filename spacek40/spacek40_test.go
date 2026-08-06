@@ -19,6 +19,7 @@ func TestSpacek40(t *testing.T) {
 		_ = os.WriteFile(batchFilePath, []byte(`HGNC	Length	Barcode	Batch	Seed	Mul	Cyc	DOMAIN
 40NALX3N	DBD	40NALX3N	NCAP	TAATTG	1	3b0	lig147
 40NALX3N	DBD	40NALX3N	NCAP	TAATTG	1	4b0	lig147
+40NALX3N	DBD	40NALX3N	NCAP	TAATTG	1	4b0u	lig147
 `), 0777) // Tushars Test
 
 		b, err := p.Parse(name)
@@ -213,7 +214,7 @@ func TestSpacek40(t *testing.T) {
 				So(sk40.commandType, ShouldEqual, Logo)
 				switch rowNums {
 				case 0:
-					So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3N_sig.seq 40NALX3NNCAP3_sig.seq TAATTG 100")
+					So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3N0_sig.seq 40NALX3NNCAP3_sig.seq TAATTG 100")
 					So(sk40.OutputFiles(), ShouldEqual, []string{
 						"40NALX3NNCAP3_sig.seq_ADM_background_corrected_riverlake_logo.svg",
 						"40NALX3NNCAP3_sig.seq_ADM_logo.svg",
@@ -221,12 +222,20 @@ func TestSpacek40(t *testing.T) {
 						"40NALX3NNCAP3_sig.seq_logo.svg",
 					})
 				case 1:
-					So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3N_sig.seq 40NALX3NNCAP4_sig.seq TAATTG 100")
+					So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3N0_sig.seq 40NALX3NNCAP4_sig.seq TAATTG 100")
 					So(sk40.OutputFiles(), ShouldEqual, []string{
 						"40NALX3NNCAP4_sig.seq_ADM_background_corrected_riverlake_logo.svg",
 						"40NALX3NNCAP4_sig.seq_ADM_logo.svg",
 						"40NALX3NNCAP4_sig.seq_ADM_riverlake_logo.svg",
 						"40NALX3NNCAP4_sig.seq_logo.svg",
+					})
+				case 2:
+					So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3N0u_sig.seq 40NALX3NNCAP4u_sig.seq TAATTG 100")
+					So(sk40.OutputFiles(), ShouldEqual, []string{
+						"40NALX3NNCAP4u_sig.seq_ADM_background_corrected_riverlake_logo.svg",
+						"40NALX3NNCAP4u_sig.seq_ADM_logo.svg",
+						"40NALX3NNCAP4u_sig.seq_ADM_riverlake_logo.svg",
+						"40NALX3NNCAP4u_sig.seq_logo.svg",
 					})
 				}
 

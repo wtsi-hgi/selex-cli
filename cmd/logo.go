@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"path/filepath"
+	"selex-cli/SequenceDeDuper"
 	"selex-cli/batch"
 	"selex-cli/output"
 	"selex-cli/spacek40"
@@ -54,6 +55,13 @@ var logoCmd = &cobra.Command{
 			info, err := batch.Info()
 			if err != nil {
 				return err
+			}
+
+			if info.Unique {
+				err := SequenceDeDuper.CreateUniques(info)
+				if err != nil {
+					return err
+				}
 			}
 
 			sk40, err := spacek40.NewLogo(*info, logoCutoff)
