@@ -50,14 +50,25 @@ func NewEmpty() (*Spacek40, error) {
 }
 
 func NewLogo(b batch.BInfo, cutoff int) (*Spacek40, error) {
+
+	var sigFile, bakFile string
+	switch {
+	case b.Unique:
+		sigFile = b.SigUniquePath()
+		bakFile = b.BakUniquePath()
+	case !b.Unique:
+		sigFile = b.SigPath()
+		bakFile = b.BakPath()
+	}
+
 	sk40 := &Spacek40{
 		f:           true,
 		dinuc:       true,
 		nocall:      true,
 		multiNomial: &b.Mul,
 		cutoff:      &cutoff,
-		sigFile:     b.SigPath(),
-		bakFile:     b.BakPath(),
+		sigFile:     sigFile,
+		bakFile:     bakFile,
 		seed:        b.Seed,
 		commandType: Logo,
 	}
