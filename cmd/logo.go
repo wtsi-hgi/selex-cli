@@ -31,26 +31,26 @@ var logoCmd = &cobra.Command{
 	Short: "Generate logo files.",
 	Long: `The logo command will generate the logo files of a given batch file. The following env variables and wr are needed:
 
-SELEX-PHP-ROOT: Directory matching the php data folder
-SELEX-SEQ-DIR: Directory matching the sequence directory
-SELEX-BATCH-DIR: Directory matching the batch directory
+SELEX_PHP_ROOT: Directory matching the php data folder
+SELEX_SEQ_DIR: Directory matching the sequence directory
+SELEX_BATCH_DIR: Directory matching the batch directory
 `,
 	RunE: func(cmd *cobra.Command, args []string) error {
 
-		if val, ok := os.LookupEnv("SELEX-PHP-ROOT"); ok || destDir != "" {
+		if val, ok := os.LookupEnv("SELEX_PHP_ROOT"); ok || destDir != "" {
 			phpDataRoot = val
 		} else {
-			return errors.New("SELEX-PHP-ROOT environment variable not set")
+			return errors.New("SELEX_PHP_ROOT environment variable not set")
 		}
-		if val, ok := os.LookupEnv("SELEX-SEQ-DIR"); ok {
+		if val, ok := os.LookupEnv("SELEX_SEQ_DIR"); ok {
 			seqDir = val
 		} else {
-			return errors.New("SELEX-PHP-ROOT environment variable not set")
+			return errors.New("SELEX_PHP_ROOT environment variable not set")
 		}
-		if val, ok := os.LookupEnv("SELEX-BATCH-DIR"); ok {
+		if val, ok := os.LookupEnv("SELEX_BATCH_DIR"); ok {
 			batchPath = val
 		} else {
-			return errors.New("SELEX-BATCH-DIR environment variable not set")
+			return errors.New("SELEX_BATCH_DIR environment variable not set")
 		}
 		if seqDir != "" {
 			batch.SequencesDir = seqDir
