@@ -1,10 +1,10 @@
 package output
 
 import (
-	"asks-gen/batch"
-	"asks-gen/spacek40"
 	"os"
 	"path/filepath"
+	"selex-cli/batch"
+	"selex-cli/spacek40"
 	"testing"
 
 	. "github.com/smartystreets/goconvey/convey"

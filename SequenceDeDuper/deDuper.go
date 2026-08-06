@@ -1,11 +1,11 @@
 package SequenceDeDuper
 
 import (
-	"asks-gen/batch"
 	"bufio"
 	"fmt"
 	"os"
 	"regexp"
+	"selex-cli/batch"
 )
 
 var seqLine = regexp.MustCompile(`^([ACGT]+)\s*$`)

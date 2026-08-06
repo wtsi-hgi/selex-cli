@@ -1,8 +1,8 @@
 package output
 
 import (
-	"asks-gen/spacek40"
 	"os"
+	"selex-cli/spacek40"
 )
 
 func MoveOutputFilesCmds(sk40 *spacek40.Spacek40, destPath string) []string {

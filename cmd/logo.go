@@ -4,11 +4,11 @@ Copyright © 2026 NAME HERE <EMAIL ADDRESS>
 package cmd
 
 import (
-	"asks-gen/batch"
-	"asks-gen/output"
-	"asks-gen/spacek40"
-	"asks-gen/wr"
 	"path/filepath"
+	"selex-cli/batch"
+	"selex-cli/output"
+	"selex-cli/spacek40"
+	"selex-cli/wr"
 	"strings"
 	"time"
 
