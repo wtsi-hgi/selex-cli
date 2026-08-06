@@ -39,16 +39,12 @@ func (p *PhpIntegration) MoveToPHPRoot() error {
 	oneHitLogo, err := pruneSvgToFile(
 		logoFile,
 		"group4",
-		"550",
+		"1600",
 		"100",
 		filepath.Join(
 			p.phpRoot,
 			strings.Join([]string{
-				p.batchRow.Barcode,
-				p.batchRow.Batch,
-				p.batchRow.Seed,
-				"m" + strconv.Itoa(p.batchRow.Mul),
-				"c" + p.batchRow.Cycle,
+				getBaseFilename(p.batchRow),
 				"one",
 				"hit",
 			}, "_"),
@@ -67,11 +63,7 @@ func (p *PhpIntegration) MoveToPHPRoot() error {
 		filepath.Join(
 			p.phpRoot,
 			strings.Join([]string{
-				p.batchRow.Barcode,
-				p.batchRow.Batch,
-				p.batchRow.Seed,
-				"m" + strconv.Itoa(p.batchRow.Mul),
-				"c" + p.batchRow.Cycle,
+				getBaseFilename(p.batchRow),
 				"dinucdep",
 				"sub",
 				"s",
@@ -107,13 +99,7 @@ func (p *PhpIntegration) MoveToPHPRoot() error {
 		p.phpRoot,
 		"svg",
 		"svg",
-		strings.Join([]string{
-			p.batchRow.Barcode,
-			p.batchRow.Batch,
-			p.batchRow.Seed,
-			"m" + strconv.Itoa(p.batchRow.Mul),
-			"c" + string(p.batchRow.Cycle),
-		}, "_")+".svg",
+		getBaseFilename(p.batchRow)+".svg",
 	))
 	if err != nil {
 		return err
@@ -213,4 +199,14 @@ func moveFile(sourcePath, destPath string) error {
 		return err
 	}
 	return nil
+}
+
+func getBaseFilename(batchRow *batch.BInfo) string {
+	return strings.Join([]string{
+		batchRow.Barcode,
+		batchRow.Batch,
+		batchRow.Seed,
+		"m" + strconv.Itoa(batchRow.Mul),
+		"c" + string(batchRow.Cycle),
+	}, "_")
 }
