@@ -52,8 +52,10 @@ func (w *Wr) Close() error {
 
 func (w *Wr) ExectuteAndWait(cmds []string) error {
 	var jobs []*jobqueue.Job
+	requirements := client.DefaultRequirements()
+	requirements.Cores = 2
 	for _, cmd := range cmds {
-		j := w.scheduler.NewJob(cmd, repGroup, reqGroup, depGroup, depGroup, nil)
+		j := w.scheduler.NewJob(cmd, repGroup, reqGroup, depGroup, depGroup, requirements)
 		jobs = append(jobs, j)
 	}
 
