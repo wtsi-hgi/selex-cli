@@ -66,9 +66,10 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			return err
 		}
 
-		var cmds []string
+		cmds := []string{}
+		deDupCmds := []string{}
+		phpInterg := []*output.ToPhp{}
 
-		var phpInterg []*output.ToPhp
 		for batch.Rows() {
 			info, err := batch.Info()
 			if err != nil {
@@ -80,6 +81,10 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				if err != nil {
 					return err
 				}
+
+				deDupCmds = append(deDupCmds, "selex-cli deDup --origin "+info.BakPath()+" --dest "+info.BakUniquePath()+" && echo "+time.Now().String())
+				deDupCmds = append(deDupCmds, "selex-cli deDup --origin "+info.SigPath()+" --dest "+info.SigUniquePath()+" && echo "+time.Now().String())
+
 			}
 
 			sk40, err := spacek40.NewLogo(*info, logoCutoff)
@@ -87,7 +92,9 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				return err
 			}
 
-			cmdComplete := []string{sk40.Command() + " && echo " + time.Now().String()}
+			cmdComplete := []string{}
+			cmdComplete = append(cmdComplete, sk40.Command())
+			cmdComplete = append(cmdComplete, "echo "+time.Now().String())
 
 			switch {
 			case destDir != "":
@@ -97,7 +104,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				}
 			case phpDataRoot != "":
 				phpInterg = append(phpInterg, output.New(sk40, info, phpDataRoot))
-				cmds = append(cmds, cmdComplete...)
+				cmds = append(cmds, strings.Join(cmdComplete, " && "))
 			}
 
 		}
@@ -107,6 +114,10 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			return err
 		}
 
+		err = wrClient.ExectuteAndWait(deDupCmds)
+		if err != nil {
+			return err
+		}
 		err = wrClient.ExectuteAndWait(cmds)
 		if err != nil {
 			return err
