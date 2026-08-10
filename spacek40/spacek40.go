@@ -37,6 +37,7 @@ type Spacek40 struct {
 	multiNomial    *int
 
 	commandType CommandType
+	stdoutFile  string
 }
 
 type CommandType int
@@ -45,11 +46,13 @@ const (
 	Logo = iota
 )
 
-func NewEmpty() (*Spacek40, error) {
-	return &Spacek40{}, nil
+func NewEmpty(stdoutFile string) (*Spacek40, error) {
+	return &Spacek40{
+		stdoutFile: stdoutFile,
+	}, nil
 }
 
-func NewLogo(b batch.BInfo, cutoff int) (*Spacek40, error) {
+func NewLogo(b batch.BInfo, cutoff int, stdoutFile string) (*Spacek40, error) {
 
 	var sigFile, bakFile string
 	switch {
@@ -71,6 +74,7 @@ func NewLogo(b batch.BInfo, cutoff int) (*Spacek40, error) {
 		bakFile:     bakFile,
 		seed:        b.Seed,
 		commandType: Logo,
+		stdoutFile:  stdoutFile,
 	}
 
 	kLen, err := b.KmerSize()
@@ -100,10 +104,10 @@ func (s *Spacek40) OutputFiles() []string {
 	return out
 }
 
-func (s *Spacek40) Command(outFile string) string {
+func (s *Spacek40) Command() string {
 	args := []string{"spacek40"}
 	args = append(args, s.args()...)
-	return strings.TrimSpace(strings.Join(args, " ") + " | tee " + outFile)
+	return strings.TrimSpace(strings.Join(args, " ") + " | tee " + s.stdoutFile)
 }
 
 func (s *Spacek40) args() []string {
