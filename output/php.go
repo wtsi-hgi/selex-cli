@@ -21,7 +21,7 @@ type ToPhp struct {
 	phpRoot  string
 }
 
-func New(sk40 *spacek40.Spacek40, batchRow *batch.BInfo, phpRoot string) *ToPhp {
+func NewPHP(sk40 *spacek40.Spacek40, batchRow *batch.BInfo, phpRoot string) *ToPhp {
 	return &ToPhp{
 		sk40:     sk40,
 		batchRow: batchRow,
@@ -45,7 +45,7 @@ func (p *ToPhp) IntegrateToPHPRoot() error {
 		filepath.Join(
 			p.phpRoot,
 			strings.Join([]string{
-				getBaseFilename(p.batchRow),
+				BaseFileName(p.batchRow),
 				"one",
 				"hit",
 			}, "_"),
@@ -64,7 +64,7 @@ func (p *ToPhp) IntegrateToPHPRoot() error {
 		filepath.Join(
 			p.phpRoot,
 			strings.Join([]string{
-				getBaseFilename(p.batchRow),
+				BaseFileName(p.batchRow),
 				"dinucdep",
 				"sub",
 				"s",
@@ -100,7 +100,7 @@ func (p *ToPhp) IntegrateToPHPRoot() error {
 		p.phpRoot,
 		"svg",
 		"svg",
-		getBaseFilename(p.batchRow)+".svg",
+		BaseFileName(p.batchRow)+".svg",
 	))
 	if err != nil {
 		return err
@@ -205,7 +205,7 @@ func moveFile(sourcePath, destPath string) error {
 	return nil
 }
 
-func getBaseFilename(batchRow *batch.BInfo) string {
+func BaseFileName(batchRow *batch.BInfo) string {
 	return strings.Join([]string{
 		batchRow.Barcode,
 		batchRow.Batch,
