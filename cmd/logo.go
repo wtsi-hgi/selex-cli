@@ -90,25 +90,24 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				deDupCmds = append(deDupCmds, "selex-cli deDup --origin "+info.SigPath()+" --dest "+info.SigUniquePath()+" && echo "+time.Now().String())
 			}
 
-			sk40, err := spacek40.NewLogo(*info, logoCutoff)
-			if err != nil {
-				return err
-			}
-
 			cmdComplete := []string{}
 
 			switch {
 			case destDir != "":
+				sk40, err := spacek40.NewLogo(*info, logoCutoff, filepath.Join(destDir, output.BaseFileName(info)+".spacek40output"))
+				if err != nil {
+					return err
+				}
 				for _, mvCommand := range output.MoveOutputFilesCmds(sk40, destDir) {
 					cmdComplete = append(cmdComplete, mvCommand)
-					cmdComplete = append(cmdComplete, sk40.Command(
-						filepath.Join(destDir, output.BaseFileName(info)+".spacek40output"),
-					))
+					cmdComplete = append(cmdComplete, sk40.Command())
 				}
 			case phpDataRoot != "":
-				cmdComplete = append(cmdComplete, sk40.Command(
-					filepath.Join(phpDataRoot, "tmp", output.BaseFileName(info)+".spacek40output"),
-				))
+				sk40, err := spacek40.NewLogo(*info, logoCutoff, filepath.Join(phpDataRoot, output.BaseFileName(info)+".spacek40output"))
+				if err != nil {
+					return err
+				}
+				cmdComplete = append(cmdComplete, sk40.Command())
 				phpInterg = append(phpInterg, output.NewPHP(sk40, info, phpDataRoot))
 			}
 
