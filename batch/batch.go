@@ -260,6 +260,10 @@ func (b *Batch) Close() {
 	b.file.Close()
 }
 
+func (bI *BInfo) String() string {
+	return strings.Join([]string{"BATCH RECORD:", bI.Barcode, bI.Batch, bI.Cycle}, " ")
+}
+
 func (bI *BInfo) sigBasePath() string {
 	return filepath.Join(SequencesDir, bI.Barcode+bI.Batch+bI.SigCycle)
 }
