@@ -37,9 +37,9 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 `,
 	RunE: func(cmd *cobra.Command, args []string) error {
 
-		if val, ok := os.LookupEnv("SELEX_PHP_ROOT"); ok || destDir != "" {
+		if val, ok := os.LookupEnv("SELEX_PHP_ROOT"); ok {
 			phpDataRoot = val
-		} else {
+		} else if destDir == "" {
 			return errors.New("SELEX_PHP_ROOT environment variable not set")
 		}
 		if val, ok := os.LookupEnv("SELEX_SEQ_DIR"); ok {
