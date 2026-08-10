@@ -100,8 +100,10 @@ func (s *Spacek40) OutputFiles() []string {
 	return out
 }
 
-func (s *Spacek40) Command() string {
-	return strings.TrimSpace("spacek40 " + strings.Join(s.args(), " "))
+func (s *Spacek40) Command(outFile string) string {
+	args := []string{"spacek40"}
+	args = append(args, s.args()...)
+	return strings.TrimSpace(strings.Join(args, " ") + " | tee " + outFile)
 }
 
 func (s *Spacek40) args() []string {
