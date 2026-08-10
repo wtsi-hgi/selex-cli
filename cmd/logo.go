@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"selex-cli/SequenceDeDuper"
@@ -66,6 +67,8 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			return err
 		}
 
+		fmt.Println("Parsing batch file...")
+
 		cmds := []string{}
 		deDupCmds := []string{}
 		phpInterg := []*output.ToPhp{}
@@ -76,6 +79,8 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				return err
 			}
 
+			fmt.Println("Generating actions for ", info)
+
 			if info.Unique {
 				err := SequenceDeDuper.CreateUniques(info)
 				if err != nil {
@@ -84,7 +89,6 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 
 				deDupCmds = append(deDupCmds, "selex-cli deDup --origin "+info.BakPath()+" --dest "+info.BakUniquePath()+" && echo "+time.Now().String())
 				deDupCmds = append(deDupCmds, "selex-cli deDup --origin "+info.SigPath()+" --dest "+info.SigUniquePath()+" && echo "+time.Now().String())
-
 			}
 
 			sk40, err := spacek40.NewLogo(*info, logoCutoff)
@@ -106,7 +110,6 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				phpInterg = append(phpInterg, output.New(sk40, info, phpDataRoot))
 				cmds = append(cmds, strings.Join(cmdComplete, " && "))
 			}
-
 		}
 
 		wrClient, err := wr.New(time.Hour)
@@ -114,16 +117,19 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			return err
 		}
 
+		fmt.Println("Running de dup commands...")
 		err = wrClient.ExectuteAndWait(deDupCmds)
 		if err != nil {
 			return err
 		}
+		fmt.Println("Running spacek40 commands...")
 		err = wrClient.ExectuteAndWait(cmds)
 		if err != nil {
 			return err
 		}
 
 		if phpDataRoot != "" {
+			fmt.Println("Moving to PHP server..")
 			for _, p := range phpInterg {
 				err := p.IntegrateToPHPRoot()
 				if err != nil {
@@ -131,6 +137,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				}
 			}
 		}
+		fmt.Println("Done")
 
 		return nil
 	},
