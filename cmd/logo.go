@@ -57,6 +57,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			batch.SequencesDir = seqDir
 		}
 
+		fmt.Println("Parsing batch file...")
 		parser, err := batch.New(filepath.Dir(batchPath))
 		if err != nil {
 			return err
@@ -66,8 +67,6 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 		if err != nil {
 			return err
 		}
-
-		fmt.Println("Parsing batch file...")
 
 		cmds := []string{}
 		deDupCmds := []string{}
@@ -97,19 +96,24 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			}
 
 			cmdComplete := []string{}
-			cmdComplete = append(cmdComplete, sk40.Command())
-			cmdComplete = append(cmdComplete, "echo "+time.Now().String())
 
 			switch {
 			case destDir != "":
 				for _, mvCommand := range output.MoveOutputFilesCmds(sk40, destDir) {
 					cmdComplete = append(cmdComplete, mvCommand)
-					cmds = append(cmds, strings.Join(cmdComplete, " && "))
+					cmdComplete = append(cmdComplete, sk40.Command(
+						filepath.Join(destDir, output.BaseFileName(info)+".spacek40output"),
+					))
 				}
 			case phpDataRoot != "":
-				phpInterg = append(phpInterg, output.New(sk40, info, phpDataRoot))
-				cmds = append(cmds, strings.Join(cmdComplete, " && "))
+				cmdComplete = append(cmdComplete, sk40.Command(
+					filepath.Join(phpDataRoot, "tmp", output.BaseFileName(info)+".spacek40output"),
+				))
+				phpInterg = append(phpInterg, output.NewPHP(sk40, info, phpDataRoot))
 			}
+
+			cmdComplete = append(cmdComplete, "echo "+time.Now().String())
+			cmds = append(cmds, strings.Join(cmdComplete, " && "))
 		}
 
 		wrClient, err := wr.New(time.Hour)
@@ -117,13 +121,15 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			return err
 		}
 
-		fmt.Println("Running de dup commands...")
-		err = wrClient.ExectuteAndWait(deDupCmds)
-		if err != nil {
-			return err
+		if len(deDupCmds) != 0 {
+			fmt.Println("Running de dup commands...")
+			err = wrClient.ExecuteAndWait(deDupCmds)
+			if err != nil {
+				return err
+			}
 		}
 		fmt.Println("Running spacek40 commands...")
-		err = wrClient.ExectuteAndWait(cmds)
+		err = wrClient.ExecuteAndWait(cmds)
 		if err != nil {
 			return err
 		}
