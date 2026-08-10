@@ -50,11 +50,11 @@ func (w *Wr) Close() error {
 	return nil
 }
 
-func (w *Wr) ExectuteAndWait(cmds []string) error {
+func (w *Wr) ExecuteAndWait(commands []string) error {
 	var jobs []*jobqueue.Job
 	requirements := client.DefaultRequirements()
 	requirements.Cores = 2
-	for _, cmd := range cmds {
+	for _, cmd := range commands {
 		j := w.scheduler.NewJob(cmd, repGroup, reqGroup, depGroup, depGroup, requirements)
 		jobs = append(jobs, j)
 	}

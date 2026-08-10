@@ -16,12 +16,12 @@ func TestWR(t *testing.T) {
 		So(wr, ShouldHaveSameTypeAs, &Wr{})
 
 		Convey("Where the command completes and wait for it to complete", func() {
-			err := wr.ExectuteAndWait([]string{"echo '1'"})
+			err := wr.ExecuteAndWait([]string{"echo '1'"})
 			So(err, ShouldBeNil)
 		})
 
 		Convey("Where the command fails", func() {
-			err := wr.ExectuteAndWait([]string{"echo '1' && false"})
+			err := wr.ExecuteAndWait([]string{"echo '1' && false"})
 			So(err, ShouldNotBeNil)
 		})
 
