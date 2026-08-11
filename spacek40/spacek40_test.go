@@ -208,7 +208,7 @@ func TestSpacek40(t *testing.T) {
 				info, err := b.Info()
 				So(err, ShouldBeNil)
 				cutoff := 100
-				sk40, err := NewLogo(*info, cutoff, "sp40", "")
+				sk40, err := NewBase(*info, cutoff, "sp40", "")
 				So(sk40, ShouldNotBeNil)
 				So(err, ShouldBeNil)
 				So(sk40.commandType, ShouldEqual, Logo)

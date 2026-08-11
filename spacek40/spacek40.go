@@ -54,7 +54,7 @@ func NewEmpty(identifier, outputDir string) (*Spacek40, error) {
 	}, nil
 }
 
-func NewLogo(b batch.BInfo, cutoff int, identifier, outputDir string) (*Spacek40, error) {
+func NewBase(b batch.BInfo, cutoff int, identifier, outputDir string) (*Spacek40, error) {
 
 	var sigFile, bakFile string
 	switch {
@@ -139,7 +139,7 @@ func (s *Spacek40) pfmFile() string {
 }
 
 func (s *Spacek40) shortPfmFile() string {
-	return filepath.Join(s.outputDir, s.identifier+".short_pfm")
+	return filepath.Join(s.outputDir, s.identifier+"_short.pfm")
 }
 
 func (s *Spacek40) args() []string {
