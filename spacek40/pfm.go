@@ -34,7 +34,7 @@ func TrimPfm(pfmPath, shortPfmPath, seed string) error {
 			}
 			return err
 		}
-		record = record[11 : 11+len(seed)]
+		record = record[12 : 12+len(seed)]
 
 		for idx, col := range record {
 			parsed, err := strconv.Atoi(col)
