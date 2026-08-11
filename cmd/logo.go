@@ -72,6 +72,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 		deDupCmds := []string{}
 		phpInterg := []*output.ToPhp{}
 		trimPfmCmds := []string{}
+		pfmLogosCmds := []string{}
 
 		for batch.Rows() {
 			info, err := batch.Info()
@@ -115,6 +116,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			}
 			cmdComplete = append(cmdComplete, sk40.PfmCommand())
 			trimPfmCmds = append(trimPfmCmds, sk40.TrimPfmCommand()+" && echo "+time.Now().String())
+			pfmLogosCmds = append(pfmLogosCmds, sk40.ShortPfmCommand()+" && echo "+time.Now().String())
 
 			cmdComplete = append(cmdComplete, "echo "+time.Now().String())
 			cmds = append(cmds, strings.Join(cmdComplete, " && "))
@@ -143,6 +145,9 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 		if err != nil {
 			return err
 		}
+
+		fmt.Println("Generating pfm logo...")
+		err = wrClient.ExecuteAndWait(pfmLogosCmds)
 
 		if phpDataRoot != "" {
 			fmt.Println("Moving to PHP server..")
