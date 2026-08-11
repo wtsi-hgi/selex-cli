@@ -35,6 +35,12 @@ func (p *ToPhp) IntegrateToPHPRoot() error {
 	logoIdx := slices.IndexFunc(outFiles, func(s string) bool { return strings.HasSuffix(s, "_sig.seq_logo.svg") })
 	logoFile := outFiles[logoIdx]
 
+	shortPfmLogoIdx := slices.IndexFunc(outFiles, func(s string) bool { return strings.HasSuffix(s, "_short.pfm.png") })
+	shortPfmLogoFile := outFiles[shortPfmLogoIdx]
+
+	shortPfmIdx := slices.IndexFunc(outFiles, func(s string) bool { return strings.HasSuffix(s, "_short.pfm") })
+	shortPfmFile := outFiles[shortPfmIdx]
+
 	files := []string{}
 
 	oneHitLogo, err := pruneSvg(
@@ -102,6 +108,23 @@ func (p *ToPhp) IntegrateToPHPRoot() error {
 		"svg",
 		BaseFileName(p.batchRow)+".svg",
 	))
+	if err != nil {
+		return err
+	}
+
+	err = moveFile(shortPfmLogoFile, filepath.Join(p.phpRoot, "png", "shortpfm", filepath.Base(shortPfmLogoFile)))
+	if err != nil {
+		return err
+	}
+
+	err = moveFile(shortPfmFile, filepath.Join(p.phpRoot, "pfm", "shortspacek", filepath.Base(shortPfmFile)))
+	if err != nil {
+		return err
+	}
+
+	admRiverLakeIdx := slices.IndexFunc(outFiles, func(s string) bool { return strings.HasSuffix(s, "_sig.seq_ADM_riverlake_logo.svg") })
+	admRiverLakeFile := outFiles[admRiverLakeIdx]
+	err = moveFile(admRiverLakeFile, filepath.Join(p.phpRoot, "png", "ADM_riverlake", BaseFileName(p.batchRow)+"_ADM_riverlake_logo.svg"))
 	if err != nil {
 		return err
 	}

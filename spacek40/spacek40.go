@@ -44,7 +44,8 @@ type Spacek40 struct {
 type CommandType int
 
 const (
-	Logo = iota
+	Base = iota
+	Logo
 )
 
 func NewEmpty(identifier, outputDir string) (*Spacek40, error) {
@@ -75,7 +76,7 @@ func NewBase(b batch.BInfo, cutoff int, identifier, outputDir string) (*Spacek40
 		sigFile:     sigFile,
 		bakFile:     bakFile,
 		seed:        b.Seed,
-		commandType: Logo,
+		commandType: Base,
 		identifier:  identifier,
 		outputDir:   outputDir,
 	}
@@ -98,11 +99,13 @@ func (s *Spacek40) OutputFiles() []string {
 	basename := fName[:extPos]
 	basePath := filepath.Join(filepath.Dir(s.sigFile), basename)
 	switch s.commandType {
-	case Logo:
+	case Base:
 		out = append(out, basePath+".seq_ADM_background_corrected_riverlake_logo.svg")
 		out = append(out, basePath+".seq_ADM_logo.svg")
 		out = append(out, basePath+".seq_ADM_riverlake_logo.svg")
 		out = append(out, basePath+".seq_logo.svg")
+		out = append(out, filepath.Join(s.outputDir, s.identifier+"_short.pfm.png"))
+		out = append(out, filepath.Join(s.outputDir, s.identifier+"_short.pfm"))
 	}
 	return out
 }
@@ -128,6 +131,10 @@ func (s *Spacek40) TrimPfmCommand() string {
 		"--seed",
 		s.seed,
 	}, " ")
+}
+
+func (s *Spacek40) ShortPfmCommand() string {
+	return "spacek40 --logo -path -noname -nocall " + s.shortPfmFile()
 }
 
 func (s *Spacek40) stdoutFile() string {
