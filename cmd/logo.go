@@ -71,6 +71,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 		cmds := []string{}
 		deDupCmds := []string{}
 		phpInterg := []*output.ToPhp{}
+		trimPfmCmds := []string{}
 
 		for batch.Rows() {
 			info, err := batch.Info()
@@ -78,7 +79,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				return err
 			}
 
-			fmt.Println("Generating actions for ", info)
+			fmt.Println("Generating actions for", info)
 
 			if info.Unique {
 				err := SequenceDeDuper.CreateUniques(info)
@@ -92,9 +93,11 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 
 			cmdComplete := []string{}
 
+			var sk40 *spacek40.Spacek40
+
 			switch {
 			case destDir != "":
-				sk40, err := spacek40.NewLogo(*info, logoCutoff, filepath.Join(destDir, output.BaseFileName(info)+".spacek40output"))
+				sk40, err = spacek40.NewLogo(*info, logoCutoff, output.BaseFileName(info), destDir)
 				if err != nil {
 					return err
 				}
@@ -103,13 +106,15 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 					cmdComplete = append(cmdComplete, sk40.Command())
 				}
 			case phpDataRoot != "":
-				sk40, err := spacek40.NewLogo(*info, logoCutoff, filepath.Join(phpDataRoot, output.BaseFileName(info)+".spacek40output"))
+				sk40, err = spacek40.NewLogo(*info, logoCutoff, output.BaseFileName(info), filepath.Join(phpDataRoot, "tmp"))
 				if err != nil {
 					return err
 				}
 				cmdComplete = append(cmdComplete, sk40.Command())
 				phpInterg = append(phpInterg, output.NewPHP(sk40, info, phpDataRoot))
 			}
+			cmdComplete = append(cmdComplete, sk40.PfmCommand())
+			trimPfmCmds = append(trimPfmCmds, sk40.TrimPfmCommand()+" && echo "+time.Now().String())
 
 			cmdComplete = append(cmdComplete, "echo "+time.Now().String())
 			cmds = append(cmds, strings.Join(cmdComplete, " && "))
@@ -129,6 +134,12 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 		}
 		fmt.Println("Running spacek40 commands...")
 		err = wrClient.ExecuteAndWait(cmds)
+		if err != nil {
+			return err
+		}
+
+		fmt.Println("Trimming PFMs...")
+		err = wrClient.ExecuteAndWait(trimPfmCmds)
 		if err != nil {
 			return err
 		}

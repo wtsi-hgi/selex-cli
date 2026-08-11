@@ -37,7 +37,8 @@ type Spacek40 struct {
 	multiNomial    *int
 
 	commandType CommandType
-	stdoutFile  string
+	identifier  string
+	outputDir   string
 }
 
 type CommandType int
@@ -46,13 +47,14 @@ const (
 	Logo = iota
 )
 
-func NewEmpty(stdoutFile string) (*Spacek40, error) {
+func NewEmpty(identifier, outputDir string) (*Spacek40, error) {
 	return &Spacek40{
-		stdoutFile: stdoutFile,
+		identifier: identifier,
+		outputDir:  outputDir,
 	}, nil
 }
 
-func NewLogo(b batch.BInfo, cutoff int, stdoutFile string) (*Spacek40, error) {
+func NewLogo(b batch.BInfo, cutoff int, identifier, outputDir string) (*Spacek40, error) {
 
 	var sigFile, bakFile string
 	switch {
@@ -74,7 +76,8 @@ func NewLogo(b batch.BInfo, cutoff int, stdoutFile string) (*Spacek40, error) {
 		bakFile:     bakFile,
 		seed:        b.Seed,
 		commandType: Logo,
-		stdoutFile:  stdoutFile,
+		identifier:  identifier,
+		outputDir:   outputDir,
 	}
 
 	kLen, err := b.KmerSize()
@@ -107,7 +110,36 @@ func (s *Spacek40) OutputFiles() []string {
 func (s *Spacek40) Command() string {
 	args := []string{"spacek40"}
 	args = append(args, s.args()...)
-	return strings.TrimSpace(strings.Join(args, " ") + " | tee " + s.stdoutFile)
+	return strings.TrimSpace(strings.Join(args, " ") + " | tee " + s.stdoutFile())
+}
+
+func (s *Spacek40) PfmCommand() string {
+	return "grep One.Hit......[ACGTU] " + s.stdoutFile() + " | tee " + s.pfmFile()
+}
+
+func (s *Spacek40) TrimPfmCommand() string {
+	return strings.Join([]string{
+		"selex-cli",
+		"trimPfm",
+		"--pfm-path",
+		s.pfmFile(),
+		"--short-pfm-path",
+		s.shortPfmFile(),
+		"--seed",
+		s.seed,
+	}, " ")
+}
+
+func (s *Spacek40) stdoutFile() string {
+	return filepath.Join(s.outputDir, s.identifier+".spacek40output")
+}
+
+func (s *Spacek40) pfmFile() string {
+	return filepath.Join(s.outputDir, s.identifier+".pfm")
+}
+
+func (s *Spacek40) shortPfmFile() string {
+	return filepath.Join(s.outputDir, s.identifier+".short_pfm")
 }
 
 func (s *Spacek40) args() []string {
@@ -192,6 +224,14 @@ func (s *Spacek40) args() []string {
 	}
 
 	return args
+}
+
+func (s *Spacek40) setOutputDir(dir string) {
+	s.outputDir = dir
+}
+
+func (s *Spacek40) setIdentifier(identifier string) {
+	s.identifier = identifier
 }
 
 func (s *Spacek40) toggleMono() {
