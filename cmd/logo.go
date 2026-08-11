@@ -97,7 +97,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 
 			switch {
 			case destDir != "":
-				sk40, err = spacek40.NewLogo(*info, logoCutoff, output.BaseFileName(info), destDir)
+				sk40, err = spacek40.NewBase(*info, logoCutoff, output.BaseFileName(info), destDir)
 				if err != nil {
 					return err
 				}
@@ -106,7 +106,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 					cmdComplete = append(cmdComplete, sk40.Command())
 				}
 			case phpDataRoot != "":
-				sk40, err = spacek40.NewLogo(*info, logoCutoff, output.BaseFileName(info), filepath.Join(phpDataRoot, "tmp"))
+				sk40, err = spacek40.NewBase(*info, logoCutoff, output.BaseFileName(info), filepath.Join(phpDataRoot, "tmp"))
 				if err != nil {
 					return err
 				}

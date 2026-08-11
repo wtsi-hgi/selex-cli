@@ -32,7 +32,7 @@ func TestSpacek40(t *testing.T) {
 				info, err := b.Info()
 				So(err, ShouldBeNil)
 				cutoff := 100
-				sk40, err := spacek40.NewLogo(*info, cutoff)
+				sk40, err := spacek40.NewBase(*info, cutoff)
 				So(sk40, ShouldNotBeNil)
 				So(err, ShouldBeNil)
 				switch rowNums {
