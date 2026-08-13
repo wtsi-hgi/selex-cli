@@ -4,7 +4,7 @@ Copyright © 2026 NAME HERE <EMAIL ADDRESS>
 package cmd
 
 import (
-	"selex-cli/SequenceDeDuper"
+	"selex-cli/seqDeDuper"
 
 	"github.com/spf13/cobra"
 )
@@ -20,7 +20,7 @@ var deDupCmd = &cobra.Command{
 	Long: `Given the origin path and the destination path, 
 create a file without any duplicates of the original sequence file`,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		err := SequenceDeDuper.CreateUnique(orgPath, dstUniquePath)
+		err := seqDeDuper.CreateUnique(orgPath, dstUniquePath)
 		return err
 	},
 }

@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"selex-cli/SequenceDeDuper"
 	"selex-cli/batch"
 	"selex-cli/output"
+	"selex-cli/seqDeDuper"
 	"selex-cli/spacek40"
 	"selex-cli/wr"
 	"strings"
@@ -80,10 +80,15 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				return err
 			}
 
+			i, _ := info.Marshal()
+			fmt.Println(string(i))
+
+			return nil
+
 			fmt.Println("Generating actions for", info)
 
 			if info.Unique {
-				err := SequenceDeDuper.CreateUniques(info)
+				err := seqDeDuper.CreateUniques(info)
 				if err != nil {
 					return err
 				}
@@ -168,7 +173,6 @@ func init() {
 	rootCmd.AddCommand(logoCmd)
 
 	logoCmd.Flags().StringVar(&batchName, "batch-name", "", "The name of the batch file to calculate")
-	logoCmd.MarkFlagsOneRequired("batch-name")
 
 	logoCmd.Flags().IntVar(&logoCutoff, "cutoff", 200, "The cutoff to use when generating the files")
 	logoCmd.Flags().StringVar(&destDir, "dest-dir", "", "Optionally: The absolute path to the output directory")

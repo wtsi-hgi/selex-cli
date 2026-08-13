@@ -5,7 +5,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strconv"
 	"strings"
 )
@@ -90,7 +89,6 @@ func NewBatch(batchPath string) (*Batch, error) {
 
 func (b *Batch) ParseHeader() error {
 	b.Rows()
-	b.calculateMotifColumns()
 
 	if b.currentRow[0] == "GROUP" {
 		b.headerParsed = true
@@ -153,24 +151,6 @@ func (b *Batch) Rows() bool {
 	return true
 }
 
-type BInfo struct {
-	Name    string
-	IType   string
-	Barcode string
-	Batch   string
-	Seed    string
-	Mul     int
-	Cycle   string
-	F1      string
-	F2      string
-	F3      string
-
-	SigCycle string
-	BakCycle string
-
-	Unique bool
-}
-
 // Info parses the current Row.
 func (b *Batch) Info() (*BInfo, error) {
 	var f1, f2, f3 string
@@ -192,16 +172,16 @@ func (b *Batch) Info() (*BInfo, error) {
 	}
 
 	info := &BInfo{
-		Name:    b.currentRow[0],
-		IType:   b.currentRow[1],
-		Barcode: b.currentRow[2],
-		Batch:   b.currentRow[3],
-		Seed:    b.currentRow[4],
-		Mul:     mul,
-		Cycle:   b.currentRow[6],
-		F1:      f1,
-		F2:      f2,
-		F3:      f3,
+		Name:     b.currentRow[0],
+		IType:    b.currentRow[1],
+		Barcode:  b.currentRow[2],
+		Batch:    b.currentRow[3],
+		Seed:     b.currentRow[4],
+		Mul:      mul,
+		Cycle:    b.currentRow[6],
+		Feature1: f1,
+		Feature2: f2,
+		Feature3: f3,
 	}
 
 	err = info.SetCycle(info.Cycle)
@@ -210,80 +190,4 @@ func (b *Batch) Info() (*BInfo, error) {
 	}
 
 	return info, nil
-}
-
-func (bI *BInfo) SetCycle(cycle string) error {
-	sigCycle, bakCycle, unique, err := parseCycle(cycle)
-	if err != nil {
-		return err
-	}
-
-	bI.SigCycle = *sigCycle
-	bI.BakCycle = *bakCycle
-	bI.Unique = *unique
-
-	return nil
-}
-
-func (bI *BInfo) KmerSize() (int, error) {
-
-	r, err := regexp.Compile(`(\d\d)N`)
-	if err != nil {
-		return 0, err
-	}
-
-	kLen, err := strconv.Atoi(r.FindStringSubmatch(bI.Barcode)[1])
-	if err != nil {
-		return 0, err
-	}
-
-	return kLen, nil
-}
-
-func (bI *BInfo) SigPath() string {
-	return bI.sigBasePath() + SeqFileSuffix
-}
-
-func (bI *BInfo) BakPath() string {
-	return bI.bakBasePath() + SeqFileSuffix
-}
-
-func (bI *BInfo) SigUniquePath() string {
-	return bI.sigBasePath() + UniqueFileSuffix
-}
-
-func (bI *BInfo) BakUniquePath() string {
-	return bI.bakBasePath() + UniqueFileSuffix
-}
-
-func (b *Batch) Close() {
-	b.file.Close()
-}
-
-func (bI *BInfo) String() string {
-	return strings.Join([]string{"BATCH RECORD:", bI.Barcode, bI.Batch, bI.Cycle}, " ")
-}
-
-func (bI *BInfo) sigBasePath() string {
-	return filepath.Join(SequencesDir, bI.Barcode+bI.Batch+bI.SigCycle)
-}
-
-func (bI *BInfo) bakBasePath() string {
-	fileName := bI.Barcode + bI.Batch + bI.BakCycle
-	if bI.BakCycle == "0" {
-		fileName = bI.Barcode + "0"
-	}
-	return filepath.Join(SequencesDir, fileName)
-}
-
-// calculateMotifColumns determines number of motif columns.
-func (b *Batch) calculateMotifColumns() {
-	if b.headerParsed {
-		return
-	}
-
-	if b.currentRow[0] == "GROUP" {
-		return
-	}
-
 }

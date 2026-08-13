@@ -1,4 +1,4 @@
-package SequenceDeDuper
+package seqDeDuper
 
 import (
 	"os"
@@ -177,14 +177,14 @@ AACGATCTCAGATGCTAATC
 TTATCCCTAATCCCCGCAAT
 ATGTCACAACATAAGATACG`)
 
-				_ = os.WriteFile(row.SigPath(), dupContent, 0777)
-				_ = os.WriteFile(row.BakPath(), dupContent, 0777)
+				_ = os.WriteFile(row.sigPath(), dupContent, 0777)
+				_ = os.WriteFile(row.bakPath(), dupContent, 0777)
 
-				sigContent, err := getFileContent(row.SigPath())
+				sigContent, err := getFileContent(row.sigPath())
 				So(err, ShouldBeNil)
 				So(sigContent, ShouldEqual, dupContent)
 
-				bakContent, err := getFileContent(row.BakPath())
+				bakContent, err := getFileContent(row.bakPath())
 				So(err, ShouldBeNil)
 				So(bakContent, ShouldEqual, dupContent)
 
@@ -198,12 +198,12 @@ TTATCCCTAATCCCCGCAAT
 ATGTCACAACATAAGATACG
 `)
 
-				sigUniqueContent, err := getFileContent(row.SigUniquePath())
+				sigUniqueContent, err := getFileContent(row.sigUniquePath())
 				So(err, ShouldBeNil)
 				So(sigUniqueContent, ShouldEqual, deDupContent)
 				So(sigContent, ShouldNotEqual, sigUniqueContent)
 
-				bakUniqueContent, err := getFileContent(row.BakUniquePath())
+				bakUniqueContent, err := getFileContent(row.bakUniquePath())
 				So(err, ShouldBeNil)
 				So(bakUniqueContent, ShouldEqual, deDupContent)
 				So(bakContent, ShouldNotEqual, bakUniqueContent)

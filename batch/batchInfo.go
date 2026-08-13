@@ -1,0 +1,144 @@
+package batch
+
+import (
+	"encoding/json"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
+)
+
+type BInfo struct {
+	Name     string
+	IType    string
+	Barcode  string
+	Batch    string
+	Seed     string
+	Mul      int
+	Cycle    string
+	Feature1 string
+	Feature2 string
+	Feature3 string
+
+	SignalCycle     string
+	BackgroundCycle string
+	Unique          bool
+}
+
+func UnmarshalBInfo(data []byte) (*BInfo, error) {
+	info := new(BInfo)
+	err := json.Unmarshal(data, &info)
+	if err != nil {
+		return nil, err
+	}
+
+	return info, nil
+}
+
+func (bI *BInfo) Marshal() ([]byte, error) {
+	return json.Marshal(bI)
+}
+
+func (bI *BInfo) SetCycle(cycle string) error {
+	sigCycle, bakCycle, unique, err := parseCycle(cycle)
+	if err != nil {
+		return err
+	}
+
+	bI.SignalCycle = *sigCycle
+	bI.BackgroundCycle = *bakCycle
+	bI.Unique = *unique
+
+	return nil
+}
+
+func (bI *BInfo) KmerSize() (int, error) {
+
+	r, err := regexp.Compile(`(\d\d)N`)
+	if err != nil {
+		return 0, err
+	}
+
+	kLen, err := strconv.Atoi(r.FindStringSubmatch(bI.Barcode)[1])
+	if err != nil {
+		return 0, err
+	}
+
+	return kLen, nil
+}
+
+func (bI *BInfo) KmerStrSize() string {
+	r, err := regexp.Compile(`(\d\d)N`)
+	if err != nil {
+		panic(err)
+	}
+
+	kLen := r.FindStringSubmatch(bI.Barcode)[1]
+	return kLen
+}
+
+func (bI *BInfo) Identifier() string {
+	return strings.Join([]string{
+		bI.Barcode,
+		bI.Batch,
+		bI.Seed,
+		"m" + strconv.Itoa(bI.Mul),
+		"c" + bI.Cycle,
+	}, "_")
+}
+
+func (bI *BInfo) SigPath() string {
+	return bI.sigBasePath() + SeqFileSuffix
+}
+
+func (bI *BInfo) BakPath() string {
+	return bI.bakBasePath() + SeqFileSuffix
+}
+
+func (bI *BInfo) SigUniquePath() string {
+	return bI.sigBasePath() + UniqueFileSuffix
+}
+
+func (bI *BInfo) BakUniquePath() string {
+	return bI.bakBasePath() + UniqueFileSuffix
+}
+
+func (b *Batch) Close() {
+	b.file.Close()
+}
+
+func (bI *BInfo) String() string {
+	return strings.Join([]string{"BATCH RECORD:", bI.Barcode, bI.Batch, bI.Cycle}, " ")
+}
+
+func (bI *BInfo) sigBasePath() string {
+	return filepath.Join(SequencesDir, bI.Barcode+bI.Batch+bI.SignalCycle)
+}
+
+func (bI *BInfo) bakBasePath() string {
+	fileName := bI.Barcode + bI.Batch + bI.BackgroundCycle
+	if bI.BackgroundCycle == "0" {
+		fileName = bI.Barcode + "0"
+	}
+	return filepath.Join(SequencesDir, fileName)
+}
+
+func (bI *BInfo) SigFile() string {
+	switch {
+	case bI.Unique:
+		return bI.SigUniquePath()
+	case !bI.Unique:
+		return bI.SigPath()
+	}
+	return ""
+}
+
+func (bI *BInfo) BakFile() string {
+	switch {
+	case bI.Unique:
+		return bI.BakUniquePath()
+	case !bI.Unique:
+		return bI.BakPath()
+	}
+	return ""
+}
