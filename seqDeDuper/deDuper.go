@@ -1,4 +1,4 @@
-package SequenceDeDuper
+package seqDeDuper
 
 import (
 	"bufio"

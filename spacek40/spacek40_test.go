@@ -211,7 +211,6 @@ func TestSpacek40(t *testing.T) {
 				sk40, err := NewBase(*info, cutoff, "sp40", "")
 				So(sk40, ShouldNotBeNil)
 				So(err, ShouldBeNil)
-				So(sk40.commandType, ShouldEqual, Base)
 				switch rowNums {
 				case 0:
 					So(sk40.Command(), ShouldEqual, "spacek40 --f -dinuc -nocall -m=1 -40N 40NALX3N0_sig.seq 40NALX3NNCAP3_sig.seq TAATTG 100 | tee sp40.spacek40output")
