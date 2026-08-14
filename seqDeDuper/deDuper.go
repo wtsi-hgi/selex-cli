@@ -83,13 +83,3 @@ func CreateUniques(row *batch.BInfo) error {
 	}
 	return nil
 }
-
-func CreateUnique(origin, dest string) error {
-	if _, err := os.Stat(dest); os.IsNotExist(err) {
-		_, err := RemoveDuplicates(origin, dest)
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
