@@ -45,6 +45,7 @@ func (bI *BInfo) SetCycle(cycle string) error {
 		return err
 	}
 
+	bI.Cycle = cycle
 	bI.SignalCycle = *sigCycle
 	bI.BackgroundCycle = *bakCycle
 	bI.Unique = *unique
@@ -141,4 +142,30 @@ func (bI *BInfo) BakFile() string {
 		return bI.BakPath()
 	}
 	return ""
+}
+
+func (bI *BInfo) SigCycle() int {
+	c, _ := strconv.Atoi(bI.SignalCycle)
+	return c
+}
+
+func (bI *BInfo) BakCycle() int {
+	c, _ := strconv.Atoi(bI.BackgroundCycle)
+	return c
+}
+
+func (bI *BInfo) CycleIterations() []string {
+	var cycles []string
+
+	for c := bI.SigCycle(); c > bI.BakCycle(); c-- {
+		cycles = append(cycles, strconv.Itoa(c)+"b"+bI.BackgroundCycle)
+		cycles = append(cycles, strconv.Itoa(c)+"b"+bI.BackgroundCycle+"u")
+	}
+
+	for c := bI.SigCycle(); c > 0; c-- {
+		cycles = append(cycles, strconv.Itoa(c)+"b0")
+		cycles = append(cycles, strconv.Itoa(c)+"b0u")
+	}
+
+	return cycles
 }
