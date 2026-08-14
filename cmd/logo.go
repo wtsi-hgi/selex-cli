@@ -55,7 +55,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			return errors.New("Invalid output mode")
 		}
 
-		val, err := checkEnvVar("SELEX_BATCH_DIR")
+		val, err := checkEnvVar("SELEX_SEQ_DIR")
 		if err = checkDirExists(val); err != nil {
 			return err
 		}
