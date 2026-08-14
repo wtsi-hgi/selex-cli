@@ -177,14 +177,14 @@ AACGATCTCAGATGCTAATC
 TTATCCCTAATCCCCGCAAT
 ATGTCACAACATAAGATACG`)
 
-				_ = os.WriteFile(row.sigPath(), dupContent, 0777)
-				_ = os.WriteFile(row.bakPath(), dupContent, 0777)
+				_ = os.WriteFile(row.SigPath(), dupContent, 0777)
+				_ = os.WriteFile(row.BakPath(), dupContent, 0777)
 
-				sigContent, err := getFileContent(row.sigPath())
+				sigContent, err := getFileContent(row.SigPath())
 				So(err, ShouldBeNil)
 				So(sigContent, ShouldEqual, dupContent)
 
-				bakContent, err := getFileContent(row.bakPath())
+				bakContent, err := getFileContent(row.BakPath())
 				So(err, ShouldBeNil)
 				So(bakContent, ShouldEqual, dupContent)
 
@@ -198,12 +198,12 @@ TTATCCCTAATCCCCGCAAT
 ATGTCACAACATAAGATACG
 `)
 
-				sigUniqueContent, err := getFileContent(row.sigUniquePath())
+				sigUniqueContent, err := getFileContent(row.SigUniquePath())
 				So(err, ShouldBeNil)
 				So(sigUniqueContent, ShouldEqual, deDupContent)
 				So(sigContent, ShouldNotEqual, sigUniqueContent)
 
-				bakUniqueContent, err := getFileContent(row.bakUniquePath())
+				bakUniqueContent, err := getFileContent(row.BakUniquePath())
 				So(err, ShouldBeNil)
 				So(bakUniqueContent, ShouldEqual, deDupContent)
 				So(bakContent, ShouldNotEqual, bakUniqueContent)
