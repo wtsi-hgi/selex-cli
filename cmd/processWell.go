@@ -16,7 +16,7 @@ import (
 )
 
 var row string
-var outputMode int
+var outputMode string
 var outputDir string
 var cutoff int
 
@@ -45,9 +45,9 @@ var processWellCmd = &cobra.Command{
 		fmt.Println("Setting output mode")
 
 		switch outputMode {
-		case 0:
+		case "dir":
 			spacek40.SetOutputDirectoryMode(outputDir)
-		case 1:
+		case "php":
 			if val, ok := os.LookupEnv("SELEX_PHP_ROOT"); ok {
 				outputDir = val
 			}
@@ -89,7 +89,7 @@ func init() {
 		return
 	}
 
-	processWellCmd.Flags().IntVar(&outputMode, "outputMode", 0, "If 0 : dir mode, If 1 : php mode")
+	processWellCmd.Flags().StringVar(&outputMode, "outputMode", "dir", "If 0 : dir mode, If 1 : php mode")
 	processWellCmd.Flags().StringVar(&outputDir, "outputDir", "", "")
 
 	processWellCmd.Flags().IntVar(&cutoff, "cutoff", 200, "")
