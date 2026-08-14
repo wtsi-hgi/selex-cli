@@ -129,6 +129,41 @@ func PFM(bI *batch.BInfo) ([]string, error) {
 	return []string{pfmPath, shortPfmPath}, nil
 }
 
+func KmerSpace(bI *batch.BInfo) ([]string, error) {
+	outputPath := filepath.Join(rootDir, bI.Barcode+bI.Batch+bI.Cycle+"_sig.seq_Kmer_summary10to10.svg")
+
+	if !fileExists(bI.BakPath()) || !fileExists(bI.SigPath()) {
+		return []string{}, nil
+	}
+
+	args := []string{
+		"-" + bI.KmerStrSize() + "N",
+		"-o=" + outputPath,
+		bI.BakFile(),
+		bI.SigFile(),
+		"10",
+		"10",
+		"50000",
+	}
+
+	_, err := runSpacek40Cmd(args)
+	if err != nil {
+		return nil, err
+	}
+
+	outputFiles = append(outputFiles, outputPath)
+
+	if outMode == php {
+		err = moveFile(outputPath, filepath.Join(rootDir, "svg", "kmerspace10", filepath.Base(outputPath)))
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	return []string{}, nil
+
+}
+
 func fullLogosToPhp(bI *batch.BInfo) error {
 	logoFile := findFileBySuffix("_sig.seq_logo.svg")
 
@@ -334,4 +369,11 @@ func pruneSvg(sourcePath, svgGroup, width, height, destPath string) (string, err
 	err = os.WriteFile(destPath, output, 0777)
 
 	return destPath, nil
+}
+
+func fileExists(path string) bool {
+	if _, err := os.Stat(path); err != nil {
+		return false
+	}
+	return true
 }

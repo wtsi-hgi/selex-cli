@@ -5,12 +5,13 @@ package cmd
 
 import (
 	"fmt"
-	"os"
 	"selex-cli/batch"
 	"selex-cli/seqDeDuper"
 	"selex-cli/spacek40"
-
-	"errors"
+	"selex-cli/wr"
+	"strconv"
+	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 )
@@ -32,28 +33,12 @@ var processWellCmd = &cobra.Command{
 			return err
 		}
 
-		if val, ok := os.LookupEnv("SELEX_SEQ_DIR"); ok {
-			seqDir = val
-		} else {
-			return errors.New("SELEX_PHP_ROOT environment variable not set")
-		}
-		if seqDir != "" {
-			batch.SequencesDir = seqDir
+		err = parseArgs()
+		if err != nil {
+			return err
 		}
 
 		fmt.Println("Processing", info)
-		fmt.Println("Setting output mode")
-
-		switch outputMode {
-		case "dir":
-			spacek40.SetOutputDirectoryMode(outputDir)
-		case "php":
-			if val, ok := os.LookupEnv("SELEX_PHP_ROOT"); ok {
-				outputDir = val
-			}
-			spacek40.SetOutputPhpMode(outputDir)
-		}
-
 		fmt.Println("Starting dedup")
 
 		if info.Unique {
@@ -77,8 +62,69 @@ var processWellCmd = &cobra.Command{
 			return err
 		}
 
+		fmt.Println("Starting KmerSpace")
+
+		cmds := []string{}
+
+		for _, cyc := range info.CycleIterations() {
+			i, err := info.Marshal()
+			if err != nil {
+				return err
+			}
+
+			c := []string{
+				"selex-cli",
+				"processAsKs",
+				"--row",
+				"'" + string(i) + "'",
+				"--outputMode",
+				mode,
+				"--outputDir",
+				outputDir,
+				"--cutoff",
+				strconv.Itoa(cutoff),
+				"--cycle",
+				cyc,
+			}
+			cmds = append(cmds, strings.Join(c, " ")+" && echo "+time.Now().String())
+		}
+
+		wrClient, err := wr.New(time.Hour)
+		if err != nil {
+			return err
+		}
+
+		err = wrClient.ExecuteAndWait(cmds)
+		if err != nil {
+			return err
+		}
+
 		return nil
 	},
+}
+
+func parseArgs() error {
+	val, err := checkEnvVar("SELEX_SEQ_DIR")
+	if err = checkDirExists(val); err != nil {
+		return err
+	}
+	batch.SequencesDir = val
+
+	fmt.Println("Setting output mode")
+
+	switch outputMode {
+	case "dir":
+		spacek40.SetOutputDirectoryMode(outputDir)
+	case "php":
+		val, err := checkEnvVar("SELEX_PHP_ROOT")
+		if err != nil {
+			return err
+		}
+		outputDir = val
+		spacek40.SetOutputPhpMode(outputDir)
+	}
+
+	return nil
 }
 
 func init() {
