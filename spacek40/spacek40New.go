@@ -14,7 +14,7 @@ import (
 	"github.com/beevik/etree"
 )
 
-var outMode outputMode = directory
+var outMode = directory
 var rootDir string
 var outputFiles []string
 var fullLogosStdoutPath string
