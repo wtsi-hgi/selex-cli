@@ -72,7 +72,7 @@ var processWellCmd = &cobra.Command{
 				return err
 			}
 
-			c := []string{
+			c1 := []string{
 				"selex-cli",
 				"processKs",
 				"--row",
@@ -86,7 +86,22 @@ var processWellCmd = &cobra.Command{
 				"--cycle",
 				cyc,
 			}
-			cmds = append(cmds, strings.Join(c, " ")+" && echo "+time.Now().String())
+			c2 := []string{
+				"selex-cli",
+				"processAs",
+				"--row",
+				"'" + string(i) + "'",
+				"--outputMode",
+				mode,
+				"--outputDir",
+				outputDir,
+				"--cutoff",
+				strconv.Itoa(cutoff),
+				"--cycle",
+				cyc,
+			}
+			cmds = append(cmds, strings.Join(c1, " ")+" && echo "+time.Now().String())
+			cmds = append(cmds, strings.Join(c2, " ")+" && echo "+time.Now().String())
 		}
 
 		wrClient, err := wr.New(time.Hour)

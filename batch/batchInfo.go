@@ -88,6 +88,14 @@ func (bI *BInfo) Identifier() string {
 	}, "_")
 }
 
+func (bI *BInfo) SimpleIdentifier() string {
+	return strings.Join([]string{
+		bI.Barcode,
+		bI.Batch,
+		bI.Cycle,
+	}, "")
+}
+
 func (bI *BInfo) SigPath() string {
 	return bI.sigBasePath() + SeqFileSuffix
 }

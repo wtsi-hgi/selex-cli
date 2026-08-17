@@ -1,6 +1,7 @@
 package spacek40
 
 import (
+	"encoding/csv"
 	"fmt"
 	"io"
 	"os"
@@ -130,7 +131,7 @@ func PFM(bI *batch.BInfo) ([]string, error) {
 }
 
 func KmerSpace(bI *batch.BInfo) ([]string, error) {
-	outputPath := filepath.Join(rootDir, bI.Barcode+bI.Batch+bI.Cycle+"_sig.seq_Kmer_summary10to10.svg")
+	outputPath := filepath.Join(rootDir, bI.SimpleIdentifier()+"_sig.seq_Kmer_summary10to10.svg")
 
 	if !fileExists(bI.BakPath()) || !fileExists(bI.SigPath()) {
 		return []string{}, nil
@@ -162,6 +163,192 @@ func KmerSpace(bI *batch.BInfo) ([]string, error) {
 
 	return []string{}, nil
 
+}
+
+func AutoSeed(bI *batch.BInfo) ([]string, error) {
+
+	//totalautoseed4
+	//1 -20N $random_length_option_as
+	//2 /var/www/php/data/sequence/TGCGGG20NGAAC3u_sig.seq $bak_unique_fs
+	//3 /var/www/php/data/sequence/TGCGGG20NGAAC4u_sig.seq $sig_unique_fs
+	//4 1 $multi_nomial
+	//5 10 $min_seed_length
+	//6 10 $max_seed_length
+	//7 0.35 $length_cutoff
+	//8 - $iupac_cutoff
+	//9 50 $local_max_cutoff_count
+	//10 100 $logo_number_cutoff
+
+	if !fileExists(bI.BakPath()) || !fileExists(bI.SigPath()) {
+		return []string{}, nil
+	}
+
+	multiNomial := "1"
+	minSeedLen := "10"
+	maxSeedLen := "10"
+	lengthCutoff := "0.35"
+	localMaxCutoff := "50"
+	logoNumberCutoff := "100"
+	iupacCutoff := "-"
+
+	seedFields := 6
+
+	outputBaseName := strings.Join([]string{
+		bI.SimpleIdentifier() + batch.SeqFileSuffix,
+		multiNomial,
+		minSeedLen,
+		maxSeedLen,
+		lengthCutoff,
+		iupacCutoff,
+		localMaxCutoff,
+	}, "_")
+
+	args := []string{
+		"-" + bI.KmerStrSize() + "N",
+		"-longer=" + lengthCutoff,
+		bI.BakFile(),
+		bI.SigFile(),
+		minSeedLen,
+		maxSeedLen,
+		localMaxCutoff,
+	}
+
+	out, err := runSpacek40Cmd(args)
+	if err != nil {
+		return nil, err
+	}
+
+	cmd1OutputPath := filepath.Join(rootDir, bI.Identifier()+".spacek40AutoSeed")
+	err = recordOutput(out, cmd1OutputPath)
+	if err != nil {
+		return nil, err
+	}
+
+	fmt.Println("First Cmd Done")
+
+	out, err = runCmd([]string{
+		"grep",
+		"local_max",
+		cmd1OutputPath,
+		"|",
+		"sort",
+		"-r",
+		"-n",
+		"-k11",
+		"|",
+		"head",
+		"-n",
+		logoNumberCutoff,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	cmd2OutputName := strings.Join([]string{
+		outputBaseName,
+		"current_local_max_seeds.tmp",
+	}, "_")
+
+	rawLogosOuptutPath := filepath.Join(rootDir, "sequence", filepath.Base(bI.SigFile())+"_logo.svg")
+
+	cmd2OutputPath := filepath.Join(rootDir, cmd2OutputName)
+	err = recordOutput(out, cmd2OutputPath)
+	if err != nil {
+		return nil, err
+	}
+
+	fmt.Println("Second Cmd Done")
+
+	// Read Seeds file
+	file, err := os.Open(cmd2OutputPath)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+
+	csvReader := csv.NewReader(file)
+	csvReader.FieldsPerRecord = -1
+	csvReader.Comma = '\t'
+
+	// Create output SVG
+	svg := etree.NewDocument()
+	var rootSvg *etree.Element
+	fmt.Println("Root Svg", rootSvg)
+
+	logoSvgPosition := 0
+	for {
+		record, err := csvReader.Read()
+		if err == io.EOF {
+			break
+		} else if err != nil {
+			return nil, err
+		}
+
+		seed := record[seedFields]
+		seed = strings.Replace(seed, "n", "N", -1)
+		fmt.Println("Seed logos for", seed)
+
+		_, err = runSpacek40Cmd([]string{
+			"--f",
+			"-nocall",
+			"-m=" + multiNomial,
+			"-" + bI.KmerStrSize() + "N",
+			bI.BakFile(),
+			bI.SigFile(),
+			seed,
+			"100000",
+		})
+		if err != nil {
+			return nil, err
+		}
+
+		logosSvg := etree.NewDocument()
+		err = logosSvg.ReadFromFile(rawLogosOuptutPath)
+		if err != nil {
+			return nil, err
+		}
+		logosSvgRoot := logosSvg.Root()
+		if rootSvg == nil {
+			rootSvg = svg.CreateElement(logosSvgRoot.FullTag())
+			rootSvg.Attr = logosSvgRoot.Attr
+		}
+
+		for _, elem := range logosSvgRoot.ChildElements() {
+			if elem.SelectAttrValue("id", "nil") == "group3" {
+				elem.SelectAttr("transform").Value = "translate(0," + strconv.Itoa(logoSvgPosition) + ")"
+				textElem := elem.ChildElements()[len(elem.ChildElements())-1]
+				textElem.SetText(seed + " - " + textElem.Text())
+				rootSvg.AddChild(elem)
+				break
+			}
+		}
+		logoSvgPosition += 110
+	}
+
+	svgPath := filepath.Join(rootDir, outputBaseName+".svg")
+	if outMode == php {
+		svgPath = filepath.Join(rootDir, "svg", "totalauto_logos", outputBaseName+"_logos.svg")
+	}
+	// TAGCGA20NGCTAJ2_sig.seq_1_8_10_0.35_-_50_logos.svg
+	// TAGCGA20NGCTAJ4_sig.seq_1_10_10_0.35_-_50_logos.svg
+
+	file, err = os.Create(svgPath)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+
+	data, err := svg.WriteToBytes()
+	if err != nil {
+		return nil, err
+	}
+
+	_, err = file.Write(data)
+	if err != nil {
+		return nil, err
+	}
+
+	return nil, nil
 }
 
 func fullLogosToPhp(bI *batch.BInfo) error {
@@ -250,6 +437,7 @@ func pfmToPhp() error {
 }
 
 func runSpacek40Cmd(args []string) (string, error) {
+	fmt.Println("Running: spacek40 " + strings.Join(args, " "))
 
 	cmd := exec.Command("spacek40", args...)
 	stdout, err := cmd.Output()
@@ -264,9 +452,22 @@ func runSpacek40Cmd(args []string) (string, error) {
 
 func runGrepCmd(args []string) (string, error) {
 	cmd := exec.Command("grep", args...)
+	cmd.Dir = rootDir
 	stdout, err := cmd.Output()
 	if err != nil {
 		fmt.Println("Error running spacek40 command", string(stdout))
+		return string(stdout), err
+	}
+
+	return string(stdout), nil
+}
+
+func runCmd(cmd_ []string) (string, error) {
+	cmd := exec.Command("bash", "-c", strings.Join(cmd_, " "))
+	cmd.Dir = rootDir
+	stdout, err := cmd.Output()
+	if err != nil {
+		fmt.Println("Error running command", string(stdout))
 		return string(stdout), err
 	}
 
@@ -355,18 +556,17 @@ func pruneSvg(sourcePath, svgGroup, width, height, destPath string) (string, err
 		elem.SelectAttr("transform").Value = "translate(-" + fmt.Sprintf("%f", minTranslate) + ",0" + ")"
 	}
 
-	if _, err := os.Stat(destPath); os.IsNotExist(err) {
-		_ = os.WriteFile(filepath.Join(destPath), []byte{}, 0777)
-	} else {
-		err := os.Remove(destPath)
-		if err != nil {
-			return "", err
-		}
+	create, err := os.Create(destPath)
+	if err != nil {
+		return "", err
 	}
+	defer create.Close()
 
 	output, err := svg.WriteToBytes()
-
-	err = os.WriteFile(destPath, output, 0777)
+	_, err = create.Write(output)
+	if err != nil {
+		return "", err
+	}
 
 	return destPath, nil
 }
