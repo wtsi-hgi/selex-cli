@@ -166,19 +166,6 @@ func KmerSpace(bI *batch.BInfo) ([]string, error) {
 }
 
 func AutoSeed(bI *batch.BInfo) ([]string, error) {
-
-	//totalautoseed4
-	//1 -20N $random_length_option_as
-	//2 /var/www/php/data/sequence/TGCGGG20NGAAC3u_sig.seq $bak_unique_fs
-	//3 /var/www/php/data/sequence/TGCGGG20NGAAC4u_sig.seq $sig_unique_fs
-	//4 1 $multi_nomial
-	//5 10 $min_seed_length
-	//6 10 $max_seed_length
-	//7 0.35 $length_cutoff
-	//8 - $iupac_cutoff
-	//9 50 $local_max_cutoff_count
-	//10 100 $logo_number_cutoff
-
 	if !fileExists(bI.BakPath()) || !fileExists(bI.SigPath()) {
 		return []string{}, nil
 	}
@@ -276,6 +263,7 @@ func AutoSeed(bI *batch.BInfo) ([]string, error) {
 	fmt.Println("Root Svg", rootSvg)
 
 	logoSvgPosition := 0
+	groupPresent := false
 	for {
 		record, err := csvReader.Read()
 		if err == io.EOF {
@@ -319,18 +307,21 @@ func AutoSeed(bI *batch.BInfo) ([]string, error) {
 				textElem := elem.ChildElements()[len(elem.ChildElements())-1]
 				textElem.SetText(seed + " - " + textElem.Text())
 				rootSvg.AddChild(elem)
+				groupPresent = true
 				break
 			}
 		}
 		logoSvgPosition += 110
 	}
 
+	if !groupPresent {
+		return nil, nil
+	}
+
 	svgPath := filepath.Join(rootDir, outputBaseName+".svg")
 	if outMode == php {
 		svgPath = filepath.Join(rootDir, "svg", "totalauto_logos", outputBaseName+"_logos.svg")
 	}
-	// TAGCGA20NGCTAJ2_sig.seq_1_8_10_0.35_-_50_logos.svg
-	// TAGCGA20NGCTAJ4_sig.seq_1_10_10_0.35_-_50_logos.svg
 
 	file, err = os.Create(svgPath)
 	if err != nil {
