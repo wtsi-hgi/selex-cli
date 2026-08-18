@@ -70,7 +70,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 		}
 		batchPath = val
 
-		fmt.Println("Parsing batch file...")
+		fmt.Println("Processing...")
 		parser, err := batch.New(filepath.Dir(batchPath))
 		if err != nil {
 			return err
