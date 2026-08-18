@@ -66,6 +66,7 @@ var processWellCmd = &cobra.Command{
 
 		cmds := []string{}
 
+		fmt.Println("Cycles to queue: ", info.CycleIterations())
 		for _, cyc := range info.CycleIterations() {
 			i, err := info.Marshal()
 			if err != nil {

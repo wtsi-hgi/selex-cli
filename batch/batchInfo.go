@@ -165,14 +165,14 @@ func (bI *BInfo) BakCycle() int {
 func (bI *BInfo) CycleIterations() []string {
 	var cycles []string
 
-	for c := bI.SigCycle(); c > bI.BakCycle(); c-- {
-		cycles = append(cycles, strconv.Itoa(c)+"b"+bI.BackgroundCycle)
-		cycles = append(cycles, strconv.Itoa(c)+"b"+bI.BackgroundCycle+"u")
-	}
-
-	for c := bI.SigCycle(); c > 0; c-- {
-		cycles = append(cycles, strconv.Itoa(c)+"b0")
-		cycles = append(cycles, strconv.Itoa(c)+"b0u")
+	for sigC := bI.SigCycle(); sigC > 0; sigC-- {
+		for bakC := bI.BakCycle(); bakC >= 0; bakC-- {
+			if bakC >= sigC {
+				continue
+			}
+			cycles = append(cycles, strconv.Itoa(sigC)+"b"+strconv.Itoa(bakC))
+			cycles = append(cycles, strconv.Itoa(sigC)+"b"+strconv.Itoa(bakC)+"u")
+		}
 	}
 
 	return cycles
