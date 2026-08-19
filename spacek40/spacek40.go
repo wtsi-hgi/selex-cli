@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -604,8 +605,11 @@ func trimWhiteSpaceSvg(path string) error {
 		"' [0-9]+x[0-9]+ '",
 	})
 
-	height := strings.Split(stdout, "x")[1]
-	width := strings.Split(stdout, "x")[0]
+	height, err := strconv.Atoi(strings.TrimSpace(strings.Split(stdout, "x")[1]))
+	width, err := strconv.Atoi(strings.TrimSpace(strings.Split(stdout, "x")[0]))
+
+	height = int(math.Ceil(float64(height)/100) * 100)
+	width = int(math.Ceil(float64(width)/100) * 100)
 
 	doc := etree.NewDocument()
 	err = doc.ReadFromFile(path)
@@ -613,8 +617,8 @@ func trimWhiteSpaceSvg(path string) error {
 		return err
 	}
 
-	doc.Root().SelectAttr("height").Value = height
-	doc.Root().SelectAttr("width").Value = width
+	doc.Root().SelectAttr("height").Value = strconv.Itoa(height)
+	doc.Root().SelectAttr("width").Value = strconv.Itoa(width)
 
 	data, err := doc.WriteToBytes()
 	if err != nil {
