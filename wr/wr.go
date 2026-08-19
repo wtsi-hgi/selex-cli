@@ -50,7 +50,7 @@ func (w *Wr) Close() error {
 	return nil
 }
 
-func (w *Wr) ExecuteAndWait(commands []string) error {
+func (w *Wr) createJobs(commands []string) []*jobqueue.Job {
 	var jobs []*jobqueue.Job
 	requirements := client.DefaultRequirements()
 	requirements.Cores = 2
@@ -58,8 +58,21 @@ func (w *Wr) ExecuteAndWait(commands []string) error {
 		j := w.scheduler.NewJob(cmd, repGroup, reqGroup, depGroup, depGroup, requirements)
 		jobs = append(jobs, j)
 	}
+	return jobs
+}
 
+func (w *Wr) ExecuteAndWait(commands []string) error {
+	jobs := w.createJobs(commands)
 	_, err := w.scheduler.SubmitJobsAndWait(w.context, jobs, client.SubmitJobsOptions{})
+	if err != nil {
+		return err
+	}
+	return err
+}
+
+func (w *Wr) Execute(commands []string) error {
+	jobs := w.createJobs(commands)
+	err := w.scheduler.SubmitJobs(jobs)
 	if err != nil {
 		return err
 	}
