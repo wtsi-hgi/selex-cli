@@ -266,7 +266,6 @@ func AutoSeed(bI *batch.BInfo) ([]string, error) {
 	// Create output SVG
 	svg := etree.NewDocument()
 	var rootSvg *etree.Element
-	fmt.Println("Root Svg", rootSvg)
 
 	logoSvgPosition := 0
 	groupPresent := false
@@ -280,7 +279,6 @@ func AutoSeed(bI *batch.BInfo) ([]string, error) {
 
 		seed := record[seedFields]
 		seed = strings.Replace(seed, "n", "N", -1)
-		fmt.Println("Seed logos for", seed)
 
 		_, err = runSpacek40Cmd([]string{
 			"--f",

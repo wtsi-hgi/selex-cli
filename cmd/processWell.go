@@ -110,11 +110,10 @@ var processWellCmd = &cobra.Command{
 			return err
 		}
 
-		err = wrClient.ExecuteAndWait(cmds)
+		err = wrClient.Execute(cmds)
 		if err != nil {
 			return err
 		}
-
 		return nil
 	},
 }
