@@ -17,9 +17,10 @@ const (
 )
 
 type Wr struct {
-	scheduler client.Scheduler
-	context   context.Context
-	ctxCancel context.CancelFunc
+	scheduler  client.Scheduler
+	context    context.Context
+	ctxCancel  context.CancelFunc
+	jobOptions client.SubmitJobsOptions
 }
 
 func New(timeout time.Duration) (*Wr, error) {
@@ -35,9 +36,10 @@ func New(timeout time.Duration) (*Wr, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 
 	return &Wr{
-		scheduler: *s,
-		context:   ctx,
-		ctxCancel: cancel,
+		scheduler:  *s,
+		context:    ctx,
+		ctxCancel:  cancel,
+		jobOptions: client.SubmitJobsOptions{},
 	}, nil
 }
 
@@ -50,20 +52,13 @@ func (w *Wr) Close() error {
 	return nil
 }
 
-func (w *Wr) createJobs(commands []string) []*jobqueue.Job {
-	var jobs []*jobqueue.Job
-	requirements := client.DefaultRequirements()
-	requirements.Cores = 2
-	for _, cmd := range commands {
-		j := w.scheduler.NewJob(cmd, repGroup, reqGroup, depGroup, depGroup, requirements)
-		jobs = append(jobs, j)
-	}
-	return jobs
+func (w *Wr) SetJobRerun(rerun bool) {
+	w.jobOptions.RerunCompleted = rerun
 }
 
 func (w *Wr) ExecuteAndWait(commands []string) error {
 	jobs := w.createJobs(commands)
-	_, err := w.scheduler.SubmitJobsAndWait(w.context, jobs, client.SubmitJobsOptions{})
+	_, err := w.scheduler.SubmitJobsAndWait(w.context, jobs, w.jobOptions)
 	if err != nil {
 		return err
 	}
@@ -72,9 +67,21 @@ func (w *Wr) ExecuteAndWait(commands []string) error {
 
 func (w *Wr) Execute(commands []string) error {
 	jobs := w.createJobs(commands)
-	err := w.scheduler.SubmitJobs(jobs)
+	_, err := w.scheduler.SubmitJobsAndReturnIDs(jobs, w.jobOptions)
 	if err != nil {
 		return err
 	}
 	return err
+}
+
+func (w *Wr) createJobs(commands []string) []*jobqueue.Job {
+	var jobs []*jobqueue.Job
+	requirements := client.DefaultRequirements()
+	requirements.Cores = 2
+	for _, cmd := range commands {
+		j := w.scheduler.NewJob(cmd, repGroup, reqGroup, depGroup, depGroup, requirements)
+
+		jobs = append(jobs, j)
+	}
+	return jobs
 }
