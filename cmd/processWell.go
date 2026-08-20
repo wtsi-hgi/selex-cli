@@ -105,7 +105,7 @@ var processWellCmd = &cobra.Command{
 			cmds = append(cmds, strings.Join(c2, " "))
 		}
 
-		wrClient, err := wr.New(time.Hour)
+		wrClient, err := wr.New(time.Hour * 5)
 		if err != nil {
 			return err
 		}

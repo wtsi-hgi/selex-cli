@@ -111,7 +111,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			cmds = append(cmds, strings.Join(cmd, " "))
 		}
 
-		wrClient, err := wr.New(time.Hour)
+		wrClient, err := wr.New(time.Hour * 24 * 5)
 		if err != nil {
 			return err
 		}
