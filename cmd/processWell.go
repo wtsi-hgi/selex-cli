@@ -101,14 +101,16 @@ var processWellCmd = &cobra.Command{
 				"--cycle",
 				cyc,
 			}
-			cmds = append(cmds, strings.Join(c1, " ")+" && echo "+time.Now().String())
-			cmds = append(cmds, strings.Join(c2, " ")+" && echo "+time.Now().String())
+			cmds = append(cmds, strings.Join(c1, " "))
+			cmds = append(cmds, strings.Join(c2, " "))
 		}
 
 		wrClient, err := wr.New(time.Hour)
 		if err != nil {
 			return err
 		}
+
+		wrClient.SetJobRerun(overwrite)
 
 		err = wrClient.Execute(cmds)
 		if err != nil {
@@ -154,4 +156,6 @@ func init() {
 	processWellCmd.Flags().StringVar(&outputDir, "outputDir", "", "")
 
 	processWellCmd.Flags().IntVar(&cutoff, "cutoff", 200, "")
+
+	processWellCmd.Flags().BoolVar(&overwrite, "overwrite", false, "")
 }

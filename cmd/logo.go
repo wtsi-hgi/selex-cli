@@ -20,14 +20,14 @@ import (
 var batchPath string
 var batchName string
 var logoCutoff int
-var seqDir string
 var destDir string
 var mode string
+var overwrite bool
 
 // logoCmd represents the logo command
 var logoCmd = &cobra.Command{
 	Use:   "logo",
-	Short: "Generate logo files.",
+	Short: "Do the analysis for a determined batch file",
 	Long: `The logo command will generate the logo files of a given batch file. The following env variables and wr are needed:
 
 SELEX_PHP_ROOT: Directory matching the php data folder
@@ -105,15 +105,18 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				destDir,
 				"--cutoff",
 				strconv.Itoa(logoCutoff),
+				"--overwrite",
 			}
 
-			cmds = append(cmds, strings.Join(cmd, " ")+" && echo "+time.Now().String())
+			cmds = append(cmds, strings.Join(cmd, " "))
 		}
 
 		wrClient, err := wr.New(time.Hour)
 		if err != nil {
 			return err
 		}
+
+		wrClient.SetJobRerun(overwrite)
 
 		err = wrClient.ExecuteAndWait(cmds)
 		if err != nil {
@@ -148,7 +151,10 @@ func init() {
 		panic(err)
 	}
 
-	logoCmd.Flags().IntVar(&logoCutoff, "cutoff", 200, "Optional: The cutoff to use when generating the files")
 	logoCmd.Flags().StringVar(&destDir, "dest-dir", "", "Optional: The directory to place the files in")
 	logoCmd.Flags().StringVar(&mode, "mode", "php", "php | dir")
+	logoCmd.Flags().BoolVar(&overwrite, "overwrite", false, "")
+
+	logoCmd.Flags().IntVar(&logoCutoff, "cutoff", 200, "Optional: The cutoff to use when generating the files")
+
 }
