@@ -13,9 +13,10 @@ import (
 
 // processAsCmd represents the processAs command
 var processAsCmd = &cobra.Command{
-	Use:   "processAs",
-	Short: "",
-	Long:  ``,
+	Use:    "processAs",
+	Hidden: true,
+	Short:  "",
+	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		fmt.Println("AutoSeed")
 		err := parseArgs()

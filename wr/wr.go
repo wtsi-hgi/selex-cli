@@ -9,7 +9,7 @@ import (
 	"github.com/inconshreveable/log15/v3"
 )
 
-const (
+var (
 	repGroup = "asks-gen-CLI"
 	reqGroup = "asks-gen-CLI"
 	depGroup = ""
@@ -56,8 +56,8 @@ func (w *Wr) SetJobRerun(rerun bool) {
 	w.jobOptions.RerunCompleted = rerun
 }
 
-func (w *Wr) ExecuteAndWait(commands []string) error {
-	jobs := w.createJobs(commands)
+func (w *Wr) ExecuteAndWait(commands []string, rG string) error {
+	jobs := w.createJobs(commands, rG)
 	_, err := w.scheduler.SubmitJobsAndWait(w.context, jobs, w.jobOptions)
 	if err != nil {
 		return err
@@ -65,8 +65,8 @@ func (w *Wr) ExecuteAndWait(commands []string) error {
 	return err
 }
 
-func (w *Wr) Execute(commands []string) error {
-	jobs := w.createJobs(commands)
+func (w *Wr) Execute(commands []string, rG string) error {
+	jobs := w.createJobs(commands, rG)
 	_, err := w.scheduler.SubmitJobsAndReturnIDs(jobs, w.jobOptions)
 	if err != nil {
 		return err
@@ -74,12 +74,12 @@ func (w *Wr) Execute(commands []string) error {
 	return err
 }
 
-func (w *Wr) createJobs(commands []string) []*jobqueue.Job {
+func (w *Wr) createJobs(commands []string, rG string) []*jobqueue.Job {
 	var jobs []*jobqueue.Job
 	requirements := client.DefaultRequirements()
 	requirements.Cores = 2
 	for _, cmd := range commands {
-		j := w.scheduler.NewJob(cmd, repGroup, reqGroup, depGroup, depGroup, requirements)
+		j := w.scheduler.NewJob(cmd, rG, rG, depGroup, depGroup, requirements)
 
 		jobs = append(jobs, j)
 	}

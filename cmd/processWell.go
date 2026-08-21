@@ -39,6 +39,16 @@ var processWellCmd = &cobra.Command{
 		}
 
 		fmt.Println("Processing", info)
+
+		fmt.Println("Checking if files exist...")
+		err = spacek40.VerifyFilesExist(info)
+		if err != nil {
+			if noerror {
+				return nil
+			}
+			return err
+		}
+
 		fmt.Println("Starting dedup")
 
 		if info.Unique {
@@ -64,7 +74,8 @@ var processWellCmd = &cobra.Command{
 
 		fmt.Println("Starting KmerSpace")
 
-		cmds := []string{}
+		asCmds := []string{}
+		ksCmds := []string{}
 
 		fmt.Println("Cycles to queue: ", info.CycleIterations())
 		for _, cyc := range info.CycleIterations() {
@@ -101,8 +112,8 @@ var processWellCmd = &cobra.Command{
 				"--cycle",
 				cyc,
 			}
-			cmds = append(cmds, strings.Join(c1, " "))
-			cmds = append(cmds, strings.Join(c2, " "))
+			ksCmds = append(ksCmds, strings.Join(c1, " "))
+			asCmds = append(asCmds, strings.Join(c2, " "))
 		}
 
 		wrClient, err := wr.New(time.Hour * 5)
@@ -112,10 +123,16 @@ var processWellCmd = &cobra.Command{
 
 		wrClient.SetJobRerun(overwrite)
 
-		err = wrClient.Execute(cmds)
+		err = wrClient.Execute(ksCmds, "selex-cli-kemerSpace")
 		if err != nil {
 			return err
 		}
+
+		err = wrClient.Execute(asCmds, "selex-cli-autoseed")
+		if err != nil {
+			return err
+		}
+
 		return nil
 	},
 }
@@ -152,10 +169,11 @@ func init() {
 		return
 	}
 
-	processWellCmd.Flags().StringVar(&outputMode, "outputMode", "dir", "If 0 : dir mode, If 1 : php mode")
+	processWellCmd.Flags().StringVar(&outputMode, "outputMode", "dir", "")
 	processWellCmd.Flags().StringVar(&outputDir, "outputDir", "", "")
 
 	processWellCmd.Flags().IntVar(&cutoff, "cutoff", 200, "")
 
 	processWellCmd.Flags().BoolVar(&overwrite, "overwrite", false, "")
+	processWellCmd.Flags().BoolVar(&noerror, "no-error", false, "")
 }
