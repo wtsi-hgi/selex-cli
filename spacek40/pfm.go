@@ -37,6 +37,10 @@ func TrimPfm(pfmPath, shortPfmPath, seed string) error {
 		record = record[12 : 12+len(seed)]
 
 		for idx, col := range record {
+			if col == "-nan" {
+				record[idx] = strconv.Itoa(0)
+				continue
+			}
 			parsed, err := strconv.Atoi(col)
 			if err != nil {
 				return err
