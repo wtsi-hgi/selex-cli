@@ -646,6 +646,16 @@ func baseName(path string) string {
 	return filepath.Base(path[:pos])
 }
 
+func VerifyFilesExist(bI *batch.BInfo) error {
+	if !fileExists(bI.BakPath()) {
+		return fmt.Errorf("file %s does not exist", bI.BakFile())
+	}
+	if !fileExists(bI.SigPath()) {
+		return fmt.Errorf("file %s does not exist", bI.SigFile())
+	}
+	return nil
+}
+
 func fileExists(path string) bool {
 	if _, err := os.Stat(path); err != nil {
 		return false

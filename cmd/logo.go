@@ -23,6 +23,7 @@ var logoCutoff int
 var destDir string
 var mode string
 var overwrite bool
+var noerror bool
 
 // logoCmd represents the logo command
 var logoCmd = &cobra.Command{
@@ -107,6 +108,9 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				strconv.Itoa(logoCutoff),
 				"--overwrite",
 			}
+			if noerror {
+				cmd = append(cmd, "--no-error")
+			}
 
 			cmds = append(cmds, strings.Join(cmd, " "))
 		}
@@ -118,7 +122,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 
 		wrClient.SetJobRerun(overwrite)
 
-		err = wrClient.ExecuteAndWait(cmds)
+		err = wrClient.ExecuteAndWait(cmds, "selex-cli-processWell")
 		if err != nil {
 			return err
 		}
@@ -153,8 +157,9 @@ func init() {
 
 	logoCmd.Flags().StringVar(&destDir, "dest-dir", "", "Optional: The directory to place the files in")
 	logoCmd.Flags().StringVar(&mode, "mode", "php", "php | dir")
-	logoCmd.Flags().BoolVar(&overwrite, "overwrite", false, "")
+	logoCmd.Flags().BoolVar(&overwrite, "overwrite", false, "Overwrite destination files")
 
 	logoCmd.Flags().IntVar(&logoCutoff, "cutoff", 200, "Optional: The cutoff to use when generating the files")
+	logoCmd.Flags().BoolVar(&noerror, "no-error", false, "Exit without error when there's missing sig/bak files")
 
 }
