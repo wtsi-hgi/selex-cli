@@ -60,7 +60,7 @@ var processWellCmd = &cobra.Command{
 
 		fmt.Println("Starting Full logos cmd")
 
-		_, err = spacek40.FullLogosCmd(info, cutoff)
+		err = spacek40.FullLogosCmd(info, cutoff)
 		if err != nil {
 			return err
 		}
