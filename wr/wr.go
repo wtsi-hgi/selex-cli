@@ -2,6 +2,8 @@ package wr
 
 import (
 	"context"
+	"fmt"
+	"os/exec"
 	"time"
 
 	"github.com/VertebrateResequencing/wr/client"
@@ -17,13 +19,26 @@ type Wr struct {
 }
 
 func New(timeout time.Duration) (*Wr, error) {
-	s, err := client.New(client.SchedulerSettings{
+	schedulerSettings := client.SchedulerSettings{
 		Deployment: "production",
 		Timeout:    time.Minute * 5,
 		Logger:     log15.New(),
-	})
+	}
+
+	s, err := client.New(schedulerSettings)
 	if err != nil {
-		return nil, err
+		fmt.Println("Starting wr..")
+		cmd := exec.Command("wr", "manager", "start")
+		stdout, err := cmd.Output()
+		if err != nil {
+			return nil, fmt.Errorf("Could not start manager: %v", err)
+		}
+
+		fmt.Println(stdout)
+		s, err = client.New(schedulerSettings)
+		if err != nil {
+			return nil, fmt.Errorf("Error creating wr client: %v", err)
+		}
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
