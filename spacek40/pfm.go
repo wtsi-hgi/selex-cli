@@ -4,8 +4,59 @@ import (
 	"encoding/csv"
 	"io"
 	"os"
+	"path/filepath"
+	"selex-cli/batch"
 	"strconv"
 )
+
+// PFM runs the sequence of actions to generate the PFM, trim it and then generate the logos of it
+func PFM(bI *batch.BInfo) ([]string, error) {
+	args := []string{
+		"One.Hit......[ACGTU]",
+		fullLogosStdoutPath,
+	}
+
+	stdout, err := runGrepCmd(args)
+	if err != nil {
+		return nil, err
+	}
+
+	pfmPath := filepath.Join(rootDir, bI.Identifier()+".pfm")
+	err = recordOutput(stdout, pfmPath)
+	if err != nil {
+		return nil, err
+	}
+
+	shortPfmPath := filepath.Join(rootDir, bI.Identifier()+"_short.pfm")
+	err = TrimPfm(pfmPath, shortPfmPath, bI.Seed)
+	if err != nil {
+		return nil, err
+	}
+
+	args = []string{
+		"--logo",
+		"-path",
+		"-noname",
+		"-nocall",
+		shortPfmPath,
+	}
+
+	_, err = runSpacek40Cmd(args)
+	if err != nil {
+		return nil, err
+	}
+
+	outputFiles = append(outputFiles, pfmPath, shortPfmPath, filepath.Join(rootDir, bI.Identifier()+"_short.pfm.png"))
+
+	if outMode == php {
+		err := pfmToPhp()
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	return []string{pfmPath, shortPfmPath}, nil
+}
 
 func TrimPfm(pfmPath, shortPfmPath, seed string) error {
 	pfmFile, err := os.Open(pfmPath)
@@ -59,4 +110,26 @@ func TrimPfm(pfmPath, shortPfmPath, seed string) error {
 		return nil
 	}
 	return err
+}
+
+// pfmToPhp moves the pfm files to the php file structure
+func pfmToPhp() error {
+	shortPfmLogoFile := findFileBySuffix("_short.pfm.png")
+	err := moveFile(shortPfmLogoFile,
+		filepath.Join(rootDir, "png", "shortpfm", filepath.Base(shortPfmLogoFile)),
+		true,
+	)
+	if err != nil {
+		return err
+	}
+
+	shortPfmFile := findFileBySuffix("_short.pfm")
+	err = moveFile(shortPfmFile,
+		filepath.Join(rootDir, "pfm", "shortspacek", filepath.Base(shortPfmFile)),
+		true,
+	)
+	if err != nil {
+		return err
+	}
+	return nil
 }

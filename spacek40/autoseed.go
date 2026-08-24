@@ -1,0 +1,190 @@
+package spacek40
+
+import (
+	"encoding/csv"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"selex-cli/batch"
+	"strconv"
+	"strings"
+
+	"github.com/beevik/etree"
+)
+
+// AutoSeed runs the sequence of actions to find possible seeds and then generate the logos file detailing each one
+func AutoSeed(bI *batch.BInfo) ([]string, error) {
+	if !fileExists(bI.BakFile()) || !fileExists(bI.SigFile()) {
+		return []string{}, nil
+	}
+
+	multiNomial := "1"
+	minSeedLen := "10"
+	maxSeedLen := "10"
+	lengthCutoff := "0.35"
+	localMaxCutoff := "50"
+	logoNumberCutoff := "100"
+	iupacCutoff := "-"
+
+	seedFields := 6
+
+	outputBaseName := strings.Join([]string{
+		bI.SimpleIdentifier() + batch.SeqFileSuffix,
+		multiNomial,
+		minSeedLen,
+		maxSeedLen,
+		lengthCutoff,
+		iupacCutoff,
+		localMaxCutoff,
+	}, "_")
+
+	args := []string{
+		"-" + bI.KmerStrSize() + "N",
+		"-longer=" + lengthCutoff,
+		bI.BakFile(),
+		bI.SigFile(),
+		minSeedLen,
+		maxSeedLen,
+		localMaxCutoff,
+	}
+
+	out, err := runSpacek40Cmd(args)
+	if err != nil {
+		return nil, err
+	}
+
+	cmd1OutputPath := filepath.Join(rootDir, bI.Identifier()+".spacek40AutoSeed")
+	err = recordOutput(out, cmd1OutputPath)
+	if err != nil {
+		return nil, err
+	}
+
+	fmt.Println("First Cmd Done")
+
+	out, err = runCmd([]string{
+		"grep",
+		"local_max",
+		cmd1OutputPath,
+		"|",
+		"sort",
+		"-r",
+		"-n",
+		"-k11",
+		"|",
+		"head",
+		"-n",
+		logoNumberCutoff,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	cmd2OutputName := strings.Join([]string{
+		outputBaseName,
+		"current_local_max_seeds.tmp",
+	}, "_")
+
+	rawLogosOuptutPath := filepath.Join(rootDir, "sequence", filepath.Base(bI.SigFile())+"_logo.svg")
+
+	cmd2OutputPath := filepath.Join(rootDir, cmd2OutputName)
+	err = recordOutput(out, cmd2OutputPath)
+	if err != nil {
+		return nil, err
+	}
+
+	fmt.Println("Second Cmd Done")
+
+	// Read Seeds file
+	file, err := os.Open(cmd2OutputPath)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+
+	csvReader := csv.NewReader(file)
+	csvReader.FieldsPerRecord = -1
+	csvReader.Comma = '\t'
+
+	// Create output SVG
+	svg := etree.NewDocument()
+	var rootSvg *etree.Element
+
+	logoSvgPosition := 0
+	groupPresent := false
+	for {
+		record, err := csvReader.Read()
+		if err == io.EOF {
+			break
+		} else if err != nil {
+			return nil, err
+		}
+
+		seed := record[seedFields]
+		seed = strings.Replace(seed, "n", "N", -1)
+
+		_, err = runSpacek40Cmd([]string{
+			"--f",
+			"-nocall",
+			"-m=" + multiNomial,
+			"-" + bI.KmerStrSize() + "N",
+			bI.BakFile(),
+			bI.SigFile(),
+			seed,
+			"100000",
+		})
+		if err != nil {
+			return nil, err
+		}
+
+		logosSvg := etree.NewDocument()
+		err = logosSvg.ReadFromFile(rawLogosOuptutPath)
+		if err != nil {
+			return nil, err
+		}
+		logosSvgRoot := logosSvg.Root()
+		if rootSvg == nil {
+			rootSvg = svg.CreateElement(logosSvgRoot.FullTag())
+			rootSvg.Attr = logosSvgRoot.Attr
+		}
+
+		for _, elem := range logosSvgRoot.ChildElements() {
+			if elem.SelectAttrValue("id", "nil") == "group3" {
+				elem.SelectAttr("transform").Value = "translate(0," + strconv.Itoa(logoSvgPosition) + ")"
+				textElem := elem.ChildElements()[len(elem.ChildElements())-1]
+				textElem.SetText(seed + " - " + textElem.Text())
+				rootSvg.AddChild(elem)
+				groupPresent = true
+				break
+			}
+		}
+		logoSvgPosition += 110
+	}
+
+	if !groupPresent {
+		return nil, nil
+	}
+
+	svgPath := filepath.Join(rootDir, outputBaseName+".svg")
+	if outMode == php {
+		svgPath = filepath.Join(rootDir, "svg", "totalauto_logos", outputBaseName+"_logos.svg")
+	}
+
+	file, err = os.Create(svgPath)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+
+	data, err := svg.WriteToBytes()
+	if err != nil {
+		return nil, err
+	}
+
+	_, err = file.Write(data)
+	if err != nil {
+		return nil, err
+	}
+
+	return nil, nil
+}
