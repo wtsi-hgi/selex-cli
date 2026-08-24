@@ -40,7 +40,7 @@ func SetOutputDirectoryMode(dir string) {
 }
 
 // FullLogosCmd runs the sequence of actions to generate the logos, dinuc cropouts and the main logos output.
-func FullLogosCmd(bI *batch.BInfo, cutoff int) ([]string, error) {
+func FullLogosCmd(bI *batch.BInfo, cutoff int) error {
 	args := []string{
 		"--f",
 		"-dinuc",
@@ -55,20 +55,20 @@ func FullLogosCmd(bI *batch.BInfo, cutoff int) ([]string, error) {
 
 	stdout, err := runSpacek40Cmd(args)
 	if err != nil {
-		return nil, err
+		return err
 	}
 
 	stdoutPath := filepath.Join(rootDir, bI.Identifier()+".spacek40output")
 	err = recordOutput(stdout, stdoutPath)
 	if err != nil {
-		return nil, err
+		return err
 	}
 
 	for _, out := range fullLogosOutputFiles(bI) {
 		newPath := filepath.Join(rootDir, filepath.Base(out))
 		err := moveFile(out, newPath, true)
 		if err != nil {
-			return nil, err
+			return err
 		}
 		outputFiles = append(outputFiles, newPath)
 	}
@@ -78,11 +78,11 @@ func FullLogosCmd(bI *batch.BInfo, cutoff int) ([]string, error) {
 	if outMode == php {
 		err = fullLogosToPhp(bI)
 		if err != nil {
-			return nil, err
+			return err
 		}
 	}
 
-	return outputFiles, nil
+	return nil
 }
 
 // fullLogosToPhp moves files to the php file structure

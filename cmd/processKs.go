@@ -36,7 +36,7 @@ var processKsCmd = &cobra.Command{
 			return err
 		}
 
-		_, err = spacek40.KmerSpace(info)
+		err = spacek40.KmerSpace(info)
 		if err != nil {
 			return err
 		}
