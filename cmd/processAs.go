@@ -6,6 +6,7 @@ package cmd
 import (
 	"fmt"
 	"selex-cli/batch"
+	"selex-cli/seqDeDuper"
 	"selex-cli/spacek40"
 
 	"github.com/spf13/cobra"
@@ -33,6 +34,13 @@ var processAsCmd = &cobra.Command{
 		err = info.SetCycle(cycle)
 		if err != nil {
 			return err
+		}
+
+		if info.Unique {
+			err := seqDeDuper.CreateUniques(info)
+			if err != nil {
+				return err
+			}
 		}
 
 		err = spacek40.AutoSeed(info)
