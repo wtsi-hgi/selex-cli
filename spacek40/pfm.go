@@ -2,6 +2,7 @@ package spacek40
 
 import (
 	"encoding/csv"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -30,7 +31,7 @@ func PFM(bI *batch.BInfo) ([]string, error) {
 	shortPfmPath := filepath.Join(rootDir, bI.Identifier()+"_short.pfm")
 	err = TrimPfm(pfmPath, shortPfmPath, bI.Seed)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("Could not trim pfm file: %v", err)
 	}
 
 	args = []string{
@@ -83,7 +84,7 @@ func TrimPfm(pfmPath, shortPfmPath, seed string) error {
 			if err == io.EOF {
 				break
 			}
-			return err
+			return fmt.Errorf("Could not read pfm file: %v", err)
 		}
 		record = record[12 : 12+len(seed)]
 
@@ -102,7 +103,7 @@ func TrimPfm(pfmPath, shortPfmPath, seed string) error {
 		}
 		err = writer.Write(record)
 		if err != nil {
-			return err
+			return fmt.Errorf("Could not write to pfm file: %v", err)
 		}
 	}
 	writer.Flush()
@@ -120,7 +121,7 @@ func pfmToPhp() error {
 		true,
 	)
 	if err != nil {
-		return err
+		return fmt.Errorf("Could not move pfm output to php: %v", err)
 	}
 
 	shortPfmFile := findFileBySuffix("_short.pfm")
@@ -129,7 +130,7 @@ func pfmToPhp() error {
 		true,
 	)
 	if err != nil {
-		return err
+		return fmt.Errorf("Could not move pfm output to php: %v", err)
 	}
 	return nil
 }

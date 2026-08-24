@@ -14,9 +14,9 @@ import (
 )
 
 // AutoSeed runs the sequence of actions to find possible seeds and then generate the logos file detailing each one
-func AutoSeed(bI *batch.BInfo) ([]string, error) {
+func AutoSeed(bI *batch.BInfo) error {
 	if !fileExists(bI.BakFile()) || !fileExists(bI.SigFile()) {
-		return []string{}, nil
+		return nil
 	}
 
 	multiNomial := "1"
@@ -51,16 +51,16 @@ func AutoSeed(bI *batch.BInfo) ([]string, error) {
 
 	out, err := runSpacek40Cmd(args)
 	if err != nil {
-		return nil, err
+		return fmt.Errorf("Error running cmd 1 autoseed: %v", err)
 	}
 
 	cmd1OutputPath := filepath.Join(rootDir, bI.Identifier()+".spacek40AutoSeed")
 	err = recordOutput(out, cmd1OutputPath)
 	if err != nil {
-		return nil, err
+		return fmt.Errorf("Error writing cmd 1 autoseed output: %v", err)
 	}
 
-	fmt.Println("First Cmd Done")
+	fmt.Println("Step 1 done")
 
 	out, err = runCmd([]string{
 		"grep",
@@ -77,7 +77,7 @@ func AutoSeed(bI *batch.BInfo) ([]string, error) {
 		logoNumberCutoff,
 	})
 	if err != nil {
-		return nil, err
+		return fmt.Errorf("Error running cmd 2 autoseed output: %v", err)
 	}
 
 	cmd2OutputName := strings.Join([]string{
@@ -85,20 +85,20 @@ func AutoSeed(bI *batch.BInfo) ([]string, error) {
 		"current_local_max_seeds.tmp",
 	}, "_")
 
-	rawLogosOuptutPath := filepath.Join(rootDir, "sequence", filepath.Base(bI.SigFile())+"_logo.svg")
+	rawLogosInputSvg := filepath.Join(rootDir, "sequence", filepath.Base(bI.SigFile())+"_logo.svg")
 
 	cmd2OutputPath := filepath.Join(rootDir, cmd2OutputName)
 	err = recordOutput(out, cmd2OutputPath)
 	if err != nil {
-		return nil, err
+		return fmt.Errorf("Error writing cmd 2 autoseed output: %v", err)
 	}
 
-	fmt.Println("Second Cmd Done")
+	fmt.Println("Step 2 Done")
 
 	// Read Seeds file
 	file, err := os.Open(cmd2OutputPath)
 	if err != nil {
-		return nil, err
+		return fmt.Errorf("Error opening cmd 2 autoseed output: %v", err)
 	}
 	defer file.Close()
 
@@ -107,8 +107,8 @@ func AutoSeed(bI *batch.BInfo) ([]string, error) {
 	csvReader.Comma = '\t'
 
 	// Create output SVG
-	svg := etree.NewDocument()
-	var rootSvg *etree.Element
+	outputSvg := etree.NewDocument()
+	var outputSvgRoot *etree.Element
 
 	logoSvgPosition := 0
 	groupPresent := false
@@ -117,7 +117,7 @@ func AutoSeed(bI *batch.BInfo) ([]string, error) {
 		if err == io.EOF {
 			break
 		} else if err != nil {
-			return nil, err
+			return fmt.Errorf("Error reading seed record autoseed: %v", err)
 		}
 
 		seed := record[seedFields]
@@ -134,26 +134,27 @@ func AutoSeed(bI *batch.BInfo) ([]string, error) {
 			"100000",
 		})
 		if err != nil {
-			return nil, err
+			return fmt.Errorf("Error running spacek40 on found seed autoseed output: %v", err)
 		}
 
-		logosSvg := etree.NewDocument()
-		err = logosSvg.ReadFromFile(rawLogosOuptutPath)
+		inputLogosSvg := etree.NewDocument()
+		err = inputLogosSvg.ReadFromFile(rawLogosInputSvg)
 		if err != nil {
-			return nil, err
+			return fmt.Errorf("Error reading logos svg output: %v", err)
 		}
-		logosSvgRoot := logosSvg.Root()
-		if rootSvg == nil {
-			rootSvg = svg.CreateElement(logosSvgRoot.FullTag())
-			rootSvg.Attr = logosSvgRoot.Attr
+		inputLogosSvgRoot := inputLogosSvg.Root()
+		if outputSvgRoot == nil {
+			outputSvgRoot = outputSvg.CreateElement(inputLogosSvgRoot.FullTag())
+			outputSvgRoot.Attr = inputLogosSvgRoot.Attr
 		}
 
-		for _, elem := range logosSvgRoot.ChildElements() {
+		for _, elem := range inputLogosSvgRoot.ChildElements() {
 			if elem.SelectAttrValue("id", "nil") == "group3" {
 				elem.SelectAttr("transform").Value = "translate(0," + strconv.Itoa(logoSvgPosition) + ")"
 				textElem := elem.ChildElements()[len(elem.ChildElements())-1]
 				textElem.SetText(seed + " - " + textElem.Text())
-				rootSvg.AddChild(elem)
+
+				outputSvgRoot.AddChild(elem)
 				groupPresent = true
 				break
 			}
@@ -162,7 +163,7 @@ func AutoSeed(bI *batch.BInfo) ([]string, error) {
 	}
 
 	if !groupPresent {
-		return nil, nil
+		return nil
 	}
 
 	svgPath := filepath.Join(rootDir, outputBaseName+".svg")
@@ -172,19 +173,19 @@ func AutoSeed(bI *batch.BInfo) ([]string, error) {
 
 	file, err = os.Create(svgPath)
 	if err != nil {
-		return nil, err
+		return fmt.Errorf("Could not create autoseed output svg file: %v", err)
 	}
 	defer file.Close()
 
-	data, err := svg.WriteToBytes()
+	data, err := outputSvg.WriteToBytes()
 	if err != nil {
-		return nil, err
+		return fmt.Errorf("Could not write autoseed output svg data: %v", err)
 	}
 
 	_, err = file.Write(data)
 	if err != nil {
-		return nil, err
+		return fmt.Errorf("Could not write autoseed output svg file: %v", err)
 	}
 
-	return nil, nil
+	return nil
 }
