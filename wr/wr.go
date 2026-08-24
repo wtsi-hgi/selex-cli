@@ -9,13 +9,6 @@ import (
 	"github.com/inconshreveable/log15/v3"
 )
 
-var (
-	repGroup = "asks-gen-CLI"
-	reqGroup = "asks-gen-CLI"
-	depGroup = ""
-	dep      = ""
-)
-
 type Wr struct {
 	scheduler  client.Scheduler
 	context    context.Context
@@ -79,7 +72,7 @@ func (w *Wr) createJobs(commands []string, rG string) []*jobqueue.Job {
 	requirements := client.DefaultRequirements()
 	requirements.Cores = 2
 	for _, cmd := range commands {
-		j := w.scheduler.NewJob(cmd, rG, rG, depGroup, depGroup, requirements)
+		j := w.scheduler.NewJob(cmd, rG, rG, "", "", requirements)
 
 		jobs = append(jobs, j)
 	}
