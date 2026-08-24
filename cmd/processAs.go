@@ -35,7 +35,7 @@ var processAsCmd = &cobra.Command{
 			return err
 		}
 
-		_, err = spacek40.AutoSeed(info)
+		err = spacek40.AutoSeed(info)
 		if err != nil {
 			return err
 		}
