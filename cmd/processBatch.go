@@ -104,7 +104,9 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				destDir,
 				"--cutoff",
 				strconv.Itoa(logoCutoff),
-				"--overwrite",
+			}
+			if overwrite {
+				cmd = append(cmd, "--overwrite")
 			}
 
 			cmds = append(cmds, strings.Join(cmd, " "))
