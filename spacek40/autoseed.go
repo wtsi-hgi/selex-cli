@@ -15,9 +15,6 @@ import (
 
 // AutoSeed runs the sequence of actions to find possible seeds and then generate the logos file detailing each one
 func AutoSeed(bI *batch.BInfo) error {
-	if !fileExists(bI.BakFile()) || !fileExists(bI.SigFile()) {
-		return nil
-	}
 
 	multiNomial := "1"
 	minSeedLen := "10"

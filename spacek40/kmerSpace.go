@@ -10,10 +10,6 @@ import (
 func KmerSpace(bI *batch.BInfo) error {
 	outputPath := filepath.Join(rootDir, bI.SimpleIdentifier()+"_sig.seq_Kmer_summary10to10.svg")
 
-	if !fileExists(bI.BakFile()) || !fileExists(bI.SigFile()) {
-		return nil
-	}
-
 	args := []string{
 		"-" + bI.KmerStrSize() + "N",
 		"-o=" + outputPath,
