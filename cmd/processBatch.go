@@ -112,12 +112,12 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			cmds = append(cmds, strings.Join(cmd, " "))
 		}
 
-		fmt.Println("Processing", len(cmds), "batch file rows...")
-
 		wrClient, err := wr.New(time.Hour * 24 * 5)
 		if err != nil {
 			return err
 		}
+
+		fmt.Println("Processing", len(cmds), "batch file rows...")
 
 		wrClient.SetJobRerun(overwrite)
 
