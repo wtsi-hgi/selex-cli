@@ -193,10 +193,13 @@ func runCmd(cmd_ []string) (string, error) {
 
 // Writes a file with the given data and path
 func recordOutput(data, fileAbsPath string) error {
-	err := os.WriteFile(fileAbsPath, []byte(data), 0755)
+	file, err := os.Create(fileAbsPath)
 	if err != nil {
 		return err
 	}
+	defer file.Close()
+
+	_, err = file.Write([]byte(data))
 	outputFiles = append(outputFiles, fileAbsPath)
 	return err
 }
