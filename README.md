@@ -10,7 +10,7 @@ The Selex CLI drives the pipeline that processes selex experiments using spacek4
 
 ## Usage
 ```
-$ selex-cli --batch-name nameOfBatchfile
+$ selex-cli process --batch-name nameOfBatchfile
 ```
 
 ### Description

@@ -23,9 +23,9 @@ var destDir string
 var mode string
 var overwrite bool
 
-// logoCmd represents the logo command
-var logoCmd = &cobra.Command{
-	Use:   "logo",
+// processCmd represents the logo command
+var processCmd = &cobra.Command{
+	Use:   "process",
 	Short: "Do the analysis for a determined batch file",
 	Long: `The logo command will generate the logo files of a given batch file. The following env variables and wr are needed:
 
@@ -147,18 +147,18 @@ func checkDirExists(dir string) error {
 }
 
 func init() {
-	rootCmd.AddCommand(logoCmd)
+	rootCmd.AddCommand(processCmd)
 
-	logoCmd.Flags().StringVar(&batchName, "batch-name", "", "The name of the batch file to process")
-	err := logoCmd.MarkFlagRequired("batch-name")
+	processCmd.Flags().StringVar(&batchName, "batch-name", "", "The name of the batch file to process without the extension")
+	err := processCmd.MarkFlagRequired("batch-name")
 	if err != nil {
 		panic(err)
 	}
 
-	logoCmd.Flags().StringVar(&mode, "mode", "php", "[ php | dir ] dir outputs to a given directory instead of the php integration")
-	logoCmd.Flags().StringVar(&destDir, "dest-dir", "", "Optional: The directory to place the files in")
+	processCmd.Flags().StringVar(&mode, "mode", "php", "[ php | dir ] dir outputs to a given directory instead of the php integration")
+	processCmd.Flags().StringVar(&destDir, "dest-dir", "", "Optional: The directory to place the files in")
 
-	logoCmd.Flags().BoolVar(&overwrite, "overwrite", false, "Overwrite destination files")
-	logoCmd.Flags().IntVar(&logoCutoff, "cutoff", 200, "Optional: The cutoff to use when generating the files")
+	processCmd.Flags().BoolVar(&overwrite, "overwrite", false, "Overwrite destination files")
+	processCmd.Flags().IntVar(&logoCutoff, "cutoff", 200, "Optional: The cutoff to use when generating the files")
 
 }
