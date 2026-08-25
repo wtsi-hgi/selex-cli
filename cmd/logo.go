@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"selex-cli/batch"
 	"selex-cli/wr"
 	"strconv"
@@ -23,7 +22,6 @@ var logoCutoff int
 var destDir string
 var mode string
 var overwrite bool
-var noerror bool
 
 // logoCmd represents the logo command
 var logoCmd = &cobra.Command{
@@ -71,8 +69,8 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 		}
 		batchPath = val
 
-		fmt.Println("Processing...")
-		parser, err := batch.New(filepath.Dir(batchPath))
+		fmt.Println("Reading batch file...")
+		parser, err := batch.New(batchPath)
 		if err != nil {
 			return err
 		}
@@ -108,12 +106,11 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				strconv.Itoa(logoCutoff),
 				"--overwrite",
 			}
-			if noerror {
-				cmd = append(cmd, "--no-error")
-			}
 
 			cmds = append(cmds, strings.Join(cmd, " "))
 		}
+
+		fmt.Println("Processing ", len(cmds), " batch file rows...")
 
 		wrClient, err := wr.New(time.Hour * 24 * 5)
 		if err != nil {
@@ -122,10 +119,13 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 
 		wrClient.SetJobRerun(overwrite)
 
-		err = wrClient.ExecuteAndWait(cmds, "selex-cli-processWell")
+		err = wrClient.ExecuteAndWait(cmds, "selex-cli-processWell", "")
 		if err != nil {
 			return err
 		}
+
+		fmt.Println("All batch file logos+dinucs have finished being computed...")
+		fmt.Println("AutoSeed and KmerSpace results will populate over time as they complete...")
 
 		return nil
 	},
@@ -149,17 +149,16 @@ func checkDirExists(dir string) error {
 func init() {
 	rootCmd.AddCommand(logoCmd)
 
-	logoCmd.Flags().StringVar(&batchName, "batch-name", "", "The name of the batch file to calculate")
+	logoCmd.Flags().StringVar(&batchName, "batch-name", "", "The name of the batch file to process")
 	err := logoCmd.MarkFlagRequired("batch-name")
 	if err != nil {
 		panic(err)
 	}
 
+	logoCmd.Flags().StringVar(&mode, "mode", "php", "[ php | dir ] dir outputs to a given directory instead of the php integration")
 	logoCmd.Flags().StringVar(&destDir, "dest-dir", "", "Optional: The directory to place the files in")
-	logoCmd.Flags().StringVar(&mode, "mode", "php", "php | dir")
-	logoCmd.Flags().BoolVar(&overwrite, "overwrite", false, "Overwrite destination files")
 
+	logoCmd.Flags().BoolVar(&overwrite, "overwrite", false, "Overwrite destination files")
 	logoCmd.Flags().IntVar(&logoCutoff, "cutoff", 200, "Optional: The cutoff to use when generating the files")
-	logoCmd.Flags().BoolVar(&noerror, "no-error", false, "Exit without error when there's missing sig/bak files")
 
 }

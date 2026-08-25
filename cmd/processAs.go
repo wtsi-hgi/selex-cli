@@ -36,6 +36,11 @@ var processAsCmd = &cobra.Command{
 			return err
 		}
 
+		err = spacek40.VerifyFilesExist(info)
+		if err != nil {
+			return nil
+		}
+
 		if info.Unique {
 			err := seqDeDuper.CreateUniques(info)
 			if err != nil {
