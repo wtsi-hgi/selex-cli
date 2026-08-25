@@ -29,12 +29,10 @@ func New(timeout time.Duration) (*Wr, error) {
 	if err != nil {
 		fmt.Println("Starting wr..")
 		cmd := exec.Command("wr", "manager", "start")
-		stdout, err := cmd.Output()
+		_, err := cmd.Output()
 		if err != nil {
 			return nil, fmt.Errorf("Could not start manager: %v", err)
 		}
-
-		fmt.Println(stdout)
 		s, err = client.New(schedulerSettings)
 		if err != nil {
 			return nil, fmt.Errorf("Error creating wr client: %v", err)
@@ -64,8 +62,8 @@ func (w *Wr) SetJobRerun(rerun bool) {
 	w.jobOptions.RerunCompleted = rerun
 }
 
-func (w *Wr) ExecuteAndWait(commands []string, rG string) error {
-	jobs := w.createJobs(commands, rG)
+func (w *Wr) ExecuteAndWait(commands []string, group, dep string) error {
+	jobs := w.createJobs(commands, group, dep)
 	_, err := w.scheduler.SubmitJobsAndWait(w.context, jobs, w.jobOptions)
 	if err != nil {
 		return err
@@ -73,8 +71,8 @@ func (w *Wr) ExecuteAndWait(commands []string, rG string) error {
 	return err
 }
 
-func (w *Wr) Execute(commands []string, rG string) error {
-	jobs := w.createJobs(commands, rG)
+func (w *Wr) Execute(commands []string, group, dep string) error {
+	jobs := w.createJobs(commands, group, dep)
 	_, err := w.scheduler.SubmitJobsAndReturnIDs(jobs, w.jobOptions)
 	if err != nil {
 		return err
@@ -82,12 +80,12 @@ func (w *Wr) Execute(commands []string, rG string) error {
 	return err
 }
 
-func (w *Wr) createJobs(commands []string, rG string) []*jobqueue.Job {
+func (w *Wr) createJobs(commands []string, group, dep string) []*jobqueue.Job {
 	var jobs []*jobqueue.Job
 	requirements := client.DefaultRequirements()
 	requirements.Cores = 2
 	for _, cmd := range commands {
-		j := w.scheduler.NewJob(cmd, rG, rG, "", "", requirements)
+		j := w.scheduler.NewJob(cmd, group, group, group, dep, requirements)
 
 		jobs = append(jobs, j)
 	}

@@ -43,10 +43,7 @@ var processWellCmd = &cobra.Command{
 		fmt.Println("Checking if files exist...")
 		err = spacek40.VerifyFilesExist(info)
 		if err != nil {
-			if noerror {
-				return nil
-			}
-			return err
+			return nil
 		}
 
 		fmt.Println("Starting dedup")
@@ -123,12 +120,12 @@ var processWellCmd = &cobra.Command{
 
 		wrClient.SetJobRerun(overwrite)
 
-		err = wrClient.Execute(ksCmds, "selex-cli-kemerSpace")
+		err = wrClient.Execute(ksCmds, "selex-cli-kemerSpace", "selex-cli-processWell")
 		if err != nil {
 			return err
 		}
 
-		err = wrClient.Execute(asCmds, "selex-cli-autoseed")
+		err = wrClient.Execute(asCmds, "selex-cli-autoseed", "selex-cli-processWell")
 		if err != nil {
 			return err
 		}
@@ -175,5 +172,4 @@ func init() {
 	processWellCmd.Flags().IntVar(&cutoff, "cutoff", 200, "")
 
 	processWellCmd.Flags().BoolVar(&overwrite, "overwrite", false, "")
-	processWellCmd.Flags().BoolVar(&noerror, "no-error", false, "")
 }
