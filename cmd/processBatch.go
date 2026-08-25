@@ -23,9 +23,9 @@ var destDir string
 var mode string
 var overwrite bool
 
-// processCmd represents the logo command
-var processCmd = &cobra.Command{
-	Use:   "process",
+// batchCmd represents the logo command
+var batchCmd = &cobra.Command{
+	Use:   "batch",
 	Short: "Do the analysis for a determined batch file",
 	Long: `The logo command will generate the logo files of a given batch file. The following env variables and wr are needed:
 
@@ -110,7 +110,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			cmds = append(cmds, strings.Join(cmd, " "))
 		}
 
-		fmt.Println("Processing ", len(cmds), " batch file rows...")
+		fmt.Println("Processing", len(cmds), "batch file rows...")
 
 		wrClient, err := wr.New(time.Hour * 24 * 5)
 		if err != nil {
@@ -147,18 +147,18 @@ func checkDirExists(dir string) error {
 }
 
 func init() {
-	rootCmd.AddCommand(processCmd)
+	rootCmd.AddCommand(batchCmd)
 
-	processCmd.Flags().StringVar(&batchName, "batch-name", "", "The name of the batch file to process without the extension")
-	err := processCmd.MarkFlagRequired("batch-name")
+	batchCmd.Flags().StringVar(&batchName, "name", "", "The name of the batch file to process without the extension")
+	err := batchCmd.MarkFlagRequired("name")
 	if err != nil {
 		panic(err)
 	}
 
-	processCmd.Flags().StringVar(&mode, "mode", "php", "[ php | dir ] dir outputs to a given directory instead of the php integration")
-	processCmd.Flags().StringVar(&destDir, "dest-dir", "", "Optional: The directory to place the files in")
+	batchCmd.Flags().StringVar(&mode, "mode", "php", "[ php | dir ] dir outputs to a given directory instead of the php integration")
+	batchCmd.Flags().StringVar(&destDir, "dest-dir", "", "Optional: The directory to place the files in")
 
-	processCmd.Flags().BoolVar(&overwrite, "overwrite", false, "Overwrite destination files")
-	processCmd.Flags().IntVar(&logoCutoff, "cutoff", 200, "Optional: The cutoff to use when generating the files")
+	batchCmd.Flags().BoolVar(&overwrite, "overwrite", false, "Overwrite destination files")
+	batchCmd.Flags().IntVar(&logoCutoff, "cutoff", 200, "Optional: The cutoff to use when generating the files")
 
 }
