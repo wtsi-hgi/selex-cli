@@ -20,9 +20,10 @@ type Wr struct {
 
 func New(timeout time.Duration) (*Wr, error) {
 	schedulerSettings := client.SchedulerSettings{
-		Deployment: "production",
-		Timeout:    time.Minute * 5,
-		Logger:     log15.New(),
+		Deployment:  "production",
+		Timeout:     time.Minute * 5,
+		Logger:      log15.New(),
+		QueuesAvoid: "interactive,inference",
 	}
 
 	s, err := client.New(schedulerSettings)
