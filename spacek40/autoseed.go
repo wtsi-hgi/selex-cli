@@ -48,13 +48,13 @@ func AutoSeed(bI *batch.BInfo) error {
 
 	out, err := runSpacek40Cmd(args)
 	if err != nil {
-		return fmt.Errorf("Error running cmd 1 autoseed: %v", err)
+		return fmt.Errorf("error running cmd 1 autoseed: %v", err)
 	}
 
 	cmd1OutputPath := filepath.Join(rootDir, bI.Identifier()+".spacek40AutoSeed")
 	err = recordOutput(out, cmd1OutputPath)
 	if err != nil {
-		return fmt.Errorf("Error writing cmd 1 autoseed output: %v", err)
+		return fmt.Errorf("error writing cmd 1 autoseed output: %v", err)
 	}
 
 	fmt.Println("Step 1 done")
@@ -74,7 +74,7 @@ func AutoSeed(bI *batch.BInfo) error {
 		logoNumberCutoff,
 	})
 	if err != nil {
-		return fmt.Errorf("Error running cmd 2 autoseed output: %v", err)
+		return fmt.Errorf("error running cmd 2 autoseed output: %v", err)
 	}
 
 	cmd2OutputName := strings.Join([]string{
@@ -87,7 +87,7 @@ func AutoSeed(bI *batch.BInfo) error {
 	cmd2OutputPath := filepath.Join(rootDir, cmd2OutputName)
 	err = recordOutput(out, cmd2OutputPath)
 	if err != nil {
-		return fmt.Errorf("Error writing cmd 2 autoseed output: %v", err)
+		return fmt.Errorf("error writing cmd 2 autoseed output: %v", err)
 	}
 
 	fmt.Println("Step 2 Done")
@@ -95,7 +95,7 @@ func AutoSeed(bI *batch.BInfo) error {
 	// Read Seeds file
 	file, err := os.Open(cmd2OutputPath)
 	if err != nil {
-		return fmt.Errorf("Error opening cmd 2 autoseed output: %v", err)
+		return fmt.Errorf("error opening cmd 2 autoseed output: %v", err)
 	}
 	defer file.Close()
 
@@ -114,7 +114,7 @@ func AutoSeed(bI *batch.BInfo) error {
 		if err == io.EOF {
 			break
 		} else if err != nil {
-			return fmt.Errorf("Error reading seed record autoseed: %v", err)
+			return fmt.Errorf("error reading seed record autoseed: %v", err)
 		}
 
 		seed := record[seedFields]
@@ -131,13 +131,13 @@ func AutoSeed(bI *batch.BInfo) error {
 			"100000",
 		})
 		if err != nil {
-			return fmt.Errorf("Error running spacek40 on found seed autoseed output: %v", err)
+			return fmt.Errorf("error running spacek40 on found seed autoseed output: %v", err)
 		}
 
 		inputLogosSvg := etree.NewDocument()
 		err = inputLogosSvg.ReadFromFile(rawLogosInputSvg)
 		if err != nil {
-			return fmt.Errorf("Error reading logos svg output: %v", err)
+			return fmt.Errorf("error reading logos svg output: %v", err)
 		}
 		inputLogosSvgRoot := inputLogosSvg.Root()
 		if outputSvgRoot == nil {
@@ -164,24 +164,24 @@ func AutoSeed(bI *batch.BInfo) error {
 	}
 
 	svgPath := filepath.Join(rootDir, outputBaseName+".svg")
-	if outMode == php {
+	if outputMode == php {
 		svgPath = filepath.Join(rootDir, "svg", "totalauto_logos", outputBaseName+"_logos.svg")
 	}
 
 	file, err = os.Create(svgPath)
 	if err != nil {
-		return fmt.Errorf("Could not create autoseed output svg file: %v", err)
+		return fmt.Errorf("could not create autoseed output svg file: %v", err)
 	}
 	defer file.Close()
 
 	data, err := outputSvg.WriteToBytes()
 	if err != nil {
-		return fmt.Errorf("Could not write autoseed output svg data: %v", err)
+		return fmt.Errorf("could not write autoseed output svg data: %v", err)
 	}
 
 	_, err = file.Write(data)
 	if err != nil {
-		return fmt.Errorf("Could not write autoseed output svg file: %v", err)
+		return fmt.Errorf("could not write autoseed output svg file: %v", err)
 	}
 
 	return nil

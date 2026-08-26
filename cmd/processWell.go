@@ -41,7 +41,7 @@ var processWellCmd = &cobra.Command{
 		fmt.Println("Processing", info)
 
 		fmt.Println("Checking if files exist...")
-		err = spacek40.VerifyFilesExist(info)
+		err = spacek40.VerifyBaseInputFiles(info)
 		if err != nil {
 			return nil
 		}
@@ -132,30 +132,6 @@ var processWellCmd = &cobra.Command{
 
 		return nil
 	},
-}
-
-func parseArgs() error {
-	val, err := checkEnvVar("SELEX_SEQ_DIR")
-	if err = checkDirExists(val); err != nil {
-		return err
-	}
-	batch.SequencesDir = val
-
-	fmt.Println("Setting output mode")
-
-	switch outputMode {
-	case "dir":
-		spacek40.SetOutputDirectoryMode(outputDir)
-	case "php":
-		val, err := checkEnvVar("SELEX_PHP_ROOT")
-		if err != nil {
-			return err
-		}
-		outputDir = val
-		spacek40.SetOutputPhpMode(outputDir)
-	}
-
-	return nil
 }
 
 func init() {

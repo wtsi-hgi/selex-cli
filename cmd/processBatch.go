@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"selex-cli/batch"
+	"selex-cli/spacek40"
 	"selex-cli/wr"
 	"strconv"
 	"strings"
@@ -34,33 +35,12 @@ SELEX_SEQ_DIR: Directory matching the sequence directory
 SELEX_BATCH_DIR: Directory matching the batch directory
 `,
 	RunE: func(cmd *cobra.Command, args []string) error {
-
-		switch mode {
-		case "php":
-			val, err := checkEnvVar("SELEX_PHP_ROOT")
-			if err != nil {
-				return err
-			}
-			destDir = val
-		case "dir":
-			if destDir == "" {
-				wd, err := os.Getwd()
-				if err != nil {
-					return err
-				}
-				destDir = wd
-			}
-		default:
-			return errors.New("Invalid output mode")
-		}
-
-		val, err := checkEnvVar("SELEX_SEQ_DIR")
-		if err = checkDirExists(val); err != nil {
+		err := parseArgs()
+		if err != nil {
 			return err
 		}
-		batch.SequencesDir = val
 
-		val, err = checkEnvVar("SELEX_BATCH_DIR")
+		val, err := checkEnvVar("SELEX_BATCH_DIR")
 		if err != nil {
 			return err
 		}
@@ -145,6 +125,30 @@ func checkDirExists(dir string) error {
 	if _, err := os.Stat(dir); os.IsNotExist(err) {
 		return err
 	}
+	return nil
+}
+
+func parseArgs() error {
+	val, err := checkEnvVar("SELEX_SEQ_DIR")
+	if err = checkDirExists(val); err != nil {
+		return err
+	}
+	batch.SequencesDir = val
+
+	fmt.Println("Setting output mode")
+
+	switch outputMode {
+	case "dir":
+		spacek40.SetOutputDirectoryMode(outputDir)
+	case "php":
+		val, err := checkEnvVar("SELEX_PHP_ROOT")
+		if err != nil {
+			return err
+		}
+		outputDir = val
+		spacek40.SetOutputPhpMode(outputDir)
+	}
+
 	return nil
 }
 

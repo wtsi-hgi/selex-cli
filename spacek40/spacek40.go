@@ -15,27 +15,27 @@ import (
 	"github.com/beevik/etree"
 )
 
-var outMode = directory
+var outputMode = directory
 var rootDir string
 var outputFiles []string
 var fullLogosStdoutPath string
 
-type outputMode int
+type outMode int
 
 const (
-	directory outputMode = iota
+	directory outMode = iota
 	php
 )
 
 // SetOutputPhpMode changes the outputMode and rootDir globals to the paths provided
 func SetOutputPhpMode(phpRootDir string) {
-	outMode = php
+	outputMode = php
 	rootDir = phpRootDir
 }
 
 // SetOutputDirectoryMode changes the outputMode and rootDir globals to the paths provided
 func SetOutputDirectoryMode(dir string) {
-	outMode = directory
+	outputMode = directory
 	rootDir = dir
 }
 
@@ -75,7 +75,7 @@ func FullLogosCmd(bI *batch.BInfo, cutoff int) error {
 
 	fullLogosStdoutPath = filepath.Join(rootDir, filepath.Base(stdoutPath))
 
-	if outMode == php {
+	if outputMode == php {
 		err = fullLogosToPhp(bI)
 		if err != nil {
 			return err
@@ -364,9 +364,9 @@ func baseName(path string) string {
 	return filepath.Base(path[:pos])
 }
 
-func VerifyFilesExist(bI *batch.BInfo) error {
+func VerifyBaseInputFiles(bI *batch.BInfo) error {
 	if !fileExists(bI.BakPath()) {
-		return fmt.Errorf("file %s does not exist", bI.BakFile())
+		return fmt.Errorf("file %s does not exist", bI.BakPath())
 	}
 	if !fileExists(bI.SigPath()) {
 		return fmt.Errorf("file %s does not exist", bI.SigFile())

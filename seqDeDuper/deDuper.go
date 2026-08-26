@@ -68,15 +68,15 @@ func RemoveDuplicates(sourceFile, destFile string) (Stats, error) {
 	return stats, nil
 }
 
-func CreateUniques(row *batch.BInfo) error {
-	if _, err := os.Stat(row.SigUniquePath()); os.IsNotExist(err) {
-		_, err := RemoveDuplicates(row.SigPath(), row.SigUniquePath())
+func CreateUniques(bI *batch.BInfo) error {
+	if _, err := os.Stat(bI.SigUniquePath()); os.IsNotExist(err) {
+		_, err := RemoveDuplicates(bI.SigPath(), bI.SigUniquePath())
 		if err != nil {
 			return err
 		}
 	}
-	if _, err := os.Stat(row.BakUniquePath()); os.IsNotExist(err) {
-		_, err := RemoveDuplicates(row.BakPath(), row.BakUniquePath())
+	if _, err := os.Stat(bI.BakUniquePath()); os.IsNotExist(err) {
+		_, err := RemoveDuplicates(bI.BakPath(), bI.BakUniquePath())
 		if err != nil {
 			return err
 		}
