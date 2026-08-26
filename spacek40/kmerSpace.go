@@ -22,12 +22,12 @@ func KmerSpace(bI *batch.BInfo) error {
 
 	_, err := runSpacek40Cmd(args)
 	if err != nil {
-		return fmt.Errorf("Error running kmerspace command: %v", err)
+		return fmt.Errorf("error running kmerspace command: %v", err)
 	}
 
 	outputFiles = append(outputFiles, outputPath)
 
-	if outMode == php {
+	if outputMode == php {
 		err = moveFile(outputPath, filepath.Join(rootDir, "svg", "kmerspace10", filepath.Base(outputPath)), true)
 		if err != nil {
 			return err

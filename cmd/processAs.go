@@ -36,7 +36,7 @@ var processAsCmd = &cobra.Command{
 			return err
 		}
 
-		err = spacek40.VerifyFilesExist(info)
+		err = spacek40.VerifyBaseInputFiles(info)
 		if err != nil {
 			return nil
 		}
