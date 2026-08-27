@@ -36,9 +36,12 @@ func AutoSeed(bI *batch.BInfo) error {
 		localMaxCutoff,
 	}, "_")
 
+	rawLogosInputSvg := filepath.Join(TempDir, outputBaseName+".svg")
+
 	args := []string{
 		"-" + bI.KmerStrSize() + "N",
 		"-longer=" + lengthCutoff,
+		"-outname=" + rawLogosInputSvg,
 		bI.BakFile(),
 		bI.SigFile(),
 		minSeedLen,
@@ -51,7 +54,7 @@ func AutoSeed(bI *batch.BInfo) error {
 		return fmt.Errorf("error running cmd 1 autoseed: %v", err)
 	}
 
-	cmd1OutputPath := filepath.Join(rootDir, bI.Identifier()+".spacek40AutoSeed")
+	cmd1OutputPath := filepath.Join(TempDir, bI.Identifier()+".spacek40AutoSeed")
 	err = recordOutput(out, cmd1OutputPath)
 	if err != nil {
 		return fmt.Errorf("error writing cmd 1 autoseed output: %v", err)
@@ -82,9 +85,7 @@ func AutoSeed(bI *batch.BInfo) error {
 		"current_local_max_seeds.tmp",
 	}, "_")
 
-	rawLogosInputSvg := filepath.Join(rootDir, "sequence", filepath.Base(bI.SigFile())+"_logo.svg")
-
-	cmd2OutputPath := filepath.Join(rootDir, cmd2OutputName)
+	cmd2OutputPath := filepath.Join(TempDir, cmd2OutputName)
 	err = recordOutput(out, cmd2OutputPath)
 	if err != nil {
 		return fmt.Errorf("error writing cmd 2 autoseed output: %v", err)
@@ -125,6 +126,7 @@ func AutoSeed(bI *batch.BInfo) error {
 			"-nocall",
 			"-m=" + multiNomial,
 			"-" + bI.KmerStrSize() + "N",
+			"-outname=" + rawLogosInputSvg,
 			bI.BakFile(),
 			bI.SigFile(),
 			seed,
@@ -163,10 +165,7 @@ func AutoSeed(bI *batch.BInfo) error {
 		return nil
 	}
 
-	svgPath := filepath.Join(rootDir, outputBaseName+".svg")
-	if outputMode == php {
-		svgPath = filepath.Join(rootDir, "svg", "totalauto_logos", outputBaseName+"_logos.svg")
-	}
+	svgPath := filepath.Join(TempDir, bI.Identifier()+".svg")
 
 	file, err = os.Create(svgPath)
 	if err != nil {
@@ -182,6 +181,16 @@ func AutoSeed(bI *batch.BInfo) error {
 	_, err = file.Write(data)
 	if err != nil {
 		return fmt.Errorf("could not write autoseed output svg file: %v", err)
+	}
+
+	destPath := filepath.Join(rootDir, outputBaseName+".svg")
+	if outputMode == php {
+		destPath = filepath.Join(rootDir, "svg", "totalauto_logos", outputBaseName+"_logos.svg")
+	}
+
+	err = moveFile(svgPath, destPath, true)
+	if err != nil {
+		return fmt.Errorf("error writing autoseed output svg file: %v", err)
 	}
 
 	return nil

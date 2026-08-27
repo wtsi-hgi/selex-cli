@@ -20,9 +20,10 @@ import (
 var batchPath string
 var batchName string
 var logoCutoff int
-var destDir string
-var mode string
+var rootDir string
+var outputMode string
 var overwrite bool
+var tmpDir string
 
 // batchCmd represents the logo command
 var batchCmd = &cobra.Command{
@@ -35,7 +36,7 @@ SELEX_SEQ_DIR: Directory matching the sequence directory
 SELEX_BATCH_DIR: Directory matching the batch directory
 `,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		err := parseArgs()
+		err := parseArgs(outputMode, rootDir)
 		if err != nil {
 			return err
 		}
@@ -48,6 +49,11 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			return err
 		}
 		batchPath = val
+
+		dir, err := spacek40.CreateTmpDir()
+		if err != nil {
+			return err
+		}
 
 		fmt.Println("Reading batch file...")
 		parser, err := batch.New(batchPath)
@@ -79,11 +85,15 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				"--row",
 				"'" + string(i) + "'",
 				"--outputMode",
-				mode,
+				outputMode,
 				"--outputDir",
-				destDir,
+				rootDir,
 				"--cutoff",
 				strconv.Itoa(logoCutoff),
+				"--tmpDir",
+				dir,
+				"--id",
+				batchName,
 			}
 			if overwrite {
 				cmd = append(cmd, "--overwrite")
@@ -101,7 +111,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 
 		wrClient.SetJobRerun(overwrite)
 
-		err = wrClient.ExecuteAndWait(cmds, "selex-cli-processWell", "")
+		err = wrClient.ExecuteAndWait(cmds, "selex-cli-processWell-"+batchName, "")
 		if err != nil {
 			return err
 		}
@@ -128,16 +138,16 @@ func checkDirExists(dir string) error {
 	return nil
 }
 
-func parseArgs() error {
+func parseArgs(dirMode, outputDir string) error {
 	val, err := checkEnvVar("SELEX_SEQ_DIR")
 	if err = checkDirExists(val); err != nil {
 		return err
 	}
 	batch.SequencesDir = val
 
-	fmt.Println("Setting output mode")
+	fmt.Println("Setting output mode to:", outputMode)
 
-	switch outputMode {
+	switch dirMode {
 	case "dir":
 		spacek40.SetOutputDirectoryMode(outputDir)
 	case "php":
@@ -147,6 +157,8 @@ func parseArgs() error {
 		}
 		outputDir = val
 		spacek40.SetOutputPhpMode(outputDir)
+	default:
+		return errors.New("Invalid output mode")
 	}
 
 	return nil
@@ -161,8 +173,8 @@ func init() {
 		panic(err)
 	}
 
-	batchCmd.Flags().StringVar(&mode, "mode", "php", "[ php | dir ] dir outputs to a given directory instead of the php integration")
-	batchCmd.Flags().StringVar(&destDir, "dest-dir", "", "Optional: The directory to place the files in")
+	batchCmd.Flags().StringVar(&outputMode, "outputMode", "php", "[ php | dir ] dir outputs to a given directory instead of the php integration")
+	batchCmd.Flags().StringVar(&rootDir, "dest-dir", "", "Optional: The directory to place the files in")
 
 	batchCmd.Flags().BoolVar(&overwrite, "overwrite", false, "Overwrite destination files")
 	batchCmd.Flags().IntVar(&logoCutoff, "cutoff", 200, "Optional: The cutoff to use when generating the files")

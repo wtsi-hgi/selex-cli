@@ -16,10 +16,13 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var row string
-var outputMode string
-var outputDir string
-var cutoff int
+var pwRow string
+var pwOutputDir string
+var pwCutoff int
+var pwOutputMode string
+var pwOverwrite bool
+var pwTmpDir string
+var pwId string
 
 // processWellCmd represents the processWell command
 var processWellCmd = &cobra.Command{
@@ -28,15 +31,21 @@ var processWellCmd = &cobra.Command{
 	Short:  "",
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		info, err := batch.UnmarshalBInfo([]byte(row))
+		info, err := batch.UnmarshalBInfo([]byte(pwRow))
 		if err != nil {
 			return err
 		}
 
-		err = parseArgs()
+		err = parseArgs(pwOutputMode, pwOutputDir)
 		if err != nil {
 			return err
 		}
+
+		dir, err := spacek40.CreateSubTmpDir(pwTmpDir, info.Identifier())
+		if err != nil {
+			return err
+		}
+		fmt.Println("Created temp dir:", dir)
 
 		fmt.Println("Processing", info)
 
@@ -57,14 +66,14 @@ var processWellCmd = &cobra.Command{
 
 		fmt.Println("Starting Full logos cmd")
 
-		err = spacek40.FullLogosCmd(info, cutoff)
+		err = spacek40.FullLogosCmd(info, pwCutoff)
 		if err != nil {
 			return err
 		}
 
 		fmt.Println("Starting PFM")
 
-		_, err = spacek40.PFM(info)
+		err = spacek40.PFM(info)
 		if err != nil {
 			return err
 		}
@@ -87,13 +96,15 @@ var processWellCmd = &cobra.Command{
 				"--row",
 				"'" + string(i) + "'",
 				"--outputMode",
-				mode,
+				pwOutputMode,
 				"--outputDir",
-				outputDir,
+				pwOutputDir,
 				"--cutoff",
-				strconv.Itoa(cutoff),
+				strconv.Itoa(pwCutoff),
 				"--cycle",
 				cyc,
+				"--tmpDir",
+				spacek40.TempDir,
 			}
 			c2 := []string{
 				"selex-cli",
@@ -101,13 +112,15 @@ var processWellCmd = &cobra.Command{
 				"--row",
 				"'" + string(i) + "'",
 				"--outputMode",
-				mode,
+				pwOutputMode,
 				"--outputDir",
-				outputDir,
+				pwOutputDir,
 				"--cutoff",
-				strconv.Itoa(cutoff),
+				strconv.Itoa(pwCutoff),
 				"--cycle",
 				cyc,
+				"--tmpDir",
+				spacek40.TempDir,
 			}
 			ksCmds = append(ksCmds, strings.Join(c1, " "))
 			asCmds = append(asCmds, strings.Join(c2, " "))
@@ -118,14 +131,14 @@ var processWellCmd = &cobra.Command{
 			return err
 		}
 
-		wrClient.SetJobRerun(overwrite)
+		wrClient.SetJobRerun(pwOverwrite)
 
-		err = wrClient.Execute(ksCmds, "selex-cli-kemerSpace", "selex-cli-processWell")
+		err = wrClient.Execute(ksCmds, "selex-cli-kemerSpace-"+pwId, "selex-cli-processWell")
 		if err != nil {
 			return err
 		}
 
-		err = wrClient.Execute(asCmds, "selex-cli-autoseed", "selex-cli-processWell")
+		err = wrClient.Execute(asCmds, "selex-cli-autoseed-"+pwId, "selex-cli-processWell")
 		if err != nil {
 			return err
 		}
@@ -136,16 +149,16 @@ var processWellCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(processWellCmd)
-	processWellCmd.Flags().StringVar(&row, "row", "", "")
+	processWellCmd.Flags().StringVar(&pwRow, "row", "", "")
 	err := processWellCmd.MarkFlagRequired("row")
 	if err != nil {
 		return
 	}
 
-	processWellCmd.Flags().StringVar(&outputMode, "outputMode", "dir", "")
-	processWellCmd.Flags().StringVar(&outputDir, "outputDir", "", "")
-
-	processWellCmd.Flags().IntVar(&cutoff, "cutoff", 200, "")
-
-	processWellCmd.Flags().BoolVar(&overwrite, "overwrite", false, "")
+	processWellCmd.Flags().StringVar(&pwOutputMode, "outputMode", "", "")
+	processWellCmd.Flags().StringVar(&pwOutputDir, "outputDir", "", "")
+	processWellCmd.Flags().IntVar(&pwCutoff, "cutoff", 200, "")
+	processWellCmd.Flags().BoolVar(&pwOverwrite, "overwrite", false, "")
+	processWellCmd.Flags().StringVar(&pwTmpDir, "tmpDir", "", "")
+	processWellCmd.Flags().StringVar(&pwId, "id", "", "")
 }
