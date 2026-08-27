@@ -400,6 +400,6 @@ func CreateSubTmpDir(path, name string) (string, error) {
 	return TempDir, err
 }
 
-func deleteTempDir() error {
-	return os.RemoveAll(TempDir)
+func DeleteTempDir(path string) error {
+	return os.RemoveAll(path)
 }

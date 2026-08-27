@@ -133,12 +133,12 @@ var processWellCmd = &cobra.Command{
 
 		wrClient.SetJobRerun(pwOverwrite)
 
-		err = wrClient.Execute(ksCmds, "selex-cli-kemerSpace-"+pwId, "selex-cli-processWell")
+		err = wrClient.Execute(ksCmds, "selex-cli-kemerSpace-"+pwId, []string{"selex-cli-processWell"})
 		if err != nil {
 			return err
 		}
 
-		err = wrClient.Execute(asCmds, "selex-cli-autoseed-"+pwId, "selex-cli-processWell")
+		err = wrClient.Execute(asCmds, "selex-cli-autoseed-"+pwId, []string{"selex-cli-processWell"})
 		if err != nil {
 			return err
 		}

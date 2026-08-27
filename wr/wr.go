@@ -63,7 +63,7 @@ func (w *Wr) SetJobRerun(rerun bool) {
 	w.jobOptions.RerunCompleted = rerun
 }
 
-func (w *Wr) ExecuteAndWait(commands []string, group, dep string) error {
+func (w *Wr) ExecuteAndWait(commands []string, group string, dep []string) error {
 	jobs := w.createJobs(commands, group, dep)
 	_, err := w.scheduler.SubmitJobsAndWait(w.context, jobs, w.jobOptions)
 	if err != nil {
@@ -72,7 +72,7 @@ func (w *Wr) ExecuteAndWait(commands []string, group, dep string) error {
 	return err
 }
 
-func (w *Wr) Execute(commands []string, group, dep string) error {
+func (w *Wr) Execute(commands []string, group string, dep []string) error {
 	jobs := w.createJobs(commands, group, dep)
 	_, err := w.scheduler.SubmitJobsAndReturnIDs(jobs, w.jobOptions)
 	if err != nil {
@@ -81,13 +81,19 @@ func (w *Wr) Execute(commands []string, group, dep string) error {
 	return err
 }
 
-func (w *Wr) createJobs(commands []string, group, dep string) []*jobqueue.Job {
+func (w *Wr) createJobs(commands []string, group string, dep []string) []*jobqueue.Job {
 	var jobs []*jobqueue.Job
 	requirements := client.DefaultRequirements()
 	requirements.Cores = 2
 	for _, cmd := range commands {
-		j := w.scheduler.NewJob(cmd, group, group, group, dep, requirements)
+		j := w.scheduler.NewJob(cmd, group, group, group, "", requirements)
 
+		var depends jobqueue.Dependencies
+		for _, d := range dep {
+			depends = append(depends, jobqueue.NewDepGroupDependency(d))
+		}
+
+		j.Dependencies = depends
 		jobs = append(jobs, j)
 	}
 	return jobs
