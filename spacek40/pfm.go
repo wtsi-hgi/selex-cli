@@ -11,27 +11,33 @@ import (
 )
 
 // PFM runs the sequence of actions to generate the PFM, trim it and then generate the logos of it
-func PFM(bI *batch.BInfo) ([]string, error) {
+func PFM(bI *batch.BInfo) error {
+	basePath := filepath.Join(TempDir, "pfm", bI.Identifier())
+	err := os.MkdirAll(filepath.Dir(basePath), os.ModePerm)
+	if err != nil {
+		return err
+	}
+
 	args := []string{
 		"One.Hit......[ACGTU]",
-		fullLogosStdoutPath,
+		findFileBySuffix(".spacek40output"),
 	}
 
 	stdout, err := runGrepCmd(args)
 	if err != nil {
-		return nil, err
+		return err
 	}
 
-	pfmPath := filepath.Join(rootDir, bI.Identifier()+".pfm")
+	pfmPath := basePath + ".pfm"
 	err = recordOutput(stdout, pfmPath)
 	if err != nil {
-		return nil, err
+		return err
 	}
 
-	shortPfmPath := filepath.Join(rootDir, bI.Identifier()+"_short.pfm")
+	shortPfmPath := basePath + "_short.pfm"
 	err = TrimPfm(pfmPath, shortPfmPath, bI.Seed)
 	if err != nil {
-		return nil, fmt.Errorf("could not trim pfm file: %v", err)
+		return fmt.Errorf("could not trim pfm file: %v", err)
 	}
 
 	args = []string{
@@ -39,24 +45,25 @@ func PFM(bI *batch.BInfo) ([]string, error) {
 		"-path",
 		"-noname",
 		"-nocall",
+		"-outname=" + basePath,
 		shortPfmPath,
 	}
 
 	_, err = runSpacek40Cmd(args)
 	if err != nil {
-		return nil, err
+		return err
 	}
 
-	outputFiles = append(outputFiles, pfmPath, shortPfmPath, filepath.Join(rootDir, bI.Identifier()+"_short.pfm.png"))
+	outputFiles = append(outputFiles, pfmPath, shortPfmPath, shortPfmPath+".png")
 
 	if outputMode == php {
 		err := pfmToPhp()
 		if err != nil {
-			return nil, err
+			return err
 		}
 	}
 
-	return []string{pfmPath, shortPfmPath}, nil
+	return nil
 }
 
 func TrimPfm(pfmPath, shortPfmPath, seed string) error {

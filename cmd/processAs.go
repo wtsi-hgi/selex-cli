@@ -12,6 +12,13 @@ import (
 	"github.com/spf13/cobra"
 )
 
+var pasRow string
+var pasOutputMode string
+var pasOutputDir string
+var pasCutoff int
+var pasCycle string
+var pasTmpDir string
+
 // processAsCmd represents the processAs command
 var processAsCmd = &cobra.Command{
 	Use:    "processAs",
@@ -20,18 +27,23 @@ var processAsCmd = &cobra.Command{
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		fmt.Println("AutoSeed")
-		err := parseArgs()
+		err := parseArgs(pasOutputMode, pasOutputDir)
 		if err != nil {
 			return err
 		}
 
-		info, err := batch.UnmarshalBInfo([]byte(row))
+		info, err := batch.UnmarshalBInfo([]byte(pasRow))
 		if err != nil {
 			return err
 		}
 
 		fmt.Println("Processing", info)
-		err = info.SetCycle(cycle)
+		err = info.SetCycle(pasCycle)
+		if err != nil {
+			return err
+		}
+
+		_, err = spacek40.CreateSubTmpDir(pasTmpDir, "AutoSeed")
 		if err != nil {
 			return err
 		}
@@ -59,16 +71,15 @@ var processAsCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(processAsCmd)
-	processAsCmd.Flags().StringVar(&row, "row", "", "")
+	processAsCmd.Flags().StringVar(&pasRow, "row", "", "")
 	err := processAsCmd.MarkFlagRequired("row")
 	if err != nil {
 		return
 	}
 
-	processAsCmd.Flags().StringVar(&outputMode, "outputMode", "dir", "If 0 : dir mode, If 1 : php mode")
-	processAsCmd.Flags().StringVar(&outputDir, "outputDir", "", "")
-
-	processAsCmd.Flags().IntVar(&cutoff, "cutoff", 200, "")
-	processAsCmd.Flags().StringVar(&cycle, "cycle", "", "")
-
+	processAsCmd.Flags().StringVar(&pasOutputMode, "outputMode", "", "If 0 : dir mode, If 1 : php mode")
+	processAsCmd.Flags().StringVar(&pasOutputDir, "outputDir", "", "")
+	processAsCmd.Flags().IntVar(&pasCutoff, "cutoff", 200, "")
+	processAsCmd.Flags().StringVar(&pasCycle, "cycle", "", "")
+	processAsCmd.Flags().StringVar(&pasTmpDir, "tmpDir", "", "")
 }

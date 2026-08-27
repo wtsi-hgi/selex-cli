@@ -8,11 +8,11 @@ import (
 
 // KmerSpace runs the sequence of actions to generate the KmerSpace logos of a given row
 func KmerSpace(bI *batch.BInfo) error {
-	outputPath := filepath.Join(rootDir, bI.SimpleIdentifier()+"_sig.seq_Kmer_summary10to10.svg")
+	outputPath := filepath.Join(TempDir, bI.SimpleIdentifier()+"_sig.seq_Kmer_summary10to10.svg")
 
 	args := []string{
 		"-" + bI.KmerStrSize() + "N",
-		"-o=" + outputPath,
+		"-outname=" + outputPath,
 		bI.BakFile(),
 		bI.SigFile(),
 		"10",
