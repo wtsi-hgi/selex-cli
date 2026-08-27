@@ -208,7 +208,8 @@ func moveFile(sourcePath, destPath string, record bool) error {
 	}
 	defer inputFile.Close()
 
-	outputFile, err := os.Create(destPath)
+	tmpPath := destPath + "-" + randomString(20)
+	outputFile, err := os.Create(tmpPath)
 	if err != nil {
 		return err
 	}
@@ -225,7 +226,10 @@ func moveFile(sourcePath, destPath string, record bool) error {
 		return err
 	}
 
-	//TODO: Use tmp file in same dir and then rename to dest
+	err = os.Rename(tmpPath, destPath)
+	if err != nil {
+		return err
+	}
 
 	if record {
 		idx := slices.Index(outputFiles, sourcePath)
@@ -381,14 +385,7 @@ func fileExists(path string) bool {
 }
 
 func CreateTmpDir() (string, error) {
-	const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-	seededRand := rand.New(rand.NewSource(time.Now().UnixNano()))
-	b := make([]byte, 30)
-	for i := range b {
-		b[i] = charset[seededRand.Intn(len(charset))]
-	}
-
-	TempDir = filepath.Join(rootDir, string(b))
+	TempDir = filepath.Join(rootDir, "tmp"+randomString(30))
 	err := os.MkdirAll(TempDir, 0755)
 
 	return TempDir, err
@@ -402,4 +399,14 @@ func CreateSubTmpDir(path, name string) (string, error) {
 
 func DeleteTempDir(path string) error {
 	return os.RemoveAll(path)
+}
+
+func randomString(length int) string {
+	const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+	seededRand := rand.New(rand.NewSource(time.Now().UnixNano()))
+	b := make([]byte, length)
+	for i := range b {
+		b[i] = charset[seededRand.Intn(len(charset))]
+	}
+	return string(b)
 }
