@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"fmt"
+	"path/filepath"
 	"selex-cli/batch"
 	"selex-cli/seqDeDuper"
 	"selex-cli/spacek40"
@@ -17,7 +18,6 @@ var pksOutputMode string
 var pksOutputDir string
 var pksCutoff int
 var pksCycle string
-var pksTmpDir string
 
 // processKsCmd represents the processAsKs command
 var processKsCmd = &cobra.Command{
@@ -36,13 +36,18 @@ var processKsCmd = &cobra.Command{
 			return err
 		}
 
-		fmt.Println("Processing", info)
-		err = info.SetCycle(pksCycle)
+		dir, err := checkEnvVar("SELEX_TMP_DIR_ROOT")
 		if err != nil {
 			return err
 		}
 
-		_, err = spacek40.CreateSubTmpDir(pksTmpDir, "kmerSpace")
+		_, err = spacek40.CreateSubTmpDir(filepath.Join(dir, info.Identifier()), "kmerSpace")
+		if err != nil {
+			return err
+		}
+
+		fmt.Println("Processing", info)
+		err = info.SetCycle(pksCycle)
 		if err != nil {
 			return err
 		}
@@ -80,5 +85,4 @@ func init() {
 	processKsCmd.Flags().StringVar(&pksOutputDir, "outputDir", "", "")
 	processKsCmd.Flags().IntVar(&pksCutoff, "cutoff", 200, "")
 	processKsCmd.Flags().StringVar(&pksCycle, "cycle", "", "")
-	processKsCmd.Flags().StringVar(&pksTmpDir, "tmpDir", "", "")
 }
