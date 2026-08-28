@@ -21,7 +21,6 @@ var pwOutputDir string
 var pwCutoff int
 var pwOutputMode string
 var pwOverwrite bool
-var pwTmpDir string
 var pwId string
 
 // processWellCmd represents the processWell command
@@ -41,7 +40,12 @@ var processWellCmd = &cobra.Command{
 			return err
 		}
 
-		dir, err := spacek40.CreateSubTmpDir(pwTmpDir, info.Identifier())
+		dir, err := checkEnvVar("SELEX_TMP_DIR_ROOT")
+		if err != nil {
+			return err
+		}
+
+		dir, err = spacek40.CreateSubTmpDir(dir, info.Identifier())
 		if err != nil {
 			return err
 		}
@@ -103,8 +107,6 @@ var processWellCmd = &cobra.Command{
 				strconv.Itoa(pwCutoff),
 				"--cycle",
 				cyc,
-				"--tmpDir",
-				spacek40.TempDir,
 			}
 			c2 := []string{
 				"selex-cli",
@@ -119,8 +121,6 @@ var processWellCmd = &cobra.Command{
 				strconv.Itoa(pwCutoff),
 				"--cycle",
 				cyc,
-				"--tmpDir",
-				spacek40.TempDir,
 			}
 			ksCmds = append(ksCmds, strings.Join(c1, " "))
 			asCmds = append(asCmds, strings.Join(c2, " "))
@@ -159,6 +159,5 @@ func init() {
 	processWellCmd.Flags().StringVar(&pwOutputDir, "outputDir", "", "")
 	processWellCmd.Flags().IntVar(&pwCutoff, "cutoff", 200, "")
 	processWellCmd.Flags().BoolVar(&pwOverwrite, "overwrite", false, "")
-	processWellCmd.Flags().StringVar(&pwTmpDir, "tmpDir", "", "")
 	processWellCmd.Flags().StringVar(&pwId, "id", "", "")
 }

@@ -23,13 +23,12 @@ var logoCutoff int
 var rootDir string
 var outputMode string
 var overwrite bool
-var tmpDir string
 
 // batchCmd represents the logo command
 var batchCmd = &cobra.Command{
 	Use:   "batch",
 	Short: "Do the analysis for a determined batch file",
-	Long: `The logo command will generate the logo files of a given batch file. The following env variables and wr are needed:
+	Long: `The batch command will generate the logo files of a given batch file. The following env variables and wr are needed:
 
 SELEX_PHP_ROOT: Directory matching the php data folder
 SELEX_SEQ_DIR: Directory matching the sequence directory
@@ -51,6 +50,11 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 		batchPath = val
 
 		dir, err := spacek40.CreateTmpDir()
+		if err != nil {
+			return err
+		}
+
+		err = os.Setenv("SELEX_TMP_DIR_ROOT", dir)
 		if err != nil {
 			return err
 		}
@@ -90,8 +94,6 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				rootDir,
 				"--cutoff",
 				strconv.Itoa(logoCutoff),
-				"--tmpDir",
-				dir,
 				"--id",
 				batchName,
 			}

@@ -385,7 +385,7 @@ func fileExists(path string) bool {
 }
 
 func CreateTmpDir() (string, error) {
-	TempDir = filepath.Join(rootDir, "tmp"+randomString(30))
+	TempDir = filepath.Join(rootDir, "tmp-"+randomString(30))
 	err := os.MkdirAll(TempDir, 0755)
 
 	return TempDir, err
