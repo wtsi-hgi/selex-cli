@@ -110,7 +110,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 
 		wrClient.SetJobRerun(overwrite)
 
-		err = wrClient.ExecuteAndWait(cmds, "1-selex-cli-processWell-"+batchName, nil)
+		err = wrClient.ExecuteAndWait(cmds, batchName, "1-selex-cli-processWell", nil)
 		if err != nil {
 			return err
 		}
