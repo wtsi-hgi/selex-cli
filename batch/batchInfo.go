@@ -78,6 +78,7 @@ func (bI *BInfo) KmerStrSize() string {
 	return kLen
 }
 
+// Identifier returns a row identifier in the format: bI.Barcode_bI.Batch_bI.Seed_bI.Mul_bI.Cycle
 func (bI *BInfo) Identifier() string {
 	return strings.Join([]string{
 		bI.Barcode,
@@ -88,6 +89,7 @@ func (bI *BInfo) Identifier() string {
 	}, "_")
 }
 
+// SimpleIdentifier returns a row identifier in the format: bI.Barcode + bI.Batch + bI.Cycle
 func (bI *BInfo) SimpleIdentifier() string {
 	return strings.Join([]string{
 		bI.Barcode,
