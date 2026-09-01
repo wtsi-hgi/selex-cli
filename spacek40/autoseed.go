@@ -36,6 +36,20 @@ func AutoSeed(bI *batch.BInfo) error {
 		localMaxCutoff,
 	}, "_")
 
+	var destPath string
+	switch outputMode {
+	case directory:
+		destPath = filepath.Join(rootDir, outputBaseName+".svg")
+	case php:
+		destPath = filepath.Join(rootDir, "svg", "totalauto_logos", outputBaseName+"_logos.svg")
+	default:
+		return fmt.Errorf("invalid ouput mode: %v", outputMode)
+	}
+
+	if fileExists(destPath) {
+		return nil
+	}
+
 	rawLogosInputSvg := filepath.Join(TempDir, outputBaseName+".svg")
 
 	args := []string{
@@ -181,11 +195,6 @@ func AutoSeed(bI *batch.BInfo) error {
 	_, err = file.Write(data)
 	if err != nil {
 		return fmt.Errorf("could not write autoseed output svg file: %v", err)
-	}
-
-	destPath := filepath.Join(rootDir, outputBaseName+".svg")
-	if outputMode == php {
-		destPath = filepath.Join(rootDir, "svg", "totalauto_logos", outputBaseName+"_logos.svg")
 	}
 
 	err = moveFile(svgPath, destPath, true)
