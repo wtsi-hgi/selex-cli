@@ -1,6 +1,3 @@
-/*
-Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-*/
 package cmd
 
 import (
@@ -42,7 +39,7 @@ var processAsCmd = &cobra.Command{
 			return err
 		}
 
-		_, err = spacek40.CreateSubTmpDir(filepath.Join(dir, info.Identifier()), "AutoSeed")
+		tmpDir, err := spacek40.CreateSubTmpDir(filepath.Join(dir, info.Identifier()), "AutoSeed")
 		if err != nil {
 			return err
 		}
@@ -69,6 +66,8 @@ var processAsCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
+
+		err = spacek40.DeleteTempDir(tmpDir)
 
 		return nil
 	},
