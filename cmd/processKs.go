@@ -42,6 +42,7 @@ var processKsCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
+		fmt.Println("Created temp dir:", tmpDir)
 
 		fmt.Println("Processing", info)
 		err = info.SetCycle(pksCycle)

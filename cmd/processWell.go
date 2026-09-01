@@ -42,11 +42,11 @@ var processWellCmd = &cobra.Command{
 			return err
 		}
 
-		dir, err = spacek40.CreateSubTmpDir(dir, info.Identifier())
+		tmpDir, err := spacek40.CreateSubTmpDir(dir, info.Identifier())
 		if err != nil {
 			return err
 		}
-		fmt.Println("Created temp dir:", dir)
+		fmt.Println("Created temp dir:", tmpDir)
 
 		fmt.Println("Processing", info)
 
@@ -136,6 +136,11 @@ var processWellCmd = &cobra.Command{
 		}
 
 		err = wrClient.Execute(asCmds, "2-selex-cli-autoseed-"+pwId, nil)
+		if err != nil {
+			return err
+		}
+
+		err = spacek40.DeleteTempDir(tmpDir)
 		if err != nil {
 			return err
 		}
