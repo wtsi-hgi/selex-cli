@@ -113,16 +113,6 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 
 		wrClient.SetJobRerun(overwrite)
 
-		err = wrClient.Execute(
-			[]string{"selex-cli processCleanup --tmpDir " + dir},
-			"3-selex-cli-processCleanUp-"+batchName,
-			[]string{
-				"1-selex-cli-processWell-" + batchName,
-				"2-selex-cli-kemerSpace-" + batchName,
-				"2-selex-cli-autoseed-" + batchName,
-			},
-		)
-
 		err = wrClient.ExecuteAndWait(cmds, "1-selex-cli-processWell-"+batchName, nil)
 		if err != nil {
 			return err

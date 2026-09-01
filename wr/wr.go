@@ -87,6 +87,7 @@ func (w *Wr) createJobs(commands []string, group string, dep []string) []*jobque
 	requirements.Cores = 2
 	for _, cmd := range commands {
 		j := w.scheduler.NewJob(cmd, group, group, group, "", requirements)
+		j.CwdMatters = false
 
 		var depends jobqueue.Dependencies
 		for _, d := range dep {

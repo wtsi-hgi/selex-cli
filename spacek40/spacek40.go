@@ -385,15 +385,24 @@ func fileExists(path string) bool {
 }
 
 func CreateTmpDir() (string, error) {
-	TempDir = filepath.Join(rootDir, "tmp-"+randomString(30))
-	err := os.MkdirAll(TempDir, 0755)
-
+	//TODO: Revert to creating a dir once wr bugs are fixed
+	tempDir, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+	TempDir = tempDir
 	return TempDir, err
 }
 
 func CreateSubTmpDir(path, name string) (string, error) {
+	//TODO: Revert to creating a subdir once wr bugs are fixed
+	path, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+
 	TempDir = filepath.Join(path, name)
-	err := os.MkdirAll(TempDir, 0755)
+	err = os.MkdirAll(TempDir, 0755)
 	return TempDir, err
 }
 
