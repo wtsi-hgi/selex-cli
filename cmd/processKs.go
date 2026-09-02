@@ -2,8 +2,6 @@ package cmd
 
 import (
 	"fmt"
-	"path/filepath"
-	"selex-cli/batch"
 	"selex-cli/seqDeDuper"
 	"selex-cli/spacek40"
 
@@ -23,26 +21,15 @@ var processKsCmd = &cobra.Command{
 	Short:  "",
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		err := parseArgs(pksOutputMode, pksOutputDir)
+		_, err := parseArgs(pksOutputMode, pksOutputDir)
 		if err != nil {
 			return err
 		}
 
-		info, err := batch.UnmarshalBInfo([]byte(pksRow))
+		info, err := initSubCommand(pksRow)
 		if err != nil {
 			return err
 		}
-
-		dir, err := checkEnvVar("SELEX_TMP_DIR_ROOT")
-		if err != nil {
-			return err
-		}
-
-		tmpDir, err := spacek40.CreateSubTmpDir(filepath.Join(dir, info.Identifier()), "kmerSpace")
-		if err != nil {
-			return err
-		}
-		fmt.Println("Created temp dir:", tmpDir)
 
 		fmt.Println("Processing", info)
 		err = info.SetCycle(pksCycle)
@@ -63,11 +50,6 @@ var processKsCmd = &cobra.Command{
 		}
 
 		err = spacek40.KmerSpace(info)
-		if err != nil {
-			return err
-		}
-
-		err = spacek40.DeleteTempDir(tmpDir)
 		if err != nil {
 			return err
 		}

@@ -11,13 +11,13 @@ func KmerSpace(bI *batch.BInfo) error {
 	outputPath := filepath.Join(TempDir, bI.SimpleIdentifier()+"_sig.seq_Kmer_summary10to10.svg")
 
 	var destPath string
-	switch outputMode {
-	case directory:
-		destPath = filepath.Join(rootDir, filepath.Base(outputPath))
-	case php:
-		destPath = filepath.Join(rootDir, "svg", "kmerspace10", filepath.Base(outputPath))
+	switch OutputMode {
+	case Directory:
+		destPath = filepath.Join(RootDir, filepath.Base(outputPath))
+	case Php:
+		destPath = filepath.Join(RootDir, "svg", "kmerspace10", filepath.Base(outputPath))
 	default:
-		return fmt.Errorf("invalid output mode: %v", outputMode)
+		return fmt.Errorf("invalid output mode: %v", OutputMode)
 	}
 
 	if fileExists(destPath) {

@@ -14,7 +14,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var batchPath string
 var batchName string
 var logoCutoff int
 var rootDir string
@@ -32,27 +31,16 @@ SELEX_SEQ_DIR: Directory matching the sequence directory
 SELEX_BATCH_DIR: Directory matching the batch directory
 `,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		err := parseArgs(outputMode, rootDir)
+		outputDir, err := parseArgs(outputMode, rootDir)
 		if err != nil {
 			return err
 		}
 
-		val, err := checkEnvVar("SELEX_BATCH_DIR")
+		batchPath, err := checkEnvVar("SELEX_BATCH_DIR")
 		if err != nil {
 			return err
 		}
-		if err = checkDirExists(val); err != nil {
-			return err
-		}
-		batchPath = val
-
-		dir, err := spacek40.CreateTmpDir()
-		if err != nil {
-			return err
-		}
-
-		err = os.Setenv("SELEX_TMP_DIR_ROOT", dir)
-		if err != nil {
+		if err = checkDirExists(batchPath); err != nil {
 			return err
 		}
 
@@ -101,7 +89,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			cmds = append(cmds, strings.Join(cmd, " "))
 		}
 
-		wrClient, err := wr.New(time.Hour * 24 * 5)
+		wrClient, err := wr.New(time.Hour*24*5, outputDir)
 		if err != nil {
 			return err
 		}
@@ -137,10 +125,10 @@ func checkDirExists(dir string) error {
 	return nil
 }
 
-func parseArgs(dirMode, outputDir string) error {
+func parseArgs(dirMode, outputDir string) (string, error) {
 	val, err := checkEnvVar("SELEX_SEQ_DIR")
 	if err = checkDirExists(val); err != nil {
-		return err
+		return "", err
 	}
 	batch.SequencesDir = val
 
@@ -148,19 +136,19 @@ func parseArgs(dirMode, outputDir string) error {
 
 	switch dirMode {
 	case "dir":
-		spacek40.SetOutputDirectoryMode(outputDir)
+		spacek40.OutputMode = spacek40.Directory
 	case "php":
-		val, err := checkEnvVar("SELEX_PHP_ROOT")
+		outputDir, err = checkEnvVar("SELEX_PHP_ROOT")
 		if err != nil {
-			return err
+			return "", err
 		}
-		outputDir = val
-		spacek40.SetOutputPhpMode(outputDir)
+		spacek40.OutputMode = spacek40.Php
 	default:
-		return errors.New("Invalid output mode")
+		return "", errors.New("Invalid output mode")
 	}
+	spacek40.RootDir = outputDir
 
-	return nil
+	return outputDir, nil
 }
 
 func init() {

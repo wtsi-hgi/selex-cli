@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"fmt"
+	"os"
 	"selex-cli/batch"
 	"selex-cli/seqDeDuper"
 	"selex-cli/spacek40"
@@ -27,26 +28,15 @@ var processWellCmd = &cobra.Command{
 	Short:  "",
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		info, err := batch.UnmarshalBInfo([]byte(pwRow))
+		outputDir, err := parseArgs(pwOutputMode, pwOutputDir)
 		if err != nil {
 			return err
 		}
 
-		err = parseArgs(pwOutputMode, pwOutputDir)
+		info, err := initSubCommand(pwRow)
 		if err != nil {
 			return err
 		}
-
-		dir, err := checkEnvVar("SELEX_TMP_DIR_ROOT")
-		if err != nil {
-			return err
-		}
-
-		tmpDir, err := spacek40.CreateSubTmpDir(dir, info.Identifier())
-		if err != nil {
-			return err
-		}
-		fmt.Println("Created temp dir:", tmpDir)
 
 		fmt.Println("Processing", info)
 
@@ -123,7 +113,7 @@ var processWellCmd = &cobra.Command{
 			asCmds = append(asCmds, strings.Join(c2, " "))
 		}
 
-		wrClient, err := wr.New(time.Hour * 5)
+		wrClient, err := wr.New(time.Hour*5, outputDir)
 		if err != nil {
 			return err
 		}
@@ -140,13 +130,24 @@ var processWellCmd = &cobra.Command{
 			return err
 		}
 
-		err = spacek40.DeleteTempDir(tmpDir)
-		if err != nil {
-			return err
-		}
-
 		return nil
 	},
+}
+
+func initSubCommand(row string) (*batch.BInfo, error) {
+	info, err := batch.UnmarshalBInfo([]byte(row))
+	if err != nil {
+		return nil, err
+	}
+
+	tmpDir, err := os.Getwd()
+	if err != nil {
+		return nil, err
+	}
+	spacek40.TempDir = tmpDir
+	fmt.Println("Created temp dir:", tmpDir)
+
+	return info, nil
 }
 
 func init() {

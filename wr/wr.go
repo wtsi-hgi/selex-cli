@@ -16,9 +16,10 @@ type Wr struct {
 	context    context.Context
 	ctxCancel  context.CancelFunc
 	jobOptions client.SubmitJobsOptions
+	cwd        string
 }
 
-func New(timeout time.Duration) (*Wr, error) {
+func New(timeout time.Duration, cwd string) (*Wr, error) {
 	schedulerSettings := client.SchedulerSettings{
 		Deployment:  "production",
 		Timeout:     time.Minute * 5,
@@ -47,6 +48,7 @@ func New(timeout time.Duration) (*Wr, error) {
 		context:    ctx,
 		ctxCancel:  cancel,
 		jobOptions: client.SubmitJobsOptions{},
+		cwd:        cwd,
 	}, nil
 }
 
@@ -88,6 +90,12 @@ func (w *Wr) createJobs(commands []string, id, group string, dep []string) []*jo
 	for _, cmd := range commands {
 		j := w.scheduler.NewJob(cmd, group+"-"+id, group, group+"-"+id, "", requirements)
 		j.CwdMatters = false
+		j.Cwd = w.cwd
+		j.Behaviours = append(j.Behaviours, &jobqueue.Behaviour{
+			When: jobqueue.OnExit,
+			Do:   jobqueue.CleanupAll,
+			Arg:  nil,
+		})
 
 		var depends jobqueue.Dependencies
 		for _, d := range dep {

@@ -56,7 +56,7 @@ func PFM(bI *batch.BInfo) error {
 
 	outputFiles = append(outputFiles, pfmPath, shortPfmPath, shortPfmPath+".png")
 
-	if outputMode == php {
+	if OutputMode == Php {
 		err := pfmToPhp()
 		if err != nil {
 			return err
@@ -120,11 +120,11 @@ func TrimPfm(pfmPath, shortPfmPath, seed string) error {
 	return err
 }
 
-// pfmToPhp moves the pfm files to the php file structure
+// pfmToPhp moves the pfm files to the Php file structure
 func pfmToPhp() error {
 	shortPfmLogoFile := findFileBySuffix("_short.pfm.png")
 	err := moveFile(shortPfmLogoFile,
-		filepath.Join(rootDir, "png", "shortpfm", filepath.Base(shortPfmLogoFile)),
+		filepath.Join(RootDir, "png", "shortpfm", filepath.Base(shortPfmLogoFile)),
 		true,
 	)
 	if err != nil {
@@ -133,7 +133,7 @@ func pfmToPhp() error {
 
 	shortPfmFile := findFileBySuffix("_short.pfm")
 	err = moveFile(shortPfmFile,
-		filepath.Join(rootDir, "pfm", "shortspacek", filepath.Base(shortPfmFile)),
+		filepath.Join(RootDir, "pfm", "shortspacek", filepath.Base(shortPfmFile)),
 		true,
 	)
 	if err != nil {
