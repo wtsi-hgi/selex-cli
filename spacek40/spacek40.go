@@ -17,29 +17,17 @@ import (
 	"github.com/beevik/etree"
 )
 
-var outputMode = directory
-var rootDir string
+var OutputMode = Directory
+var RootDir string
 var outputFiles []string
 var TempDir string
 
 type outMode int
 
 const (
-	directory outMode = iota
-	php
+	Directory outMode = iota
+	Php
 )
-
-// SetOutputPhpMode changes the outputMode and rootDir globals to the paths provided
-func SetOutputPhpMode(phpRootDir string) {
-	outputMode = php
-	rootDir = phpRootDir
-}
-
-// SetOutputDirectoryMode changes the outputMode and rootDir globals to the paths provided
-func SetOutputDirectoryMode(dir string) {
-	outputMode = directory
-	rootDir = dir
-}
 
 // FullLogosCmd runs the sequence of actions to generate the logos, dinuc cropouts and the main logos output.
 func FullLogosCmd(bI *batch.BInfo, cutoff int) error {
@@ -74,7 +62,7 @@ func FullLogosCmd(bI *batch.BInfo, cutoff int) error {
 		outputFiles = append(outputFiles, out)
 	}
 
-	if outputMode == php {
+	if OutputMode == Php {
 		err = fullLogosToPhp(bI)
 		if err != nil {
 			return err
@@ -84,7 +72,7 @@ func FullLogosCmd(bI *batch.BInfo, cutoff int) error {
 	return nil
 }
 
-// fullLogosToPhp moves files to the php file structure
+// fullLogosToPhp moves files to the Php file structure
 func fullLogosToPhp(bI *batch.BInfo) error {
 	logoFile := findFileBySuffix(bI.Identifier() + ".svg")
 
@@ -102,7 +90,7 @@ func fullLogosToPhp(bI *batch.BInfo) error {
 		return err
 	}
 
-	err = moveFile(oneHitLogo, filepath.Join(rootDir, "png", "onehit", filepath.Base(oneHitLogo)), true)
+	err = moveFile(oneHitLogo, filepath.Join(RootDir, "png", "onehit", filepath.Base(oneHitLogo)), true)
 	if err != nil {
 		return err
 	}
@@ -122,13 +110,13 @@ func fullLogosToPhp(bI *batch.BInfo) error {
 		return err
 	}
 
-	err = moveFile(dinucFile, filepath.Join(rootDir, "thum", "dinucdep_sub", filepath.Base(dinucFile)), true)
+	err = moveFile(dinucFile, filepath.Join(RootDir, "thum", "dinucdep_sub", filepath.Base(dinucFile)), true)
 	if err != nil {
 		return err
 	}
 
 	err = moveFile(logoFile, filepath.Join(
-		rootDir,
+		RootDir,
 		"svg",
 		"svg",
 		bI.Identifier()+".svg",
@@ -139,7 +127,7 @@ func fullLogosToPhp(bI *batch.BInfo) error {
 
 	err = moveFile(
 		findFileBySuffix("_ADM_riverlake_logo.svg"),
-		filepath.Join(rootDir, "png", "ADM_riverlake", bI.Identifier()+"_ADM_riverlake_logo.svg"),
+		filepath.Join(RootDir, "png", "ADM_riverlake", bI.Identifier()+"_ADM_riverlake_logo.svg"),
 		true,
 	)
 
@@ -151,7 +139,7 @@ func runSpacek40Cmd(args []string) (string, error) {
 	fmt.Println("Running: spacek40 " + strings.Join(args, " "))
 
 	cmd := exec.Command("spacek40", args...)
-	cmd.Dir = rootDir
+	cmd.Dir = RootDir
 	stdout, err := cmd.Output()
 	if err != nil {
 		return string(stdout), fmt.Errorf("Error running spacek40 command: %v\nSTDOUT:\n%v", err, string(stdout))
@@ -164,7 +152,7 @@ func runSpacek40Cmd(args []string) (string, error) {
 // runGrepCmd runs a grep command with the given args
 func runGrepCmd(args []string) (string, error) {
 	cmd := exec.Command("grep", args...)
-	cmd.Dir = rootDir
+	cmd.Dir = RootDir
 	stdout, err := cmd.Output()
 	if err != nil {
 		fmt.Println("Error running spacek40 command", string(stdout))
@@ -178,7 +166,7 @@ func runGrepCmd(args []string) (string, error) {
 func runCmd(cmd_ []string) (string, error) {
 	fmt.Println("Running: " + strings.Join(cmd_, " "))
 	cmd := exec.Command("bash", "-c", strings.Join(cmd_, " "))
-	cmd.Dir = rootDir
+	cmd.Dir = RootDir
 	stdout, err := cmd.Output()
 	if err != nil {
 		fmt.Println("Error running command", string(stdout))
@@ -382,32 +370,6 @@ func fileExists(path string) bool {
 		return false
 	}
 	return true
-}
-
-func CreateTmpDir() (string, error) {
-	//TODO: Revert to creating a dir once wr bugs are fixed
-	tempDir, err := os.Getwd()
-	if err != nil {
-		return "", err
-	}
-	TempDir = tempDir
-	return TempDir, err
-}
-
-func CreateSubTmpDir(path, name string) (string, error) {
-	//TODO: Revert to creating a subdir once wr bugs are fixed
-	path, err := os.Getwd()
-	if err != nil {
-		return "", err
-	}
-
-	TempDir = filepath.Join(path, name)
-	err = os.MkdirAll(TempDir, 0755)
-	return TempDir, err
-}
-
-func DeleteTempDir(path string) error {
-	return os.RemoveAll(path)
 }
 
 func randomString(length int) string {

@@ -3,7 +3,7 @@ module selex-cli
 go 1.26.3
 
 require (
-	github.com/VertebrateResequencing/wr v0.37.1
+	github.com/VertebrateResequencing/wr v0.37.2
 	github.com/beevik/etree v1.7.0
 	github.com/inconshreveable/log15/v3 v3.2.1
 	github.com/smartystreets/goconvey v1.8.1

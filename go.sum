@@ -10,8 +10,8 @@ github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERo
 github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
 github.com/VertebrateResequencing/muxfys/v5 v5.0.0 h1:ASB1mDI7Rktg3i58n3j83eFsRkB3BNHIKwKdpSgVnYg=
 github.com/VertebrateResequencing/muxfys/v5 v5.0.0/go.mod h1:oStKDzj40rTFGe29cGzRNe8y8dZ/EdzEE9rBn5+OX1w=
-github.com/VertebrateResequencing/wr v0.37.1 h1:OVf25w8AKqtnWMthd8xwfL9ZXncEd7sWMd/z/oEbJhE=
-github.com/VertebrateResequencing/wr v0.37.1/go.mod h1:F4OFlcMZ9z1HNi0c681QwDtelQIpo8n5bc1+YSQrDCo=
+github.com/VertebrateResequencing/wr v0.37.2 h1:bg4cqNXyKTz3LTjcZslFdB3P4y2zqUH8NHHtSpO/FGU=
+github.com/VertebrateResequencing/wr v0.37.2/go.mod h1:F4OFlcMZ9z1HNi0c681QwDtelQIpo8n5bc1+YSQrDCo=
 github.com/VividCortex/ewma v1.2.0 h1:f58SaIzcDXrSy3kWaHNvuJgJ3Nmz59Zji6XoJR/q1ow=
 github.com/VividCortex/ewma v1.2.0/go.mod h1:nz4BbCtbLyFDeC9SUHbtcT5644juEuWfUAUnGx7j5l4=
 github.com/acarl005/stripansi v0.0.0-20180116102854-5a71ef0e047d h1:licZJFw2RwpHMqeKTCYkitsPqHNxTmd4SNR5r94FGM8=

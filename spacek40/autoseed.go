@@ -37,13 +37,13 @@ func AutoSeed(bI *batch.BInfo) error {
 	}, "_")
 
 	var destPath string
-	switch outputMode {
-	case directory:
-		destPath = filepath.Join(rootDir, outputBaseName+".svg")
-	case php:
-		destPath = filepath.Join(rootDir, "svg", "totalauto_logos", outputBaseName+"_logos.svg")
+	switch OutputMode {
+	case Directory:
+		destPath = filepath.Join(RootDir, outputBaseName+".svg")
+	case Php:
+		destPath = filepath.Join(RootDir, "svg", "totalauto_logos", outputBaseName+"_logos.svg")
 	default:
-		return fmt.Errorf("invalid ouput mode: %v", outputMode)
+		return fmt.Errorf("invalid ouput mode: %v", OutputMode)
 	}
 
 	if fileExists(destPath) {
