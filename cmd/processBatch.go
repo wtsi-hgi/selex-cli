@@ -113,9 +113,8 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 func checkEnvVar(env string) (string, error) {
 	if val, ok := os.LookupEnv(env); ok {
 		return val, nil
-	} else {
-		return "", errors.New(env + " environment variable not set")
 	}
+	return "", errors.New(env + " environment variable not set")
 }
 
 func checkDirExists(dir string) error {

@@ -24,7 +24,7 @@ func AutoSeed(bI *batch.BInfo) error {
 	logoNumberCutoff := "100"
 	iupacCutoff := "-"
 
-	seedFields := 6
+	seedFields := 5
 
 	outputBaseName := strings.Join([]string{
 		bI.SimpleIdentifier() + batch.SeqFileSuffix,
