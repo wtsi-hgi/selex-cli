@@ -14,7 +14,7 @@ import (
 )
 
 // AutoSeed runs the sequence of actions to find possible seeds and then generate the logos file detailing each one
-func AutoSeed(bI *batch.BInfo) error {
+func AutoSeed(bI *batch.BInfo, overwrite bool) error {
 
 	multiNomial := "1"
 	minSeedLen := "10"
@@ -46,7 +46,7 @@ func AutoSeed(bI *batch.BInfo) error {
 		return fmt.Errorf("invalid ouput mode: %v", OutputMode)
 	}
 
-	if fileExists(destPath) {
+	if fileExists(destPath) && !overwrite {
 		return nil
 	}
 

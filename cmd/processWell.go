@@ -109,6 +109,12 @@ var processWellCmd = &cobra.Command{
 				"--cycle",
 				cyc,
 			}
+
+			if pwOverwrite {
+				c1 = append(c1, "--overwrite")
+				c2 = append(c2, "--overwrite")
+			}
+
 			ksCmds = append(ksCmds, strings.Join(c1, " "))
 			asCmds = append(asCmds, strings.Join(c2, " "))
 		}

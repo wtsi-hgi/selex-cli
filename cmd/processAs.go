@@ -13,6 +13,7 @@ var pasOutputMode string
 var pasOutputDir string
 var pasCutoff int
 var pasCycle string
+var pasOverwrite bool
 
 // processAsCmd represents the processAs command
 var processAsCmd = &cobra.Command{
@@ -49,7 +50,7 @@ var processAsCmd = &cobra.Command{
 			}
 		}
 
-		err = spacek40.AutoSeed(info)
+		err = spacek40.AutoSeed(info, pasOverwrite)
 		if err != nil {
 			return err
 		}
@@ -70,4 +71,5 @@ func init() {
 	processAsCmd.Flags().StringVar(&pasOutputDir, "outputDir", "", "")
 	processAsCmd.Flags().IntVar(&pasCutoff, "cutoff", 200, "")
 	processAsCmd.Flags().StringVar(&pasCycle, "cycle", "", "")
+	processAsCmd.Flags().BoolVar(&pasOverwrite, "overwrite", false, "")
 }

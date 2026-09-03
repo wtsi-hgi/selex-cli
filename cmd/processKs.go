@@ -13,6 +13,7 @@ var pksOutputMode string
 var pksOutputDir string
 var pksCutoff int
 var pksCycle string
+var pksOverwrite bool
 
 // processKsCmd represents the processAsKs command
 var processKsCmd = &cobra.Command{
@@ -49,7 +50,7 @@ var processKsCmd = &cobra.Command{
 			}
 		}
 
-		err = spacek40.KmerSpace(info)
+		err = spacek40.KmerSpace(info, pksOverwrite)
 		if err != nil {
 			return err
 		}
@@ -70,4 +71,5 @@ func init() {
 	processKsCmd.Flags().StringVar(&pksOutputDir, "outputDir", "", "")
 	processKsCmd.Flags().IntVar(&pksCutoff, "cutoff", 200, "")
 	processKsCmd.Flags().StringVar(&pksCycle, "cycle", "", "")
+	processKsCmd.Flags().BoolVar(&pksOverwrite, "overwrite", false, "")
 }
