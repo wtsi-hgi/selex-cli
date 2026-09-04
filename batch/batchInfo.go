@@ -2,6 +2,7 @@ package batch
 
 import (
 	"encoding/json"
+	"errors"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -9,6 +10,7 @@ import (
 )
 
 type BInfo struct {
+	batchNum string
 	Name     string
 	IType    string
 	Barcode  string
@@ -50,6 +52,18 @@ func (bI *BInfo) SetCycle(cycle string) error {
 	bI.BackgroundCycle = *bakCycle
 	bI.Unique = *unique
 
+	return nil
+}
+
+func (bI *BInfo) SetSeed(seed string) error {
+	match, err := regexp.MatchString("[ACGTUN]", seed)
+	if err != nil {
+		return err
+	}
+	if !match {
+		return errors.New("invalid seed: " + seed)
+	}
+	bI.Seed = seed
 	return nil
 }
 
@@ -178,4 +192,17 @@ func (bI *BInfo) CycleIterations() []string {
 	}
 
 	return cycles
+}
+
+func (bI *BInfo) toRecord() []string {
+	return []string{
+		bI.Name,
+		bI.IType,
+		bI.Barcode,
+		bI.Batch,
+		bI.Seed,
+		strconv.Itoa(bI.Mul),
+		bI.Cycle,
+		bI.Feature1,
+	}
 }
