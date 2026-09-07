@@ -193,14 +193,15 @@ func (b *Batch) Info() (*BInfo, error) {
 	return info, nil
 }
 
-func (b *Batch) Write() error {
-	b.Close()
+func (b *Batch) String() string {
+	return fmt.Sprint(b.headerRow) + "\n" + fmt.Sprint(b.table)
+}
 
+func (b *Batch) Write() error {
 	fmt.Println(b.headerRow)
 	for _, info := range b.table {
 		fmt.Println(info.batchNum, info.toRecord())
 	}
-
 	return nil
 }
 
