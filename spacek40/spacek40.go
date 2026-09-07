@@ -20,7 +20,7 @@ import (
 var OutputMode = Directory
 var RootDir string
 var outputFiles []string
-var TempDir string
+var TempDir = "."
 
 type outMode int
 
@@ -139,7 +139,7 @@ func runSpacek40Cmd(args []string) (string, error) {
 	fmt.Println("Running: spacek40 " + strings.Join(args, " "))
 
 	cmd := exec.Command("spacek40", args...)
-	cmd.Dir = RootDir
+	cmd.Dir = TempDir
 	stdout, err := cmd.Output()
 	if err != nil {
 		return string(stdout), fmt.Errorf("Error running spacek40 command: %v\nSTDOUT:\n%v", err, string(stdout))
@@ -152,7 +152,7 @@ func runSpacek40Cmd(args []string) (string, error) {
 // runGrepCmd runs a grep command with the given args
 func runGrepCmd(args []string) (string, error) {
 	cmd := exec.Command("grep", args...)
-	cmd.Dir = RootDir
+	cmd.Dir = TempDir
 	stdout, err := cmd.Output()
 	if err != nil {
 		fmt.Println("Error running spacek40 command", string(stdout))
@@ -166,7 +166,7 @@ func runGrepCmd(args []string) (string, error) {
 func runCmd(cmd_ []string) (string, error) {
 	fmt.Println("Running: " + strings.Join(cmd_, " "))
 	cmd := exec.Command("bash", "-c", strings.Join(cmd_, " "))
-	cmd.Dir = RootDir
+	cmd.Dir = TempDir
 	stdout, err := cmd.Output()
 	if err != nil {
 		fmt.Println("Error running command", string(stdout))
