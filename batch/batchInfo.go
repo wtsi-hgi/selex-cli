@@ -133,7 +133,17 @@ func (b *Batch) Close() {
 }
 
 func (bI *BInfo) String() string {
-	return strings.Join([]string{"BATCH RECORD:", bI.Barcode, bI.Batch, bI.Cycle}, " ")
+	return strings.Join([]string{
+		"BATCH RECORD:",
+		bI.Name,
+		bI.IType,
+		bI.Barcode,
+		bI.Batch,
+		bI.Seed,
+		strconv.Itoa(bI.Mul),
+		bI.Cycle,
+		bI.Feature1,
+	}, " ")
 }
 
 func (bI *BInfo) sigBasePath() string {
