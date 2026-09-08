@@ -22,7 +22,7 @@ var processKsCmd = &cobra.Command{
 	Short:  "",
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		_, err := parseArgs(pksOutputMode, pksOutputDir)
+		err := parseArgs(pksOutputMode, &pksOutputDir)
 		if err != nil {
 			return err
 		}
