@@ -9,7 +9,6 @@ import (
 var pagRow string
 var pagOutputMode string
 var pagOutputDir string
-var pagTmpPath string
 
 // processAutoGenCmd represents the processAutoGen command
 var processAutoGenCmd = &cobra.Command{
@@ -24,6 +23,11 @@ var processAutoGenCmd = &cobra.Command{
 		}
 
 		info, err := initSubCommand(pagRow)
+		if err != nil {
+			return err
+		}
+
+		pagTmpPath, err := checkEnvVar("SELEX-AUTOGEN-TMP-DIR")
 		if err != nil {
 			return err
 		}
@@ -47,6 +51,5 @@ func init() {
 
 	processAutoGenCmd.Flags().StringVar(&pagOutputMode, "outputMode", "", "")
 	processAutoGenCmd.Flags().StringVar(&pagOutputDir, "outputDir", "", "")
-	processAutoGenCmd.Flags().StringVar(&pagTmpPath, "tmpPath", "", "")
 
 }

@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"fmt"
+	"os"
 	"selex-cli/batch"
 	"selex-cli/spacek40"
 	"selex-cli/wr"
@@ -51,6 +52,11 @@ var autoSeedCmd = &cobra.Command{
 			return err
 		}
 
+		err = os.Setenv("SELEX-AUTOGEN-TMP-DIR", tmpDir)
+		if err != nil {
+			return err
+		}
+
 		var cmds []string
 
 		for batch.Rows() {
@@ -74,8 +80,6 @@ var autoSeedCmd = &cobra.Command{
 				asOutputMode,
 				"--outputDir",
 				asDestDir,
-				"--tmpPath",
-				tmpDir,
 			}
 
 			cmds = append(cmds, strings.Join(c, " "))
@@ -104,8 +108,6 @@ var autoSeedCmd = &cobra.Command{
 			asOutputMode,
 			"--outputDir",
 			asDestDir,
-			"--tmpPath",
-			tmpDir,
 		}
 
 		err = wrClient.Execute([]string{strings.Join(joinCmd, " ")}, asBatchName, "2-selex-cli-AutoGenJoin", []string{"1-selex-cli-AutoGen-" + asBatchName})
