@@ -154,19 +154,31 @@ func AutoSeedJoin(path string) (map[string]string, error) {
 	var files []string
 	w := fs.Walk(path)
 	for w.Step() {
+		f, err := os.Stat(w.Path())
+		if err != nil {
+			return nil, fmt.Errorf("failed to check path: %v", err)
+		}
+		if f.Mode().IsDir() {
+			continue
+		}
 		files = append(files, w.Path())
 	}
 
 	seeds := make(map[string]string)
 	for _, f := range files {
-		id := strings.Split(f, ".")[0]
+		id := filepath.Base(strings.Split(f, ".")[0])
 
 		seed, err := os.ReadFile(f)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("failed to read autogen file: %v", err)
 		}
 
 		seeds[id] = string(seed)
+	}
+
+	err := os.RemoveAll(path)
+	if err != nil {
+		return nil, fmt.Errorf("failed to delete autogen tmp dir %v", err)
 	}
 
 	return seeds, nil

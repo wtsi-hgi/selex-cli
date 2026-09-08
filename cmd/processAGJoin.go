@@ -57,7 +57,6 @@ var processAGJoinCmd = &cobra.Command{
 			}
 
 			fmt.Println(info, " -> New Seed:", seeds[info.Identifier()])
-
 		}
 
 		return nil

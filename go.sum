@@ -12,6 +12,8 @@ github.com/VertebrateResequencing/muxfys/v5 v5.0.0 h1:ASB1mDI7Rktg3i58n3j83eFsRk
 github.com/VertebrateResequencing/muxfys/v5 v5.0.0/go.mod h1:oStKDzj40rTFGe29cGzRNe8y8dZ/EdzEE9rBn5+OX1w=
 github.com/VertebrateResequencing/wr v0.37.2 h1:bg4cqNXyKTz3LTjcZslFdB3P4y2zqUH8NHHtSpO/FGU=
 github.com/VertebrateResequencing/wr v0.37.2/go.mod h1:F4OFlcMZ9z1HNi0c681QwDtelQIpo8n5bc1+YSQrDCo=
+github.com/VertebrateResequencing/wr v0.37.3-0.20260907120631-d6c2a36aa0e2 h1:R14rn9hslcTuqq7Ev2qZ+wNWDX0DVnyKITjiO6xIj/E=
+github.com/VertebrateResequencing/wr v0.37.3-0.20260907120631-d6c2a36aa0e2/go.mod h1:AUrsAtmTqFGg5jXW4XQVTJKC9Mm/ffFXvbEj2PiRzwk=
 github.com/VividCortex/ewma v1.2.0 h1:f58SaIzcDXrSy3kWaHNvuJgJ3Nmz59Zji6XoJR/q1ow=
 github.com/VividCortex/ewma v1.2.0/go.mod h1:nz4BbCtbLyFDeC9SUHbtcT5644juEuWfUAUnGx7j5l4=
 github.com/acarl005/stripansi v0.0.0-20180116102854-5a71ef0e047d h1:licZJFw2RwpHMqeKTCYkitsPqHNxTmd4SNR5r94FGM8=
@@ -20,6 +22,8 @@ github.com/alexflint/go-filemutex v1.3.0 h1:LgE+nTUWnQCyRKbpoceKZsPQbs84LivvgwUy
 github.com/alexflint/go-filemutex v1.3.0/go.mod h1:U0+VA/i30mGBlLCrFPGtTe9y6wGQfNAWPBTekHQ+c8A=
 github.com/beevik/etree v1.7.0 h1:xjBk9O4p4x7D1YajePjfLzdaFC4/uYUENA7P0pv6gXA=
 github.com/beevik/etree v1.7.0/go.mod h1:bh4zJxiIr62SOf9pRzN7UUYaEDa9HEKafK25+sLc0Gc=
+github.com/carbocation/runningvariance v0.0.0-20221016154922-fd8c026dff91 h1:TVBPdjDz9pv2w5fXQu4z9dkZ0FqEMpLxGBgAXD+CVg8=
+github.com/carbocation/runningvariance v0.0.0-20221016154922-fd8c026dff91/go.mod h1:OB+aBmr+WgXzZkel8AnWiVYCRiCI+2LM0HJeD6DG6kg=
 github.com/cespare/xxhash/v2 v2.3.0 h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=
 github.com/cespare/xxhash/v2 v2.3.0/go.mod h1:VGX0DQ3Q6kWi7AoAeZDth3/j3BFtOZR5XLFGgcrjCOs=
 github.com/clipperhouse/displaywidth v0.11.0 h1:lBc6kY44VFw+TDx4I8opi/EtL9m20WSEFgwIwO+UVM8=
@@ -107,6 +111,8 @@ github.com/jpillora/backoff v1.0.0 h1:uvFg412JmmHBHw7iwprIxkPMI+sGQ4kzOWsMeHnm2E
 github.com/jpillora/backoff v1.0.0/go.mod h1:J/6gKK9jxlEcS3zixgDgUAsiuZ7yrSoa/FX5e0EB2j4=
 github.com/jtolds/gls v4.20.0+incompatible h1:xdiiI2gbIgH/gLH7ADydsJ1uDOEzR8yvV7C0MuV77Wo=
 github.com/jtolds/gls v4.20.0+incompatible/go.mod h1:QJZ7F/aHp+rZTRtaJ1ow/lLfFfVYBRgL+9YlvaHOwJU=
+github.com/kardianos/osext v0.0.0-20190222173326-2bc1f35cddc0 h1:iQTw/8FWTuc7uiaSepXwyf3o52HaUYcV+Tu66S3F5GA=
+github.com/kardianos/osext v0.0.0-20190222173326-2bc1f35cddc0/go.mod h1:1NbS8ALrpOvjt0rHPNLyCIeMtbizbir8U//inJ+zuB8=
 github.com/kballard/go-shellquote v0.0.0-20180428030007-95032a82bc51 h1:Z9n2FFNUXsshfwJMBgNA0RU6/i7WVaAegv3PtuIHPMs=
 github.com/kballard/go-shellquote v0.0.0-20180428030007-95032a82bc51/go.mod h1:CzGEWj7cYgsdH8dAjBGEr58BoE7ScuLd+fwFZ44+/x8=
 github.com/klauspost/compress v1.18.6 h1:2jupLlAwFm95+YDR+NwD2MEfFO9d4z4Prjl1XXDjuao=
@@ -189,6 +195,8 @@ github.com/sb10/l15h/v2 v2.0.0 h1:Re0ctPvEs2u5Nxa1NBmiZQcq/QlwjXjRo3Zr6haNXvE=
 github.com/sb10/l15h/v2 v2.0.0/go.mod h1:XPxleN/EPW+opApVMINFow2TmoxFIjubpPIKXXB3ruk=
 github.com/sb10/waitgroup v0.0.0-20200305124406-7ed665007efa h1:Jkd+i41ngWutxOxTm5XUJZuL994VqBVQ+7v9BhG1nok=
 github.com/sb10/waitgroup v0.0.0-20200305124406-7ed665007efa/go.mod h1:ujmbAd5fjxk/WkSN0yjYyJAydnSPmEg2wT34ouds9Co=
+github.com/sevlyar/go-daemon v0.1.6 h1:EUh1MDjEM4BI109Jign0EaknA2izkOyi0LV3ro3QQGs=
+github.com/sevlyar/go-daemon v0.1.6/go.mod h1:6dJpPatBT9eUwM5VCw9Bt6CdX9Tk6UWvhW3MebLDRKE=
 github.com/shirou/gopsutil/v4 v4.26.5 h1:RPcBXkpz7kOj9PqGFQOlBPZHsyaPvPVQc098y9RmCNM=
 github.com/shirou/gopsutil/v4 v4.26.5/go.mod h1:LZ6ewCSkBqUpvSOf+LsTGnRinC6iaNUNMGBtDkJBaLQ=
 github.com/sirupsen/logrus v1.7.0/go.mod h1:yWOB1SBYBC5VeMP7gHvWumXLIWorT60ONWic61uBYv0=

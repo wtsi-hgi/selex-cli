@@ -3,7 +3,7 @@ module selex-cli
 go 1.26.3
 
 require (
-	github.com/VertebrateResequencing/wr v0.37.2
+	github.com/VertebrateResequencing/wr v0.37.3-0.20260907120631-d6c2a36aa0e2
 	github.com/beevik/etree v1.7.0
 	github.com/inconshreveable/log15/v3 v3.2.1
 	github.com/smartystreets/goconvey v1.8.1
@@ -17,6 +17,7 @@ require (
 	github.com/VertebrateResequencing/muxfys/v5 v5.0.0 // indirect
 	github.com/VividCortex/ewma v1.2.0 // indirect
 	github.com/alexflint/go-filemutex v1.3.0 // indirect
+	github.com/carbocation/runningvariance v0.0.0-20221016154922-fd8c026dff91 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/clipperhouse/displaywidth v0.11.0 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
@@ -51,6 +52,7 @@ require (
 	github.com/jinzhu/configor v1.2.2 // indirect
 	github.com/jpillora/backoff v1.0.0 // indirect
 	github.com/jtolds/gls v4.20.0+incompatible // indirect
+	github.com/kardianos/osext v0.0.0-20190222173326-2bc1f35cddc0 // indirect
 	github.com/kballard/go-shellquote v0.0.0-20180428030007-95032a82bc51 // indirect
 	github.com/klauspost/compress v1.18.6 // indirect
 	github.com/klauspost/cpuid/v2 v2.3.0 // indirect
@@ -83,6 +85,7 @@ require (
 	github.com/rs/xid v1.6.0 // indirect
 	github.com/sb10/l15h/v2 v2.0.0 // indirect
 	github.com/sb10/waitgroup v0.0.0-20200305124406-7ed665007efa // indirect
+	github.com/sevlyar/go-daemon v0.1.6 // indirect
 	github.com/shirou/gopsutil/v4 v4.26.5 // indirect
 	github.com/smarty/assertions v1.16.0 // indirect
 	github.com/spf13/pflag v1.0.10 // indirect

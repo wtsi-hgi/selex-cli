@@ -180,13 +180,13 @@ func runCmd(cmd_ []string) (string, error) {
 func recordOutput(data, fileAbsPath string) error {
 	file, err := os.Create(fileAbsPath)
 	if err != nil {
-		return err
+		return fmt.Errorf("failed to record output: %v", err)
 	}
 	defer file.Close()
 
 	_, err = file.Write([]byte(data))
 	outputFiles = append(outputFiles, fileAbsPath)
-	return err
+	return fmt.Errorf("failed to record output: %v", err)
 }
 
 func moveFile(sourcePath, destPath string, record bool) error {
