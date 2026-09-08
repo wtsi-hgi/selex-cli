@@ -381,3 +381,11 @@ func randomString(length int) string {
 	}
 	return string(b)
 }
+
+func CreateTmpDir() (string, error) {
+	path, err := os.MkdirTemp(RootDir, "tmp-"+randomString(35))
+	if err != nil {
+		return "", err
+	}
+	return path, nil
+}
