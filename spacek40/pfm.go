@@ -37,7 +37,7 @@ func PFM(bI *batch.BInfo) error {
 	shortPfmPath := basePath + "_short.pfm"
 	err = TrimPfm(pfmPath, shortPfmPath, bI.Seed)
 	if err != nil {
-		return fmt.Errorf("could not trim pfm file: %v", err)
+		return fmt.Errorf("could not trim pfm file: %w", err)
 	}
 
 	args = []string{
@@ -91,7 +91,7 @@ func TrimPfm(pfmPath, shortPfmPath, seed string) error {
 			if err == io.EOF {
 				break
 			}
-			return fmt.Errorf("could not read pfm file: %v", err)
+			return fmt.Errorf("could not read pfm file: %w", err)
 		}
 		record = record[12 : 12+len(seed)]
 
@@ -110,7 +110,7 @@ func TrimPfm(pfmPath, shortPfmPath, seed string) error {
 		}
 		err = writer.Write(record)
 		if err != nil {
-			return fmt.Errorf("could not write to pfm file: %v", err)
+			return fmt.Errorf("could not write to pfm file: %w", err)
 		}
 	}
 	writer.Flush()
@@ -128,7 +128,7 @@ func pfmToPhp() error {
 		true,
 	)
 	if err != nil {
-		return fmt.Errorf("could not move pfm output to php: %v", err)
+		return fmt.Errorf("could not move pfm output to php: %w", err)
 	}
 
 	shortPfmFile := findFileBySuffix("_short.pfm")
@@ -137,7 +137,7 @@ func pfmToPhp() error {
 		true,
 	)
 	if err != nil {
-		return fmt.Errorf("could not move pfm output to php: %v", err)
+		return fmt.Errorf("could not move pfm output to php: %w", err)
 	}
 	return nil
 }

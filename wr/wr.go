@@ -33,11 +33,11 @@ func New(timeout time.Duration, cwd string) (*Wr, error) {
 		cmd := exec.Command("wr", "manager", "start")
 		_, err := cmd.Output()
 		if err != nil {
-			return nil, fmt.Errorf("could not start manager: %v", err)
+			return nil, fmt.Errorf("could not start manager: %w", err)
 		}
 		s, err = client.New(schedulerSettings)
 		if err != nil {
-			return nil, fmt.Errorf("error creating wr client: %v", err)
+			return nil, fmt.Errorf("error creating wr client: %w", err)
 		}
 	}
 
