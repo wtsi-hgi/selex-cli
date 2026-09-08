@@ -107,3 +107,23 @@ func (w *Wr) createJobs(commands []string, id, group string, dep []string) []*jo
 	}
 	return jobs
 }
+
+func (w *Wr) GetGroupStdout(id, group string) ([]string, error) {
+	var outputs []string
+
+	jobs, err := w.scheduler.FindJobsByRepGroupSuffix(group + "-" + id)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, j := range jobs {
+		out, err := j.StdOut()
+		if err != nil {
+			return nil, err
+		}
+
+		outputs = append(outputs, out)
+	}
+
+	return outputs, nil
+}
