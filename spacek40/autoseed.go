@@ -11,7 +11,6 @@ import (
 	"strings"
 
 	"github.com/beevik/etree"
-	"github.com/kr/fs"
 )
 
 const (
@@ -136,53 +135,30 @@ func outputBaseName(bI *batch.BInfo) string {
 	}, "_")
 }
 
-func AutoSeedGen(bI *batch.BInfo, tmpPath string) error {
+func AutoSeedGen(bI *batch.BInfo) error {
 	seeds, err := autoSeedGeneration(bI, minSeedLen, maxSeedLen, 1)
 	if err != nil {
 		return err
 	}
 
-	err = recordOutput(seeds[0], filepath.Join(tmpPath, bI.Identifier()+".autoGenSeed"))
-	if err != nil {
-		return err
-	}
+	fmt.Println("Seed discovered:")
+	fmt.Println(bI.Identifier() + ":" + seeds[0])
 
 	return nil
 }
 
-func AutoSeedJoin(batch *batch.Batch, path string) error {
-	var files []string
-	w := fs.Walk(path)
-	for w.Step() {
-		f, err := os.Stat(w.Path())
-		if err != nil {
-			return fmt.Errorf("failed to check path: %w", err)
-		}
-		if f.Mode().IsDir() {
-			continue
-		}
-		files = append(files, w.Path())
-	}
-
+func AutoSeedGenJoin(b *batch.Batch, autoSeedOutputs []string, batchDir string, overwrite bool) error {
 	seeds := make(map[string]string)
-	for _, f := range files {
-		id := filepath.Base(strings.Split(f, ".")[0])
+	for _, asOutput := range autoSeedOutputs {
+		discovered := strings.Split(asOutput, "\n")
+		discovered = strings.Split(discovered[len(discovered)-1], ":")
 
-		seed, err := os.ReadFile(f)
-		if err != nil {
-			return fmt.Errorf("failed to read autogen file: %w", err)
-		}
-
-		seeds[id] = string(seed)
+		id, seed := discovered[0], discovered[1]
+		seeds[id] = seed
 	}
 
-	err := os.RemoveAll(path)
-	if err != nil {
-		return fmt.Errorf("failed to delete autogen tmp dir %w", err)
-	}
-
-	for batch.Rows() {
-		info, err := batch.Info()
+	for b.Rows() {
+		info, err := b.Info()
 		if err != nil {
 			return err
 		}
@@ -192,6 +168,23 @@ func AutoSeedJoin(batch *batch.Batch, path string) error {
 		if err != nil {
 			return err
 		}
+	}
+
+	var outPath string
+	if overwrite {
+		outPath = filepath.Join(TempDir, b.Name+batch.BatchFileExtension)
+	} else {
+		outPath = filepath.Join(TempDir, b.Name+"-autogen"+batch.BatchFileExtension)
+	}
+
+	err := b.WriteTo(outPath)
+	if err != nil {
+		return fmt.Errorf("error writing autoseed batch outputs: %w", err)
+	}
+
+	err = moveFile(outPath, filepath.Join(batchDir, filepath.Base(outPath)), true)
+	if err != nil {
+		return fmt.Errorf("error writing autoseed batch file: %w", err)
 	}
 
 	return nil

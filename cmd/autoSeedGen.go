@@ -2,9 +2,7 @@ package cmd
 
 import (
 	"fmt"
-	"os"
 	"selex-cli/batch"
-	"selex-cli/spacek40"
 	"selex-cli/wr"
 	"strings"
 	"time"
@@ -16,6 +14,7 @@ var asBatchName string
 var asOutputMode string
 var asDestDir string
 var asOverwrite bool
+var asOverwriteBatch bool
 
 // autoSeedCmd represents the editLine command
 var autoSeedCmd = &cobra.Command{
@@ -43,16 +42,6 @@ var autoSeedCmd = &cobra.Command{
 		}
 
 		batch, err := parser.Parse(asBatchName)
-		if err != nil {
-			return err
-		}
-
-		tmpDir, err := spacek40.CreateTmpDir()
-		if err != nil {
-			return err
-		}
-
-		err = os.Setenv("SELEX-AUTOGEN-TMP-DIR", tmpDir)
 		if err != nil {
 			return err
 		}
@@ -85,8 +74,6 @@ var autoSeedCmd = &cobra.Command{
 			cmds = append(cmds, strings.Join(c, " "))
 		}
 
-		fmt.Println(batch)
-
 		wrClient, err := wr.New(time.Hour*5, asDestDir)
 		if err != nil {
 			return err
@@ -110,7 +97,37 @@ var autoSeedCmd = &cobra.Command{
 			asDestDir,
 		}
 
+		if asOverwriteBatch {
+			joinCmd = append(joinCmd, "--batch-overwrite")
+		}
+
 		err = wrClient.Execute([]string{strings.Join(joinCmd, " ")}, asBatchName, "2-selex-cli-AutoGenJoin", []string{"1-selex-cli-AutoGen-" + asBatchName})
+
+		bCmd := []string{
+			"selex-cli",
+			"batch",
+			"--outputMode",
+			asOutputMode,
+			"--dest-dir",
+			asDestDir,
+		}
+
+		if asOverwriteBatch {
+			bCmd = append(bCmd, "--name")
+			bCmd = append(bCmd, asBatchName)
+		} else {
+			bCmd = append(bCmd, "--name")
+			bCmd = append(bCmd, asBatchName+"-autogen")
+		}
+
+		if asOverwrite {
+			bCmd = append(bCmd, "--overwrite")
+		}
+
+		err = wrClient.Execute([]string{strings.Join(bCmd, " ")}, asBatchName, "3-selex-cli-AutoGenBatch", []string{"2-selex-cli-AutoGenJoin-" + asBatchName})
+		if err != nil {
+			return err
+		}
 
 		return nil
 	},
@@ -120,7 +137,8 @@ func init() {
 	rootCmd.AddCommand(autoSeedCmd)
 	autoSeedCmd.Flags().StringVar(&asBatchName, "name", "", "The name of the batch file to process without the extension")
 
-	autoSeedCmd.Flags().BoolVar(&asOverwrite, "overwrite", false, "Overwrite destination files")
+	autoSeedCmd.Flags().BoolVar(&asOverwrite, "overwrite", false, "Whether the plots and graphs should be overwritten")
 	autoSeedCmd.Flags().StringVar(&asOutputMode, "outputMode", "php", "")
 	autoSeedCmd.Flags().StringVar(&asDestDir, "outputDir", "", "")
+	autoSeedCmd.Flags().BoolVar(&asOverwriteBatch, "batch-overwrite", false, "Weather the batch file should be overwritten")
 }

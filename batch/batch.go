@@ -58,6 +58,7 @@ func (p *Parser) batchPath(name string) string {
 // Batch represents the parsed content of a batch file, including the number of
 // motif columns and the table data.
 type Batch struct {
+	Name         string
 	path         string
 	table        []*BInfo
 	headerParsed bool
@@ -73,6 +74,7 @@ type Batch struct {
 func newBatch(batchPath string) (*Batch, error) {
 	b := &Batch{
 		path: batchPath,
+		Name: filepath.Base(batchPath[:len(batchPath)-len(BatchFileExtension)]),
 	}
 
 	err := b.loadReaderFromPath()
@@ -197,11 +199,34 @@ func (b *Batch) String() string {
 	return fmt.Sprint(b.headerRow) + "\n" + fmt.Sprint(b.table)
 }
 
-func (b *Batch) Write() error {
+func (b *Batch) WriteTo(path string) error {
 	fmt.Println(b.headerRow)
 	for _, info := range b.table {
 		fmt.Println(info.batchNum, info.toRecord())
 	}
+
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	writer := csv.NewWriter(f)
+	writer.Comma = '\t'
+
+	err = writer.Write(b.headerRow)
+	if err != nil {
+		return err
+	}
+
+	for _, info := range b.table {
+		err = writer.Write(info.toRecord())
+		if err != nil {
+			return err
+		}
+	}
+
+	writer.Flush()
 	return nil
 }
 

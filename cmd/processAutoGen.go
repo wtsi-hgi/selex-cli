@@ -27,12 +27,7 @@ var processAutoGenCmd = &cobra.Command{
 			return err
 		}
 
-		pagTmpPath, err := checkEnvVar("SELEX-AUTOGEN-TMP-DIR")
-		if err != nil {
-			return err
-		}
-
-		err = spacek40.AutoSeedGen(info, pagTmpPath)
+		err = spacek40.AutoSeedGen(info)
 		if err != nil {
 			return err
 		}
