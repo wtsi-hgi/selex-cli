@@ -1,0 +1,80 @@
+package cmd
+
+import (
+	"fmt"
+	"selex-cli/batch"
+	"selex-cli/spacek40"
+
+	"github.com/spf13/cobra"
+)
+
+var pajBatchName string
+var pajDestDir string
+var pajOutputMode string
+var pajOverwrite bool
+var pajTmpPath string
+
+// processAGJoinCmd represents the processAGJoin command
+var processAGJoinCmd = &cobra.Command{
+	Use:    "processAGJoin",
+	Hidden: true,
+	Short:  "",
+	Long:   ``,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		err := parseArgs(pajOutputMode, &pajDestDir)
+		if err != nil {
+			return err
+		}
+
+		batchPath, err := checkEnvVar("SELEX_BATCH_DIR")
+		if err != nil {
+			return err
+		}
+		if err = checkDirExists(batchPath); err != nil {
+			return err
+		}
+
+		fmt.Println("Reading batch file...")
+		parser, err := batch.New(batchPath)
+		if err != nil {
+			return err
+		}
+
+		batch, err := parser.Parse(pajBatchName)
+		if err != nil {
+			return err
+		}
+
+		seeds, err := spacek40.AutoSeedJoin(pajTmpPath)
+		if err != nil {
+			return err
+		}
+
+		for batch.Rows() {
+			info, err := batch.Info()
+			if err != nil {
+				return err
+			}
+
+			fmt.Println(info, " -> New Seed:", seeds[info.Identifier()])
+
+		}
+
+		return nil
+	},
+}
+
+func init() {
+	rootCmd.AddCommand(processAGJoinCmd)
+
+	processAGJoinCmd.Flags().StringVar(&pajBatchName, "name", "", "The name of the batch file to process without the extension")
+	err := processAGJoinCmd.MarkFlagRequired("name")
+	if err != nil {
+		panic(err)
+	}
+
+	processAGJoinCmd.Flags().StringVar(&pajOutputMode, "outputMode", "php", "[ php | dir ] dir outputs to a given directory instead of the php integration")
+	processAGJoinCmd.Flags().StringVar(&pajDestDir, "outputDir", "", "Optional: The directory to place the files in")
+	processAGJoinCmd.Flags().BoolVar(&pajOverwrite, "overwrite", false, "Overwrite destination files")
+	processAGJoinCmd.Flags().StringVar(&pajTmpPath, "tmpPath", "", "")
+}
