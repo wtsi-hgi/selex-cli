@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/beevik/etree"
+	"github.com/kr/fs"
 )
 
 const (
@@ -43,7 +44,7 @@ func AutoSeed(bI *batch.BInfo, overwrite bool) error {
 		return nil
 	}
 
-	seeds, err := AutoSeedGeneration(bI, minSeedLen, maxSeedLen, logoNumberCutoff)
+	seeds, err := autoSeedGeneration(bI, minSeedLen, maxSeedLen, logoNumberCutoff)
 
 	// Create output SVG
 	outputSvg := etree.NewDocument()
@@ -135,7 +136,43 @@ func outputBaseName(bI *batch.BInfo) string {
 	}, "_")
 }
 
-func AutoSeedGeneration(bI *batch.BInfo, minLength, maxLength, seedNum int) ([]string, error) {
+func AutoSeedGen(bI *batch.BInfo, tmpPath string) error {
+	seeds, err := autoSeedGeneration(bI, minSeedLen, maxSeedLen, 1)
+	if err != nil {
+		return err
+	}
+
+	err = recordOutput(seeds[0], filepath.Join(tmpPath, bI.Identifier()+".autoGenSeed"))
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func AutoSeedJoin(path string) (map[string]string, error) {
+	var files []string
+	w := fs.Walk(path)
+	for w.Step() {
+		files = append(files, w.Path())
+	}
+
+	seeds := make(map[string]string)
+	for _, f := range files {
+		id := strings.Split(f, ".")[0]
+
+		seed, err := os.ReadFile(f)
+		if err != nil {
+			return nil, err
+		}
+
+		seeds[id] = string(seed)
+	}
+
+	return seeds, nil
+}
+
+func autoSeedGeneration(bI *batch.BInfo, minLength, maxLength, seedNum int) ([]string, error) {
 	outBaseName := outputBaseName(bI)
 	rawLogosInputSvg := filepath.Join(TempDir, outBaseName+".svg")
 
