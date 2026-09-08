@@ -10,18 +10,18 @@ import (
 func TestWR(t *testing.T) {
 	Convey("We can get a WR client instance with a timeout", t, func() {
 
-		wr, err := New(time.Second * 5)
+		wr, err := New(time.Second*5, ".")
 		So(err, ShouldBeNil)
 		So(wr, ShouldNotBeNil)
 		So(wr, ShouldHaveSameTypeAs, &Wr{})
 
 		Convey("Where the command completes and wait for it to complete", func() {
-			err := wr.ExecuteAndWait([]string{"echo '1'"}, "", nil)
+			err := wr.ExecuteAndWait([]string{"echo '1'"}, "", "", nil)
 			So(err, ShouldBeNil)
 		})
 
 		Convey("Where the command fails", func() {
-			err := wr.ExecuteAndWait([]string{"echo '1' && false"}, "", nil)
+			err := wr.ExecuteAndWait([]string{"echo '1' && false"}, "", "", nil)
 			So(err, ShouldNotBeNil)
 		})
 

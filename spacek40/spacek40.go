@@ -142,7 +142,7 @@ func runSpacek40Cmd(args []string) (string, error) {
 	cmd.Dir = TempDir
 	stdout, err := cmd.Output()
 	if err != nil {
-		return string(stdout), fmt.Errorf("Error running spacek40 command: %v\nSTDOUT:\n%v", err, string(stdout))
+		return string(stdout), fmt.Errorf("Error running spacek40 command: %w\nSTDOUT:\n%w", err, string(stdout))
 	}
 
 	return string(stdout), nil
@@ -180,13 +180,17 @@ func runCmd(cmd_ []string) (string, error) {
 func recordOutput(data, fileAbsPath string) error {
 	file, err := os.Create(fileAbsPath)
 	if err != nil {
-		return fmt.Errorf("failed to record output: %v", err)
+		return fmt.Errorf("failed to record output: %w", err)
 	}
 	defer file.Close()
 
 	_, err = file.Write([]byte(data))
 	outputFiles = append(outputFiles, fileAbsPath)
-	return fmt.Errorf("failed to record output: %v", err)
+	if err != nil {
+		return fmt.Errorf("failed to record output: %w", err)
+	}
+
+	return nil
 }
 
 func moveFile(sourcePath, destPath string, record bool) error {

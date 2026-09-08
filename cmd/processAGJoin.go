@@ -11,7 +11,7 @@ import (
 var pajBatchName string
 var pajDestDir string
 var pajOutputMode string
-var pajOverwrite bool
+var pajBatchOverwrite bool
 var pajTmpPath string
 
 // processAGJoinCmd represents the processAGJoin command
@@ -65,6 +65,7 @@ func init() {
 
 	processAGJoinCmd.Flags().StringVar(&pajOutputMode, "outputMode", "php", "[ php | dir ] dir outputs to a given directory instead of the php integration")
 	processAGJoinCmd.Flags().StringVar(&pajDestDir, "outputDir", "", "Optional: The directory to place the files in")
-	processAGJoinCmd.Flags().BoolVar(&pajOverwrite, "overwrite", false, "Overwrite destination files")
+	processAGJoinCmd.Flags().BoolVar(&pajBatchOverwrite, "overwrite", false, "Overwrite destination files")
 	processAGJoinCmd.Flags().StringVar(&pajTmpPath, "tmpPath", "", "")
+
 }

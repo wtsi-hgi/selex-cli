@@ -17,7 +17,7 @@ func KmerSpace(bI *batch.BInfo, overwrite bool) error {
 	case Php:
 		destPath = filepath.Join(RootDir, "svg", "kmerspace10", filepath.Base(outputPath))
 	default:
-		return fmt.Errorf("invalid output mode: %v", OutputMode)
+		return fmt.Errorf("invalid output mode: %w", OutputMode)
 	}
 
 	if fileExists(destPath) && !overwrite {
@@ -36,7 +36,7 @@ func KmerSpace(bI *batch.BInfo, overwrite bool) error {
 
 	_, err := runSpacek40Cmd(args)
 	if err != nil {
-		return fmt.Errorf("error running kmerspace command: %v", err)
+		return fmt.Errorf("error running kmerspace command: %w", err)
 	}
 
 	outputFiles = append(outputFiles, outputPath)
