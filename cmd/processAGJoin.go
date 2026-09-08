@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"selex-cli/batch"
 	"selex-cli/spacek40"
+	"selex-cli/wr"
+	"time"
 
 	"github.com/spf13/cobra"
 )
@@ -44,16 +46,20 @@ var processAGJoinCmd = &cobra.Command{
 			return err
 		}
 
-		pajTmpPath, err := checkEnvVar("SELEX-AUTOGEN-TMP-DIR")
+		wrClient, err := wr.New(time.Hour*5, pajDestDir)
 		if err != nil {
 			return err
 		}
 
-		err = spacek40.AutoSeedJoin(batch, pajTmpPath)
+		outputs, err := wrClient.GetGroupStdout(pajBatchName, "1-selex-cli-AutoGen")
 		if err != nil {
 			return err
 		}
 
+		err = spacek40.AutoSeedGenJoin(batch, outputs, batchPath, pajBatchOverwrite)
+		if err != nil {
+			return err
+		}
 		return nil
 	},
 }
@@ -69,6 +75,6 @@ func init() {
 
 	processAGJoinCmd.Flags().StringVar(&pajOutputMode, "outputMode", "php", "[ php | dir ] dir outputs to a given directory instead of the php integration")
 	processAGJoinCmd.Flags().StringVar(&pajDestDir, "outputDir", "", "Optional: The directory to place the files in")
-	processAGJoinCmd.Flags().BoolVar(&pajBatchOverwrite, "overwrite", false, "Overwrite destination files")
+	processAGJoinCmd.Flags().BoolVar(&pajBatchOverwrite, "batch-overwrite", false, "Overwrite destination files")
 
 }
