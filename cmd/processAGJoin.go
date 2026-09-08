@@ -45,18 +45,9 @@ var processAGJoinCmd = &cobra.Command{
 			return err
 		}
 
-		seeds, err := spacek40.AutoSeedJoin(pajTmpPath)
+		err = spacek40.AutoSeedJoin(batch, pajTmpPath)
 		if err != nil {
 			return err
-		}
-
-		for batch.Rows() {
-			info, err := batch.Info()
-			if err != nil {
-				return err
-			}
-
-			fmt.Println(info, " -> New Seed:", seeds[info.Identifier()])
 		}
 
 		return nil

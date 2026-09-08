@@ -150,13 +150,13 @@ func AutoSeedGen(bI *batch.BInfo, tmpPath string) error {
 	return nil
 }
 
-func AutoSeedJoin(path string) (map[string]string, error) {
+func AutoSeedJoin(batch *batch.Batch, path string) error {
 	var files []string
 	w := fs.Walk(path)
 	for w.Step() {
 		f, err := os.Stat(w.Path())
 		if err != nil {
-			return nil, fmt.Errorf("failed to check path: %v", err)
+			return fmt.Errorf("failed to check path: %v", err)
 		}
 		if f.Mode().IsDir() {
 			continue
@@ -170,7 +170,7 @@ func AutoSeedJoin(path string) (map[string]string, error) {
 
 		seed, err := os.ReadFile(f)
 		if err != nil {
-			return nil, fmt.Errorf("failed to read autogen file: %v", err)
+			return fmt.Errorf("failed to read autogen file: %v", err)
 		}
 
 		seeds[id] = string(seed)
@@ -178,10 +178,23 @@ func AutoSeedJoin(path string) (map[string]string, error) {
 
 	err := os.RemoveAll(path)
 	if err != nil {
-		return nil, fmt.Errorf("failed to delete autogen tmp dir %v", err)
+		return fmt.Errorf("failed to delete autogen tmp dir %v", err)
 	}
 
-	return seeds, nil
+	for batch.Rows() {
+		info, err := batch.Info()
+		if err != nil {
+			return err
+		}
+
+		fmt.Println(info, " -> New Seed:", seeds[info.Identifier()])
+		err = info.SetSeed(seeds[info.Identifier()])
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 func autoSeedGeneration(bI *batch.BInfo, minLength, maxLength, seedNum int) ([]string, error) {

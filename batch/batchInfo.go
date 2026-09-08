@@ -56,7 +56,7 @@ func (bI *BInfo) SetCycle(cycle string) error {
 }
 
 func (bI *BInfo) SetSeed(seed string) error {
-	match, err := regexp.MatchString("[ACGTUN]", seed)
+	match, err := regexp.MatchString("[ACGTUN]+", seed)
 	if err != nil {
 		return err
 	}
