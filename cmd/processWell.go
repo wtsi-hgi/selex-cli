@@ -28,7 +28,7 @@ var processWellCmd = &cobra.Command{
 	Short:  "",
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		outputDir, err := parseArgs(pwOutputMode, pwOutputDir)
+		err := parseArgs(pwOutputMode, &pwOutputDir)
 		if err != nil {
 			return err
 		}
@@ -119,7 +119,7 @@ var processWellCmd = &cobra.Command{
 			asCmds = append(asCmds, strings.Join(c2, " "))
 		}
 
-		wrClient, err := wr.New(time.Hour*5, outputDir)
+		wrClient, err := wr.New(time.Hour*5, pwOutputDir)
 		if err != nil {
 			return err
 		}

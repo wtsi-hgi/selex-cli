@@ -16,7 +16,7 @@ import (
 
 var batchName string
 var logoCutoff int
-var rootDir string
+var destDir string
 var outputMode string
 var overwrite bool
 
@@ -31,7 +31,7 @@ SELEX_SEQ_DIR: Directory matching the sequence directory
 SELEX_BATCH_DIR: Directory matching the batch directory
 `,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		outputDir, err := parseArgs(outputMode, rootDir)
+		err := parseArgs(outputMode, &destDir)
 		if err != nil {
 			return err
 		}
@@ -76,7 +76,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				"--outputMode",
 				outputMode,
 				"--outputDir",
-				rootDir,
+				destDir,
 				"--cutoff",
 				strconv.Itoa(logoCutoff),
 				"--id",
@@ -89,7 +89,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			cmds = append(cmds, strings.Join(cmd, " "))
 		}
 
-		wrClient, err := wr.New(time.Hour*24*5, outputDir)
+		wrClient, err := wr.New(time.Hour*24*5, destDir)
 		if err != nil {
 			return err
 		}
@@ -124,10 +124,10 @@ func checkDirExists(dir string) error {
 	return nil
 }
 
-func parseArgs(dirMode, outputDir string) (string, error) {
+func parseArgs(dirMode string, outputDir *string) error {
 	val, err := checkEnvVar("SELEX_SEQ_DIR")
 	if err = checkDirExists(val); err != nil {
-		return "", err
+		return err
 	}
 	batch.SequencesDir = val
 
@@ -137,17 +137,17 @@ func parseArgs(dirMode, outputDir string) (string, error) {
 	case "dir":
 		spacek40.OutputMode = spacek40.Directory
 	case "php":
-		outputDir, err = checkEnvVar("SELEX_PHP_ROOT")
+		*outputDir, err = checkEnvVar("SELEX_PHP_ROOT")
 		if err != nil {
-			return "", err
+			return err
 		}
 		spacek40.OutputMode = spacek40.Php
 	default:
-		return "", errors.New("Invalid output mode")
+		return errors.New("invalid output mode")
 	}
-	spacek40.RootDir = outputDir
+	spacek40.RootDir = *outputDir
 
-	return outputDir, nil
+	return nil
 }
 
 func init() {
@@ -160,7 +160,7 @@ func init() {
 	}
 
 	batchCmd.Flags().StringVar(&outputMode, "outputMode", "php", "[ php | dir ] dir outputs to a given directory instead of the php integration")
-	batchCmd.Flags().StringVar(&rootDir, "dest-dir", "", "Optional: The directory to place the files in")
+	batchCmd.Flags().StringVar(&destDir, "dest-dir", "", "Optional: The directory to place the files in")
 
 	batchCmd.Flags().BoolVar(&overwrite, "overwrite", false, "Overwrite destination files")
 	batchCmd.Flags().IntVar(&logoCutoff, "cutoff", 200, "Optional: The cutoff to use when generating the files")
