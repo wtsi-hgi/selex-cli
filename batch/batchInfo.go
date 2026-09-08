@@ -3,7 +3,6 @@ package batch
 import (
 	"encoding/json"
 	"errors"
-	"os"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -216,15 +215,4 @@ func (bI *BInfo) toRecord() []string {
 		bI.Cycle,
 		bI.Feature1,
 	}
-}
-
-func (bI *BInfo) WriteTo(path string) error {
-	file, err := os.Create(path)
-	if err != nil {
-		return err
-	}
-	defer file.Close()
-
-	_, err = file.WriteString(strings.Join(bI.toRecord(), "\t"))
-	return err
 }
