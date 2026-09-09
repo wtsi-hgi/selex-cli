@@ -19,8 +19,9 @@ var asOverwriteBatch bool
 // autoSeedCmd represents the editLine command
 var autoSeedCmd = &cobra.Command{
 	Use:   "auto-seed-gen",
-	Short: "",
-	Long:  ``,
+	Short: "Chooses the first seed returned by autoseed and then runs the batch command on the resulting batch file",
+	Long: `This command will perform an autoseed command on every row of a given batch file. 
+It will then create a new batch file or overwrite the existing one to run the pipeline over this resulting batch file`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		err := parseArgs(asOutputMode, &asDestDir)
 		if err != nil {
@@ -53,7 +54,6 @@ var autoSeedCmd = &cobra.Command{
 			if err != nil {
 				return err
 			}
-			fmt.Println(info)
 
 			i, err := info.Marshal()
 			if err != nil {
@@ -80,6 +80,8 @@ var autoSeedCmd = &cobra.Command{
 		}
 
 		wrClient.SetJobRerun(asOverwrite)
+
+		fmt.Println("Queueing autoSeed commands...")
 
 		err = wrClient.Execute(cmds, asBatchName, "1-selex-cli-AutoGen", nil)
 		if err != nil {
@@ -112,23 +114,28 @@ var autoSeedCmd = &cobra.Command{
 			asDestDir,
 		}
 
+		bCmd = append(bCmd, "--name")
+		var bName string
 		if asOverwriteBatch {
-			bCmd = append(bCmd, "--name")
-			bCmd = append(bCmd, asBatchName)
+			bName = asBatchName
 		} else {
-			bCmd = append(bCmd, "--name")
-			bCmd = append(bCmd, asBatchName+"-autogen")
+			bName = asBatchName + "-autogen"
 		}
+		bCmd = append(bCmd, bName)
 
 		if asOverwrite {
 			bCmd = append(bCmd, "--overwrite")
 		}
 
-		err = wrClient.Execute([]string{strings.Join(bCmd, " ")}, asBatchName, "3-selex-cli-AutoGenBatch", []string{"2-selex-cli-AutoGenJoin-" + asBatchName})
+		fmt.Println("Queueing batch process for batch file:", bName)
+
+		err = wrClient.Execute([]string{strings.Join(bCmd, " ")}, bName, "3-selex-cli-AutoGenBatch", []string{"2-selex-cli-AutoGenJoin-" + asBatchName})
 		if err != nil {
 			return err
 		}
 
+		fmt.Println("All commands have been queued...")
+		fmt.Println("Results will begin to pop in as commands complete...")
 		return nil
 	},
 }
