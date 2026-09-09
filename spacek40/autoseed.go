@@ -24,7 +24,7 @@ const (
 	seedFields       = 5
 )
 
-// AutoSeed runs the sequence of actions to find possible seeds and then generate the logos file detailing each one
+// AutoSeed runs the sequence of actions to find possible seeds and then generate the logos file detailing each one.
 func AutoSeed(bI *batch.BInfo, overwrite bool) error {
 	outBaseName := outputBaseName(bI)
 	rawLogosInputSvg := filepath.Join(TempDir, outBaseName+".svg")
@@ -135,6 +135,7 @@ func outputBaseName(bI *batch.BInfo) string {
 	}, "_")
 }
 
+// AutoSeedGen handles the generation of seeds for the autoSeedGen command.
 func AutoSeedGen(bI *batch.BInfo) error {
 	seeds, err := autoSeedGeneration(bI, minSeedLen, maxSeedLen, 1)
 	if err != nil {
@@ -147,6 +148,7 @@ func AutoSeedGen(bI *batch.BInfo) error {
 	return nil
 }
 
+// AutoSeedGenJoin handles the joining of all AutoSeedGen outputs. It will then write the outputs onto the same or new batch file.
 func AutoSeedGenJoin(b *batch.Batch, autoSeedOutputs []string, batchDir string, overwrite bool) error {
 	seeds := make(map[string]string)
 	for _, asOutput := range autoSeedOutputs {
@@ -190,6 +192,7 @@ func AutoSeedGenJoin(b *batch.Batch, autoSeedOutputs []string, batchDir string, 
 	return nil
 }
 
+// autoSeedGeneration uses spacek40 to return a list of candidate seeds for a given batch row/
 func autoSeedGeneration(bI *batch.BInfo, minLength, maxLength, seedNum int) ([]string, error) {
 	outBaseName := outputBaseName(bI)
 	rawLogosInputSvg := filepath.Join(TempDir, outBaseName+".svg")

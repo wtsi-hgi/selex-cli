@@ -193,6 +193,8 @@ func recordOutput(data, fileAbsPath string) error {
 	return nil
 }
 
+// moveFile moves files from the source to the destination path.
+// Optionally recording the paths into the global output files for later use.
 func moveFile(sourcePath, destPath string, record bool) error {
 	inputFile, err := os.Open(sourcePath)
 	if err != nil {
@@ -301,6 +303,7 @@ func pruneSvg(sourcePath, svgGroup, destPath string) (string, error) {
 	return destPath, nil
 }
 
+// trimeWhiteSpaceSvg trims the svg in a given path and then returns the svg with the white space cropped out.
 func trimWhiteSpaceSvg(path string) error {
 	pngPath := filepath.Join(filepath.Dir(path), baseName(path)+".png")
 	_, err := runCmd([]string{
