@@ -143,9 +143,13 @@ It will then create a new batch file or overwrite the existing one to run the pi
 func init() {
 	rootCmd.AddCommand(autoSeedCmd)
 	autoSeedCmd.Flags().StringVar(&asBatchName, "name", "", "The name of the batch file to process without the extension")
+	if err := autoSeedCmd.MarkFlagRequired("name"); err != nil {
+		panic(err)
+	}
 
 	autoSeedCmd.Flags().BoolVar(&asOverwrite, "overwrite", false, "Whether the plots and graphs should be overwritten")
-	autoSeedCmd.Flags().StringVar(&asOutputMode, "outputMode", "php", "")
-	autoSeedCmd.Flags().StringVar(&asDestDir, "outputDir", "", "")
+	autoSeedCmd.Flags().StringVar(&asOutputMode, "outputMode", "php", "[ php | dir ] Weather to output to a directory or to integrate with the php server")
+	autoSeedCmd.Flags().StringVar(&asDestDir, "outputDir", "", "Used when in output mode directory as the destination folder")
 	autoSeedCmd.Flags().BoolVar(&asOverwriteBatch, "batch-overwrite", false, "Weather the batch file should be overwritten")
+
 }

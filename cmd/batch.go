@@ -136,6 +136,12 @@ func parseArgs(dirMode string, outputDir *string) error {
 	switch dirMode {
 	case "dir":
 		spacek40.OutputMode = spacek40.Directory
+		if *outputDir == "" {
+			*outputDir, err = os.Getwd()
+			if err != nil {
+				return err
+			}
+		}
 	case "php":
 		*outputDir, err = checkEnvVar("SELEX_PHP_ROOT")
 		if err != nil {
