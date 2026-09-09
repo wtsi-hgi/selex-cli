@@ -66,6 +66,8 @@ func PFM(bI *batch.BInfo) error {
 	return nil
 }
 
+// TrimPfm reads the pfm from the initial path and trims it according to the length of the provided seed.
+// The output is then saved to the shortPfmPath
 func TrimPfm(pfmPath, shortPfmPath, seed string) error {
 	pfmFile, err := os.Open(pfmPath)
 	if err != nil {
