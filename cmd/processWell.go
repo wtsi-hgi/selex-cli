@@ -97,7 +97,7 @@ var processWellCmd = &cobra.Command{
 			}
 			c2 := []string{
 				"selex-cli",
-				"processAs",
+				"processAutoSeed",
 				"--row",
 				"'" + string(i) + "'",
 				"--outputMode",

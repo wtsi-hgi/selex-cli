@@ -17,7 +17,7 @@ var pasOverwrite bool
 
 // processAsCmd represents the processAs command
 var processAsCmd = &cobra.Command{
-	Use:    "processAs",
+	Use:    "processAutoSeed",
 	Hidden: true,
 	Short:  "",
 	Long:   ``,
