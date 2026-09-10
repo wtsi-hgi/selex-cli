@@ -216,7 +216,7 @@ func outputBaseName(bI *batch.BInfo) string {
 }
 
 // AutoSeedGen handles the generation of seeds for the autoSeedGen command.
-func AutoSeedGen(bI *batch.BInfo) error {
+func AutoSeedGenStep(bI *batch.BInfo) error {
 	seeds, err := autoSeedGeneration(bI, minSeedLen, maxSeedLen, 1)
 	if err != nil {
 		return err

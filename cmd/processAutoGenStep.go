@@ -27,7 +27,7 @@ var processAutoGenCmd = &cobra.Command{
 			return err
 		}
 
-		err = spacek40.AutoSeedGen(info)
+		err = spacek40.AutoSeedGenStep(info)
 		if err != nil {
 			return err
 		}

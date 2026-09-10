@@ -76,11 +76,11 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				"--outputMode",
 				outputMode,
 				"--outputDir",
-				destDir,
+				strconv.Quote(destDir),
 				"--cutoff",
 				strconv.Itoa(logoCutoff),
 				"--id",
-				batchName,
+				strconv.Quote(batchName),
 			}
 			if overwrite {
 				cmd = append(cmd, "--overwrite")
