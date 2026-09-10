@@ -2,6 +2,7 @@ package spacek40
 
 import (
 	"encoding/csv"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -184,6 +185,14 @@ func AutoSeedJoin(bI *batch.BInfo, dir string) error {
 	}
 
 	fmt.Println("CLEANING:", dir)
+	if !strings.Contains(filepath.Base(dir), "tmp") {
+		return errors.New("failed to clean tmp dir: " + dir + " does not look like a tmp directory")
+	}
+
+	err = os.RemoveAll(dir)
+	if err != nil {
+		return fmt.Errorf("error removing tmp dir %s: %w", dir, err)
+	}
 
 	return nil
 }
