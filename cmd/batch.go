@@ -72,7 +72,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				"selex-cli",
 				"processWell",
 				"--row",
-				"'" + string(i) + "'",
+				strconv.Quote(i),
 				"--outputMode",
 				outputMode,
 				"--outputDir",

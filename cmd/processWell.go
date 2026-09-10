@@ -85,7 +85,7 @@ var processWellCmd = &cobra.Command{
 				"selex-cli",
 				"processKs",
 				"--row",
-				"'" + string(i) + "'",
+				strconv.Quote(i),
 				"--outputMode",
 				pwOutputMode,
 				"--outputDir",
@@ -99,7 +99,7 @@ var processWellCmd = &cobra.Command{
 				"selex-cli",
 				"processAutoSeed",
 				"--row",
-				"'" + string(i) + "'",
+				strconv.Quote(i),
 				"--outputMode",
 				pwOutputMode,
 				"--outputDir",
@@ -108,6 +108,8 @@ var processWellCmd = &cobra.Command{
 				strconv.Itoa(pwCutoff),
 				"--cycle",
 				cyc,
+				"--id",
+				pwId,
 			}
 
 			if pwOverwrite {

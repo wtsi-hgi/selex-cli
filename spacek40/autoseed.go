@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"selex-cli/batch"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -24,80 +25,142 @@ const (
 	seedFields       = 5
 )
 
-// AutoSeed runs the sequence of actions to find possible seeds and then generate the logos file detailing each one.
-func AutoSeed(bI *batch.BInfo, overwrite bool) error {
-	outBaseName := outputBaseName(bI)
-	rawLogosInputSvg := filepath.Join(TempDir, outBaseName+".svg")
-
-	var destPath string
-	switch OutputMode {
-	case Directory:
-		destPath = filepath.Join(RootDir, outBaseName+".svg")
-	case Php:
-		destPath = filepath.Join(RootDir, "svg", "totalauto_logos", outBaseName+"_logos.svg")
-	default:
-		return fmt.Errorf("invalid ouput mode: %w", OutputMode)
+// AutoSeedFork carries out the initial seed discovery and returns a sorted by value list of seeds
+func AutoSeedFork(bI *batch.BInfo, overwrite bool) ([]string, error) {
+	destPath, err := autoSeedDestPath(bI)
+	if err != nil {
+		return nil, err
 	}
-
 	if fileExists(destPath) && !overwrite {
-		return nil
+		return nil, nil
 	}
 
 	seeds, err := autoSeedGeneration(bI, minSeedLen, maxSeedLen, logoNumberCutoff)
+	if err != nil {
+		return nil, err
+	}
 
-	// Create output SVG
+	return seeds, nil
+}
+
+func AutoSeedStep(bI *batch.BInfo, id string) error {
+	idS, err := strconv.Atoi(id)
+	if err != nil {
+		return fmt.Errorf("error converting id to int: %w", err)
+	}
+	fullLogosOutput := filepath.Join(TempDir, id+".svg")
+
+	_, err = runSpacek40Cmd([]string{
+		"--f",
+		"-nocall",
+		"-m=" + multiNomial,
+		"-" + bI.KmerStrSize() + "N",
+		"-outname=" + fullLogosOutput,
+		bI.BakFile(),
+		bI.SigFile(),
+		bI.Seed,
+		"100000",
+	})
+	if err != nil {
+		return fmt.Errorf("error running spacek40 on found seed autoseed output: %w", err)
+	}
+
+	inputLogosSvg := etree.NewDocument()
+	err = inputLogosSvg.ReadFromFile(fullLogosOutput)
+	if err != nil {
+		return fmt.Errorf("error reading logos svg output: %w", err)
+	}
+	inputLogosSvgRoot := inputLogosSvg.Root()
+
+	for _, elem := range inputLogosSvgRoot.ChildElements() {
+		if elem.SelectAttrValue("id", "nil") == "group3" {
+
+			elem.SelectAttr("transform").Value = "translate(0," + strconv.Itoa(idS*110) + ")"
+			textElem := elem.ChildElements()[len(elem.ChildElements())-1]
+			textElem.SetText(bI.Seed + " - " + textElem.Text())
+		} else {
+			inputLogosSvgRoot.RemoveChild(elem)
+		}
+	}
+
+	svgPath := filepath.Join(TempDir, id+".svg")
+	destPath := filepath.Join(RootDir, filepath.Base(svgPath))
+
+	file, err := os.Create(svgPath)
+	if err != nil {
+		return fmt.Errorf("could not create autoseed output svg file: %w", err)
+	}
+	defer file.Close()
+
+	data, err := inputLogosSvg.WriteToBytes()
+	if err != nil {
+		return fmt.Errorf("could not write autoseed output svg data: %w", err)
+	}
+
+	_, err = file.Write(data)
+	if err != nil {
+		return fmt.Errorf("could not write autoseed output svg file: %w", err)
+	}
+
+	err = moveFile(svgPath, destPath, true)
+	if err != nil {
+		return fmt.Errorf("error writing autoseed output svg file: %w", err)
+	}
+
+	return nil
+}
+
+func AutoSeedJoin(bI *batch.BInfo, dir string) error {
+	ls, err := filepath.Glob(filepath.Join(dir, "*.svg"))
+	if err != nil {
+		return err
+	}
+	slices.SortFunc(ls, func(a, b string) int {
+		a, b = filepath.Base(a), filepath.Base(b)
+		a, b = a[:len(a)-4], b[:len(b)-4]
+		ai, _ := strconv.Atoi(a)
+		bi, _ := strconv.Atoi(b)
+		return ai - bi
+	})
+
 	outputSvg := etree.NewDocument()
 	var outputSvgRoot *etree.Element
 
-	logoSvgPosition := 0
-	groupPresent := false
-	for _, seed := range seeds {
-
-		_, err = runSpacek40Cmd([]string{
-			"--f",
-			"-nocall",
-			"-m=" + multiNomial,
-			"-" + bI.KmerStrSize() + "N",
-			"-outname=" + rawLogosInputSvg,
-			bI.BakFile(),
-			bI.SigFile(),
-			seed,
-			"100000",
-		})
-		if err != nil {
-			return fmt.Errorf("error running spacek40 on found seed autoseed output: %w", err)
-		}
+	for _, path := range ls {
+		fmt.Println("Joining: ", path)
 
 		inputLogosSvg := etree.NewDocument()
-		err = inputLogosSvg.ReadFromFile(rawLogosInputSvg)
+		err = inputLogosSvg.ReadFromFile(path)
 		if err != nil {
 			return fmt.Errorf("error reading logos svg output: %w", err)
 		}
 		inputLogosSvgRoot := inputLogosSvg.Root()
+
 		if outputSvgRoot == nil {
 			outputSvgRoot = outputSvg.CreateElement(inputLogosSvgRoot.FullTag())
 			outputSvgRoot.Attr = inputLogosSvgRoot.Attr
 		}
 
+		groupPresent := false
+
 		for _, elem := range inputLogosSvgRoot.ChildElements() {
 			if elem.SelectAttrValue("id", "nil") == "group3" {
-				elem.SelectAttr("transform").Value = "translate(0," + strconv.Itoa(logoSvgPosition) + ")"
-				textElem := elem.ChildElements()[len(elem.ChildElements())-1]
-				textElem.SetText(seed + " - " + textElem.Text())
-
 				outputSvgRoot.AddChild(elem)
 				groupPresent = true
 				break
 			}
 		}
-		logoSvgPosition += 110
-	}
 
-	if !groupPresent {
-		return nil
+		if !groupPresent {
+			return nil
+		}
 	}
 
 	svgPath := filepath.Join(TempDir, bI.Identifier()+".svg")
+	destPath, err := autoSeedDestPath(bI)
+	if err != nil {
+		return err
+	}
 
 	file, err := os.Create(svgPath)
 	if err != nil {
@@ -120,7 +183,24 @@ func AutoSeed(bI *batch.BInfo, overwrite bool) error {
 		return fmt.Errorf("error writing autoseed output svg file: %w", err)
 	}
 
+	fmt.Println("CLEANING:", dir)
+
 	return nil
+}
+
+func autoSeedDestPath(bI *batch.BInfo) (string, error) {
+	outBaseName := outputBaseName(bI)
+	var destPath string
+	switch OutputMode {
+	case Directory:
+		destPath = filepath.Join(RootDir, outBaseName+".svg")
+	case Php:
+		destPath = filepath.Join(RootDir, "svg", "totalauto_logos", outBaseName+"_logos.svg")
+	default:
+		return "", fmt.Errorf("invalid ouput mode: %w", OutputMode)
+	}
+
+	return destPath, nil
 }
 
 func outputBaseName(bI *batch.BInfo) string {

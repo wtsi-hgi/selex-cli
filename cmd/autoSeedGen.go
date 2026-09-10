@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"selex-cli/batch"
 	"selex-cli/wr"
+	"strconv"
 	"strings"
 	"time"
 
@@ -64,7 +65,7 @@ It will then create a new batch file or overwrite the existing one to run the pi
 				"selex-cli",
 				"processAutoGen",
 				"--row",
-				"'" + string(i) + "'",
+				strconv.Quote(i),
 				"--outputMode",
 				asOutputMode,
 				"--outputDir",
