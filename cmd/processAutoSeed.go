@@ -2,8 +2,13 @@ package cmd
 
 import (
 	"fmt"
+	"os"
 	"selex-cli/seqDeDuper"
 	"selex-cli/spacek40"
+	"selex-cli/wr"
+	"strconv"
+	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 )
@@ -14,6 +19,7 @@ var pasOutputDir string
 var pasCutoff int
 var pasCycle string
 var pasOverwrite bool
+var pasId string
 
 // processAsCmd represents the processAs command
 var processAsCmd = &cobra.Command{
@@ -50,10 +56,68 @@ var processAsCmd = &cobra.Command{
 			}
 		}
 
-		err = spacek40.AutoSeed(info, pasOverwrite)
+		tmpDir, err := spacek40.CreateTmpDir()
 		if err != nil {
 			return err
 		}
+		err = os.Setenv("SELEX_AUTOSEED_TMP_DIR", tmpDir)
+		if err != nil {
+			return err
+		}
+
+		seeds, err := spacek40.AutoSeedFork(info, pasOverwrite)
+		if err != nil {
+			return err
+		}
+
+		i, err := info.Marshal()
+		if err != nil {
+			return err
+		}
+
+		var asCmds []string
+		for id, seed := range seeds {
+
+			c := []string{
+				"selex-cli",
+				"processAutoSeedStep",
+				"--seed",
+				seed,
+				"--row",
+				strconv.Quote(i),
+				"--id",
+				strconv.Itoa(id),
+			}
+
+			asCmds = append(asCmds, strings.Join(c, " "))
+		}
+
+		wrClient, err := wr.New(time.Hour*5, pasOutputDir)
+		if err != nil {
+			return err
+		}
+
+		wrClient.SetJobRerun(pasOverwrite)
+
+		err = wrClient.Execute(asCmds, pasId+" "+info.String(), "4-selex-cli-autoSeedStep", nil)
+		if err != nil {
+			return err
+		}
+
+		c := []string{
+			"selex-cli",
+			"processAutoSeedJoin",
+			"--outputMode",
+			pasOutputMode,
+			"--outputDir",
+			pasOutputDir,
+			"--row",
+			strconv.Quote(i),
+		}
+
+		err = wrClient.Execute([]string{strings.Join(c, " ")}, pasId+" "+info.String(), "5-selex-cli-autoSeedJoin", []string{
+			"4-selex-cli-autoSeedStep-" + pasId + " " + info.String(),
+		})
 
 		return nil
 	},
@@ -72,4 +136,5 @@ func init() {
 	processAsCmd.Flags().IntVar(&pasCutoff, "cutoff", 200, "")
 	processAsCmd.Flags().StringVar(&pasCycle, "cycle", "", "")
 	processAsCmd.Flags().BoolVar(&pasOverwrite, "overwrite", false, "")
+	processAsCmd.Flags().StringVar(&pasId, "id", "", "")
 }

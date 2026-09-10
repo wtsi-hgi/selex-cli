@@ -85,7 +85,7 @@ func fullLogosToPhp(bI *batch.BInfo) error {
 			"hit",
 		}, "_"),
 	)
-	oneHitLogo, err := pruneSvg(logoFile, "group4", destPath)
+	oneHitLogo, err := pruneSvg(logoFile, "group4", destPath, true)
 	if err != nil {
 		return err
 	}
@@ -105,7 +105,7 @@ func fullLogosToPhp(bI *batch.BInfo) error {
 			"s",
 		}, "_"),
 	)
-	dinucFile, err := pruneSvg(logoFile, "group_Dinucleotide_dependencies", destPath)
+	dinucFile, err := pruneSvg(logoFile, "group_Dinucleotide_dependencies", destPath, true)
 	if err != nil {
 		return err
 	}
@@ -255,7 +255,7 @@ func findFileBySuffix(suffix string) string {
 
 // pruneSvg removes all elements of the svg save for the one passed through svgGroup and crops it to the width
 // and height provided and places the file on the destPath.
-func pruneSvg(sourcePath, svgGroup, destPath string) (string, error) {
+func pruneSvg(sourcePath, svgGroup, destPath string, trim bool) (string, error) {
 	destPath = destPath + ".svg"
 	svg := etree.NewDocument()
 	err := svg.ReadFromFile(sourcePath)
@@ -295,9 +295,11 @@ func pruneSvg(sourcePath, svgGroup, destPath string) (string, error) {
 		return "", err
 	}
 
-	err = trimWhiteSpaceSvg(destPath)
-	if err != nil {
-		return "", err
+	if trim {
+		err = trimWhiteSpaceSvg(destPath)
+		if err != nil {
+			return "", err
+		}
 	}
 
 	return destPath, nil

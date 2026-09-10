@@ -37,8 +37,9 @@ func UnmarshalBInfo(data []byte) (*BInfo, error) {
 	return info, nil
 }
 
-func (bI *BInfo) Marshal() ([]byte, error) {
-	return json.Marshal(bI)
+func (bI *BInfo) Marshal() (string, error) {
+	data, err := json.Marshal(bI)
+	return string(data), err
 }
 
 func (bI *BInfo) SetCycle(cycle string) error {
