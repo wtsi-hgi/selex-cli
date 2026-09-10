@@ -69,7 +69,7 @@ It will then create a new batch file or overwrite the existing one to run the pi
 				"--outputMode",
 				asOutputMode,
 				"--outputDir",
-				asDestDir,
+				strconv.Quote(asDestDir),
 			}
 
 			cmds = append(cmds, strings.Join(c, " "))
@@ -93,11 +93,11 @@ It will then create a new batch file or overwrite the existing one to run the pi
 			"selex-cli",
 			"processAGJoin",
 			"--name",
-			asBatchName,
+			strconv.Quote(asBatchName),
 			"--outputMode",
 			asOutputMode,
 			"--outputDir",
-			asDestDir,
+			strconv.Quote(asDestDir),
 		}
 
 		if asOverwriteBatch {
@@ -112,7 +112,7 @@ It will then create a new batch file or overwrite the existing one to run the pi
 			"--outputMode",
 			asOutputMode,
 			"--dest-dir",
-			asDestDir,
+			strconv.Quote(asDestDir),
 		}
 
 		bCmd = append(bCmd, "--name")
