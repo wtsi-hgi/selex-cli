@@ -51,7 +51,7 @@ var processAGJoinCmd = &cobra.Command{
 			return err
 		}
 
-		outputs, err := wrClient.GetGroupStdout(pajBatchName, "1-selex-cli-AutoGen")
+		outputs, err := wrClient.GetGroupStdout(pajBatchName, selexAutoGenSeedStep)
 		if err != nil {
 			return err
 		}

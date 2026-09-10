@@ -99,7 +99,8 @@ var processAsCmd = &cobra.Command{
 
 		wrClient.SetJobRerun(pasOverwrite)
 
-		err = wrClient.Execute(asCmds, pasId+" "+info.String(), "4-selex-cli-autoSeedStep", nil)
+		jId := pasId + " " + info.String()
+		err = wrClient.Execute(asCmds, jId, selexAutoSeedStep, nil)
 		if err != nil {
 			return err
 		}
@@ -115,8 +116,12 @@ var processAsCmd = &cobra.Command{
 			strconv.Quote(i),
 		}
 
-		err = wrClient.Execute([]string{strings.Join(c, " ")}, pasId+" "+info.String(), "5-selex-cli-autoSeedJoin", []string{
-			"4-selex-cli-autoSeedStep-" + pasId + " " + info.String(),
+		cmds := []string{
+			strings.Join(c, " "),
+		}
+
+		err = wrClient.Execute(cmds, jId, selexAutoSeedJoin, []string{
+			depGroup(selexAutoSeedStep, jId),
 		})
 
 		return nil

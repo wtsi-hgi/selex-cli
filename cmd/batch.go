@@ -1,11 +1,8 @@
 package cmd
 
 import (
-	"errors"
 	"fmt"
-	"os"
 	"selex-cli/batch"
-	"selex-cli/spacek40"
 	"selex-cli/wr"
 	"strconv"
 	"strings"
@@ -98,7 +95,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 
 		wrClient.SetJobRerun(overwrite)
 
-		err = wrClient.ExecuteAndWait(cmds, batchName, "1-selex-cli-processWell", nil)
+		err = wrClient.ExecuteAndWait(cmds, batchName, selexWellGroup, nil)
 		if err != nil {
 			return err
 		}
@@ -108,52 +105,6 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 
 		return nil
 	},
-}
-
-func checkEnvVar(env string) (string, error) {
-	if val, ok := os.LookupEnv(env); ok {
-		return val, nil
-	}
-	return "", errors.New(env + " environment variable not set")
-}
-
-func checkDirExists(dir string) error {
-	if _, err := os.Stat(dir); os.IsNotExist(err) {
-		return err
-	}
-	return nil
-}
-
-func parseArgs(dirMode string, outputDir *string) error {
-	val, err := checkEnvVar("SELEX_SEQ_DIR")
-	if err = checkDirExists(val); err != nil {
-		return err
-	}
-	batch.SequencesDir = val
-
-	fmt.Println("Setting output mode to:", outputMode)
-
-	switch dirMode {
-	case "dir":
-		spacek40.OutputMode = spacek40.Directory
-		if *outputDir == "" {
-			*outputDir, err = os.Getwd()
-			if err != nil {
-				return err
-			}
-		}
-	case "php":
-		*outputDir, err = checkEnvVar("SELEX_PHP_ROOT")
-		if err != nil {
-			return err
-		}
-		spacek40.OutputMode = spacek40.Php
-	default:
-		return errors.New("invalid output mode")
-	}
-	spacek40.RootDir = *outputDir
-
-	return nil
 }
 
 func init() {

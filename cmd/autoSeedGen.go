@@ -84,7 +84,7 @@ It will then create a new batch file or overwrite the existing one to run the pi
 
 		fmt.Println("Queueing autoSeed commands...")
 
-		err = wrClient.Execute(cmds, asBatchName, "1-selex-cli-AutoGen", nil)
+		err = wrClient.Execute(cmds, asBatchName, selexAutoGenSeedStep, nil)
 		if err != nil {
 			return err
 		}
@@ -104,7 +104,11 @@ It will then create a new batch file or overwrite the existing one to run the pi
 			joinCmd = append(joinCmd, "--batch-overwrite")
 		}
 
-		err = wrClient.Execute([]string{strings.Join(joinCmd, " ")}, asBatchName, "2-selex-cli-AutoGenJoin", []string{"1-selex-cli-AutoGen-" + asBatchName})
+		cmds = []string{strings.Join(joinCmd, " ")}
+
+		err = wrClient.Execute(cmds, asBatchName, selexAutoGenSeedJoin, []string{
+			depGroup(selexAutoGenSeedStep, asBatchName),
+		})
 
 		bCmd := []string{
 			"selex-cli",
@@ -130,7 +134,9 @@ It will then create a new batch file or overwrite the existing one to run the pi
 
 		fmt.Println("Queueing batch process for batch file:", bName)
 
-		err = wrClient.Execute([]string{strings.Join(bCmd, " ")}, bName, "3-selex-cli-AutoGenBatch", []string{"2-selex-cli-AutoGenJoin-" + asBatchName})
+		cmds = []string{strings.Join(bCmd, " ")}
+
+		err = wrClient.Execute(cmds, bName, selexAutoGenSeedBatch, []string{depGroup(selexAutoGenSeedJoin, asBatchName)})
 		if err != nil {
 			return err
 		}
