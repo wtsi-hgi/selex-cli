@@ -19,6 +19,8 @@ type Stats struct {
 func RemoveDuplicates(sourceFile, destFile string) (Stats, error) {
 	var stats Stats
 
+	fmt.Println("Removing duplicates of:", sourceFile)
+
 	in, err := os.Open(sourceFile)
 	if err != nil {
 		return stats, fmt.Errorf("could not open %s: %w", sourceFile, err)
@@ -43,7 +45,7 @@ func RemoveDuplicates(sourceFile, destFile string) (Stats, error) {
 		case seqLine.MatchString(line):
 			seq := seqLine.FindStringSubmatch(line)[1]
 			if !seenIt[seq] {
-				if _, err := fmt.Fprintln(writer, seq); err != nil {
+				if _, err := writer.WriteString(seq + "\n"); err != nil {
 					return stats, fmt.Errorf("error writing to %s: %w", destFile, err)
 				}
 				seenIt[seq] = true
@@ -64,6 +66,8 @@ func RemoveDuplicates(sourceFile, destFile string) (Stats, error) {
 	if err := writer.Flush(); err != nil {
 		return stats, fmt.Errorf("error flushing %s: %w", destFile, err)
 	}
+
+	fmt.Println("Lines read:", stats.Lines, "Duplicates found:", stats.Dupes)
 
 	return stats, nil
 }
