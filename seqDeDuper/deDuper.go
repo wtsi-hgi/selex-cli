@@ -3,13 +3,17 @@ package seqDeDuper
 import (
 	"bufio"
 	"fmt"
+	"math/rand"
 	"os"
 	"regexp"
 	"selex-cli/batch"
+	"time"
 )
 
 var seqLine = regexp.MustCompile(`^([ACGT]+)\s*$`)
 var blankLine = regexp.MustCompile(`^\s*$`)
+
+const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
 type Stats struct {
 	Lines int // total sequence lines processed
@@ -27,7 +31,13 @@ func RemoveDuplicates(sourceFile, destFile string) (Stats, error) {
 	}
 	defer in.Close()
 
-	out, err := os.Create(destFile)
+	seededRand := rand.New(rand.NewSource(time.Now().UnixNano()))
+	b := make([]byte, 30)
+	for i := range b {
+		b[i] = charset[seededRand.Intn(len(charset))]
+	}
+
+	out, err := os.Create(destFile + string(b))
 	if err != nil {
 		return stats, fmt.Errorf("could not open new %s: %w", destFile, err)
 	}
@@ -65,6 +75,11 @@ func RemoveDuplicates(sourceFile, destFile string) (Stats, error) {
 
 	if err := writer.Flush(); err != nil {
 		return stats, fmt.Errorf("error flushing %s: %w", destFile, err)
+	}
+
+	err = os.Rename(destFile+string(b), destFile)
+	if err != nil {
+		return stats, fmt.Errorf("error renaming %s: %w", destFile, err)
 	}
 
 	fmt.Println("Lines read:", stats.Lines, "Duplicates found:", stats.Dupes)

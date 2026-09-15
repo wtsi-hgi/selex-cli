@@ -56,16 +56,21 @@ var processAsCmd = &cobra.Command{
 			}
 		}
 
+		seeds, err := spacek40.AutoSeedFork(info, pasOverwrite)
+		if err != nil {
+			return err
+		}
+
+		if len(seeds) == 0 {
+			fmt.Println("No seeds found")
+			return nil
+		}
+
 		tmpDir, err := spacek40.CreateTmpDir()
 		if err != nil {
 			return err
 		}
 		err = os.Setenv("SELEX_AUTOSEED_TMP_DIR", tmpDir)
-		if err != nil {
-			return err
-		}
-
-		seeds, err := spacek40.AutoSeedFork(info, pasOverwrite)
 		if err != nil {
 			return err
 		}

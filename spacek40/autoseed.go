@@ -41,6 +41,8 @@ func AutoSeedFork(bI *batch.BInfo, overwrite bool) ([]string, error) {
 		return nil, err
 	}
 
+	fmt.Printf("Found %d seeds.\n", len(seeds))
+
 	return seeds, nil
 }
 
