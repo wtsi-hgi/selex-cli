@@ -95,13 +95,13 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 
 		wrClient.SetJobRerun(overwrite)
 
-		err = wrClient.ExecuteAndWait(cmds, batchName, selexWellGroup, nil)
+		err = wrClient.Execute(cmds, batchName, selexWellGroup, nil)
 		if err != nil {
 			return err
 		}
 
-		fmt.Println("All batch file logos+dinucs have finished being computed...")
-		fmt.Println("AutoSeed and KmerSpace results will populate over time as they complete...")
+		fmt.Println("All batch file logos+dinucs have been queued...")
+		fmt.Println("Logos, Dinuc, AutoSeed and KmerSpace results will populate over time as they complete...")
 
 		return nil
 	},
