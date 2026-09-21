@@ -19,7 +19,7 @@ var asOverwriteBatch bool
 
 // autoSeedCmd represents the editLine command
 var autoSeedCmd = &cobra.Command{
-	Use:   "auto-seed-gen",
+	Use:   "autoseedgen",
 	Short: "Chooses the first seed returned by autoseed and then runs the batch command on the resulting batch file",
 	Long: `This command will perform an autoseed command on every row of a given batch file. 
 It will then create a new batch file or overwrite the existing one to run the pipeline over this resulting batch file`,
