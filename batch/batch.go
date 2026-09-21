@@ -168,7 +168,7 @@ func (b *Batch) Info() (*BInfo, error) {
 
 	mul, err := strconv.Atoi(b.currentRow[5])
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("error parsing batch file on line %d. Invalid mul value: %w", b.currRowNum, err)
 	}
 
 	info := &BInfo{
@@ -187,7 +187,7 @@ func (b *Batch) Info() (*BInfo, error) {
 
 	err = info.SetCycle(info.Cycle)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("error parsing batch file on line %d. Invalid cycle value: %w", b.currRowNum, err)
 	}
 
 	b.table = append(b.table, info)
