@@ -208,7 +208,7 @@ func autoSeedDestPath(bI *batch.BInfo) (string, error) {
 	case Php:
 		destPath = filepath.Join(RootDir, "svg", "totalauto_logos", outBaseName+"_logos.svg")
 	default:
-		return "", fmt.Errorf("invalid ouput mode: %w", OutputMode)
+		return "", fmt.Errorf("invalid ouput mode: %v", OutputMode)
 	}
 
 	return destPath, nil

@@ -17,7 +17,7 @@ func KmerSpace(bI *batch.BInfo, overwrite bool) error {
 	case Php:
 		destPath = filepath.Join(RootDir, "svg", "kmerspace10", filepath.Base(outputPath))
 	default:
-		return fmt.Errorf("invalid output mode: %w", OutputMode)
+		return fmt.Errorf("invalid output mode: %v", OutputMode)
 	}
 
 	if fileExists(destPath) && !overwrite {

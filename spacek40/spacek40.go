@@ -142,7 +142,7 @@ func runSpacek40Cmd(args []string) (string, error) {
 	cmd.Dir = TempDir
 	stdout, err := cmd.Output()
 	if err != nil {
-		return string(stdout), fmt.Errorf("Error running spacek40 command: %w\nSTDOUT:\n%w", err, string(stdout))
+		return string(stdout), fmt.Errorf("Error running spacek40 command: %w\nSTDOUT:\n%s", err, string(stdout))
 	}
 
 	return string(stdout), nil
