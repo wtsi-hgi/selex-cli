@@ -26,8 +26,8 @@ const (
 	seedFields       = 5
 )
 
-// AutoSeedFork carries out the initial seed discovery and returns a sorted by value list of seeds
-func AutoSeedFork(bI *batch.BInfo, overwrite bool) ([]string, error) {
+// AutoSeedGenFork carries out the initial seed discovery and returns a sorted by value list of seeds
+func AutoSeedGenFork(bI *batch.BInfo, overwrite bool) ([]string, error) {
 	destPath, err := autoSeedDestPath(bI)
 	if err != nil {
 		return nil, err
@@ -227,16 +227,13 @@ func outputBaseName(bI *batch.BInfo) string {
 }
 
 // AutoSeedGen handles the generation of seeds for the autoSeedGen command.
-func AutoSeedGenStep(bI *batch.BInfo) error {
+func AutoSeedGenStep(bI *batch.BInfo) (string, error) {
 	seeds, err := autoSeedGeneration(bI, minSeedLen, maxSeedLen, 1)
 	if err != nil {
-		return err
+		return "", err
 	}
 
-	fmt.Println("Seed discovered:")
-	fmt.Println(bI.Identifier() + ":" + seeds[0])
-
-	return nil
+	return bI.Identifier() + ":" + seeds[0], nil
 }
 
 // AutoSeedGenJoin handles the joining of all AutoSeedGen outputs. It will then write the outputs onto the same or new batch file.

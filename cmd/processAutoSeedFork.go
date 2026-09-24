@@ -56,7 +56,7 @@ var processAsCmd = &cobra.Command{
 			}
 		}
 
-		seeds, err := spacek40.AutoSeedFork(info, pasOverwrite)
+		seeds, err := spacek40.AutoSeedGenFork(info, pasOverwrite)
 		if err != nil {
 			return err
 		}
