@@ -2,6 +2,7 @@ package batch
 
 import (
 	"encoding/csv"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -37,17 +38,22 @@ func New(batchDir string) (*Parser, error) {
 func (p *Parser) Parse(name string) (*Batch, error) {
 	path := p.batchPath(name)
 
-	batch, err := newBatch(path)
+	b, err := NewBatch(path)
 	if err != nil {
 		return nil, err
 	}
 
-	err = batch.ParseHeader()
+	err = b.loadFromFile(path)
 	if err != nil {
 		return nil, err
 	}
 
-	return batch, nil
+	err = b.ParseHeader()
+	if err != nil {
+		return nil, err
+	}
+
+	return b, nil
 }
 
 // batchPath joins the name given with the batch path stored on the parser.
@@ -59,7 +65,6 @@ func (p *Parser) batchPath(name string) string {
 // motif columns and the table data.
 type Batch struct {
 	Name         string
-	path         string
 	table        []*BInfo
 	headerParsed bool
 	file         *os.File
@@ -70,16 +75,10 @@ type Batch struct {
 	Err          error
 }
 
-// newBatch creates a new Batch instance with default values.
-func newBatch(batchPath string) (*Batch, error) {
+// NewBatch creates a new Batch instance with default values.
+func NewBatch(batchPath string) (*Batch, error) {
 	b := &Batch{
-		path: batchPath,
 		Name: filepath.Base(batchPath[:len(batchPath)-len(BatchFileExtension)]),
-	}
-
-	err := b.loadReaderFromPath()
-	if err != nil {
-		return nil, err
 	}
 
 	return b, nil
@@ -153,6 +152,9 @@ func (b *Batch) Rows() bool {
 
 // Info parses the current Row.
 func (b *Batch) Info() (*BInfo, error) {
+	if b.currRowNum == -1 {
+		return nil, errors.New("can't read row at -1. Have you run batch.Rows()?")
+	}
 	var f1, f2, f3 string
 	if len(b.currentRow) > 7 {
 		f1 = b.currentRow[7]
@@ -230,18 +232,23 @@ func (b *Batch) WriteTo(path string) error {
 	return nil
 }
 
-func (b *Batch) loadReaderFromPath() error {
-	file, err := os.Open(b.path)
+func (b *Batch) loadFromFile(path string) error {
+	file, err := os.Open(path)
 	if err != nil {
 		return err
 	}
-
-	reader := csv.NewReader(file)
-	reader.FieldsPerRecord = -1
-	reader.Comma = '\t'
-
 	b.file = file
-	b.reader = reader
+
+	err = b.LoadReader(file)
+	return err
+}
+
+func (b *Batch) LoadReader(reader io.Reader) error {
+	r := csv.NewReader(reader)
+	r.FieldsPerRecord = -1
+	r.Comma = '\t'
+
+	b.reader = r
 	b.currRowNum = -1
 	b.table = make([]*BInfo, 0)
 

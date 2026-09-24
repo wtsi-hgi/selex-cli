@@ -1,17 +1,23 @@
 package internal
 
 import (
+	"bytes"
 	"embed"
 	_ "embed"
+	"fmt"
 	"io/fs"
 	"path/filepath"
+	"selex-cli/batch"
 	"strings"
 
 	. "github.com/smartystreets/goconvey/convey"
 )
 
 //go:embed outputs
-var dir embed.FS
+var outputsDir embed.FS
+
+//go:embed batch-files
+var batchFilesDir embed.FS
 
 func GetTestFileContents(batchId, outputMode, fileName string) ([]byte, error) {
 	var foundFile []byte
@@ -24,24 +30,58 @@ func GetTestFileContents(batchId, outputMode, fileName string) ([]byte, error) {
 		}
 		if !obj.IsDir() {
 			if obj.Name() == fileName {
-				foundFile, _ = dir.ReadFile(filepath.Join(rootDir, obj.Name()))
+				foundFile, _ = outputsDir.ReadFile(filepath.Join(rootDir, obj.Name()))
 			}
 			return
 		}
 
 		pathSelf := filepath.Join(rootDir, obj.Name())
-		f, _ := dir.ReadDir(pathSelf)
+		f, _ := outputsDir.ReadDir(pathSelf)
 		for _, file := range f {
 			walkTree(pathSelf, file)
 		}
 	}
 
-	paths, _ := dir.ReadDir(path)
+	paths, _ := outputsDir.ReadDir(path)
 	for _, file := range paths {
 		walkTree(path, file)
 	}
 
-	return nil, nil
+	if foundFile == nil {
+		return nil, fmt.Errorf("file %s not found", fileName)
+	}
+
+	return foundFile, nil
+}
+
+func GetTestBatchFile(testId string) (rows []*batch.BInfo, err error) {
+	data, err := batchFilesDir.ReadFile(filepath.Join("batch-files", testId+".txt"))
+	if err != nil {
+		return nil, err
+	}
+
+	b, err := batch.NewBatch(testId + ".txt")
+	if err != nil {
+		return nil, err
+	}
+	err = b.LoadReader(bytes.NewReader(data))
+	if err != nil {
+		return nil, err
+	}
+
+	err = b.ParseHeader()
+	if err != nil {
+		return nil, err
+	}
+
+	for b.Rows() {
+		info, err := b.Info()
+		if err != nil {
+			return nil, err
+		}
+		rows = append(rows, info)
+	}
+	return
 }
 
 func compareFiles(file1, file2 string, startTrim, endTrim int) {
