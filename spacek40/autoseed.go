@@ -43,7 +43,7 @@ func AutoSeedGenFork(bI *batch.BInfo, overwrite bool) ([]string, error) {
 	}
 
 	if Verbose {
-		log.Println("Found %d seeds.\n", len(seeds))
+		log.Printf("Found %d seeds.\n", len(seeds))
 	}
 
 	return seeds, nil
