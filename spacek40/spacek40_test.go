@@ -8,32 +8,19 @@ import (
 	. "github.com/smartystreets/goconvey/convey"
 )
 
-func TestFullLogos(t *testing.T) {
+func TestFullLogosKmerSpace(t *testing.T) {
 	t.Parallel()
 	Convey("Given a TestOne batch file with one bI row", t, func() {
 		bI := initTest(t)
 		Convey("In PHP mode", func() {
 			initSp40Output(t, Php)
-			runFullLogos(bI)
+			runTestFullLogos(bI)
+			runTestKmerSpace(bI)
 		})
 		Convey("In Dir mode", func() {
 			initSp40Output(t, Directory)
-			runFullLogos(bI)
-		})
-	})
-}
-
-func TestKmerspace(t *testing.T) {
-	t.Parallel()
-	Convey("Given a TestOne batch file with one bI row", t, func() {
-		bI := initTest(t)
-		Convey("In PHP mode", func() {
-			initSp40Output(t, Php)
-			runKmerSpace(bI)
-		})
-		Convey("In Dir mode", func() {
-			initSp40Output(t, Directory)
-			runKmerSpace(bI)
+			runTestFullLogos(bI)
+			runTestKmerSpace(bI)
 		})
 	})
 }
@@ -44,11 +31,11 @@ func TestAutoSeed(t *testing.T) {
 		bI := initTest(t)
 		Convey("In PHP mode", func() {
 			initSp40Output(t, Php)
-			runAutoSeed(bI)
+			runTestAutoSeed(bI)
 		})
 		Convey("In Dir mode", func() {
 			initSp40Output(t, Directory)
-			runAutoSeed(bI)
+			runTestAutoSeed(bI)
 		})
 	})
 }
@@ -73,26 +60,33 @@ func initTest(t *testing.T) (bI *batch.BInfo) {
 
 func initSp40Output(t *testing.T, mode outMode) {
 	RootDir = t.TempDir()
+	TempDir = t.TempDir()
 	if mode == Php {
 		internal.CreatePHPOutputDirStructure(RootDir)
 	}
 	OutputMode = mode
 }
 
-func runFullLogos(bI *batch.BInfo) {
-	err := FullLogosCmd(bI, 200)
-	So(err, ShouldBeNil)
+func runTestFullLogos(bI *batch.BInfo) {
+	Convey("I can run Full logos", func() {
+		err := FullLogosCmd(bI, 200)
+		So(err, ShouldBeNil)
+	})
 }
 
-func runKmerSpace(bI *batch.BInfo) {
-	err := KmerSpace(bI, false)
-	So(err, ShouldBeNil)
+func runTestKmerSpace(bI *batch.BInfo) {
+	Convey("I can run Kmer Space", func() {
+		err := KmerSpace(bI, false)
+		So(err, ShouldBeNil)
+	})
 }
 
-func runAutoSeed(bI *batch.BInfo) {
-	seeds, err := AutoSeedGenFork(bI, false)
-	So(err, ShouldBeNil)
-	So(seeds, ShouldNotBeEmpty)
-	So(seeds, ShouldContain, "TGCTTTCTAG")
-	So(seeds, ShouldHaveLength, 100)
+func runTestAutoSeed(bI *batch.BInfo) {
+	Convey("I can run AutoSeeds Fork step", func() {
+		seeds, err := AutoSeedGenFork(bI, false)
+		So(err, ShouldBeNil)
+		So(seeds, ShouldNotBeEmpty)
+		So(seeds, ShouldContain, "TGCTTTCTAG")
+		So(seeds, ShouldHaveLength, 100)
+	})
 }
