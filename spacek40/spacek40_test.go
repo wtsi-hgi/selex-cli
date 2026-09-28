@@ -79,6 +79,8 @@ func runTestFullLogos(bI *batch.BInfo) {
 			fmt.Printf("%s not found", p)
 		}
 		So(fileExists(p), ShouldBeTrue)
+
+		//TODO: Compare file content
 	}
 
 }

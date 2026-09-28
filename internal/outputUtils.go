@@ -10,8 +10,6 @@ import (
 	"path/filepath"
 	"selex-cli/batch"
 	"strings"
-
-	. "github.com/smartystreets/goconvey/convey"
 )
 
 //go:embed outputs
@@ -210,17 +208,20 @@ func CreatePHPOutputDirStructure(path string) {
 	}
 }
 
-func CompareFiles(file1, file2 string, startTrim, endTrim int) {
-	Convey("Given two file outputs", func() {
-		lines1, lines2 := strings.Split(file1, "\n"), strings.Split(file2, "\n")
-		So(len(lines1), ShouldEqual, len(lines2))
+func CompareFiles(file1, file2 string, startTrim, endTrim int) (equalLen, equalContent bool) {
+	lines1, lines2 := strings.Split(file1, "\n"), strings.Split(file2, "\n")
+	equalLen = len(lines1) == len(lines2)
 
-		for i := range lines1 {
-			if i < startTrim || i > endTrim {
-				continue
-			}
-			So(lines1[i], ShouldEqual, lines2[i])
+	for i := range lines1 {
+		if i < startTrim || i > endTrim {
+			continue
 		}
+		if lines1[i] != lines2[i] {
+			equalContent = false
+			return
+		}
+	}
 
-	})
+	equalContent = true
+	return
 }
