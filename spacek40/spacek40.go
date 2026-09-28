@@ -52,31 +52,29 @@ func FullLogosCmd(bI *batch.BInfo, cutoff int) error {
 
 	stdout, err := runSpacek40Cmd(args)
 	if err != nil {
-		return err
+		return fmt.Errorf("could not run full_logos init cmd: %w", err)
 	}
 
 	stdoutPath := outputPath + ".spacek40output"
 	err = recordOutput(stdout, stdoutPath)
 	if err != nil {
-		return err
+		return fmt.Errorf("could not write full_logos output: %w", err)
 	}
 
 	for _, out := range fullLogosOutputFiles(bI) {
 		outputFiles = append(outputFiles, out)
 	}
 
-	if OutputMode == Php {
-		err = fullLogosToPhp(bI)
-		if err != nil {
-			return err
-		}
+	err = fullLogosHandleOutput(bI)
+	if err != nil {
+		return fmt.Errorf("could not handle full_logos output: %w", err)
 	}
 
 	return nil
 }
 
-// fullLogosToPhp moves files to the Php file structure
-func fullLogosToPhp(bI *batch.BInfo) error {
+// fullLogosHandleOutput moves files to the Php file structure
+func fullLogosHandleOutput(bI *batch.BInfo) error {
 	logoFile := findFileBySuffix(bI.Identifier() + ".svg")
 
 	destPath := filepath.Join(
@@ -90,12 +88,7 @@ func fullLogosToPhp(bI *batch.BInfo) error {
 	)
 	oneHitLogo, err := pruneSvg(logoFile, "group4", destPath, true)
 	if err != nil {
-		return err
-	}
-
-	err = moveFile(oneHitLogo, filepath.Join(RootDir, "png", "onehit", filepath.Base(oneHitLogo)), true)
-	if err != nil {
-		return err
+		return fmt.Errorf("could not prune one_hit logos: %w", err)
 	}
 
 	destPath = filepath.Join(
@@ -110,29 +103,46 @@ func fullLogosToPhp(bI *batch.BInfo) error {
 	)
 	dinucFile, err := pruneSvg(logoFile, "group_Dinucleotide_dependencies", destPath, true)
 	if err != nil {
-		return err
+		return fmt.Errorf("could not prune dinuc_dep logos: %w", err)
 	}
 
-	err = moveFile(dinucFile, filepath.Join(RootDir, "thum", "dinucdep_sub", filepath.Base(dinucFile)), true)
+	oneHitLogoDest := ""
+	dinucFileDest := ""
+	logoFileDest := ""
+	admRiverLakeDest := ""
+
+	switch OutputMode {
+	case Directory:
+		oneHitLogoDest = filepath.Join(RootDir, filepath.Base(oneHitLogo))
+		dinucFileDest = filepath.Join(RootDir, filepath.Base(dinucFile))
+		logoFileDest = filepath.Join(RootDir, bI.Identifier()+".svg")
+		admRiverLakeDest = filepath.Join(RootDir, bI.Identifier()+"_ADM_riverlake_logo.svg")
+	case Php:
+		oneHitLogoDest = filepath.Join(RootDir, "png", "onehit", filepath.Base(oneHitLogo))
+		dinucFileDest = filepath.Join(RootDir, "thum", "dinucdep_sub", filepath.Base(dinucFile))
+		logoFileDest = filepath.Join(RootDir, "svg", "svg", bI.Identifier()+".svg")
+		admRiverLakeDest = filepath.Join(RootDir, "png", "ADM_riverlake", bI.Identifier()+"_ADM_riverlake_logo.svg")
+	}
+
+	err = moveFile(oneHitLogo, oneHitLogoDest, true)
 	if err != nil {
-		return err
+		return fmt.Errorf("could not move one_hit logos: %w", err)
 	}
 
-	err = moveFile(logoFile, filepath.Join(
-		RootDir,
-		"svg",
-		"svg",
-		bI.Identifier()+".svg",
-	), true)
+	err = moveFile(dinucFile, dinucFileDest, true)
 	if err != nil {
-		return err
+		return fmt.Errorf("could not move dinuc_dep logos: %w", err)
 	}
 
-	err = moveFile(
-		findFileBySuffix("_ADM_riverlake_logo.svg"),
-		filepath.Join(RootDir, "png", "ADM_riverlake", bI.Identifier()+"_ADM_riverlake_logo.svg"),
-		true,
-	)
+	err = moveFile(logoFile, logoFileDest, true)
+	if err != nil {
+		return fmt.Errorf("could not move logos logos: %w", err)
+	}
+
+	err = moveFile(findFileBySuffix("_ADM_riverlake_logo.svg"), admRiverLakeDest, true)
+	if err != nil {
+		return fmt.Errorf("could not move ADM_riverlake logos: %w", err)
+	}
 
 	return nil
 }

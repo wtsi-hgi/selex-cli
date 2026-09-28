@@ -1,6 +1,8 @@
 package spacek40
 
 import (
+	"fmt"
+	"path/filepath"
 	"selex-cli/batch"
 	"selex-cli/internal"
 	"testing"
@@ -8,19 +10,17 @@ import (
 	. "github.com/smartystreets/goconvey/convey"
 )
 
-func TestFullLogosKmerSpace(t *testing.T) {
+func TestFullLogos(t *testing.T) {
 	t.Parallel()
 	Convey("Given a TestOne batch file with one bI row", t, func() {
 		bI := initTest(t)
-		Convey("In PHP mode", func() {
+		Convey("I can run full logos In PHP mode", func() {
 			initSp40Output(t, Php)
 			runTestFullLogos(bI)
-			runTestKmerSpace(bI)
 		})
-		Convey("In Dir mode", func() {
+		Convey("I can Run full logos Dir mode", func() {
 			initSp40Output(t, Directory)
 			runTestFullLogos(bI)
-			runTestKmerSpace(bI)
 		})
 	})
 }
@@ -61,6 +61,7 @@ func initTest(t *testing.T) (bI *batch.BInfo) {
 func initSp40Output(t *testing.T, mode outMode) {
 	RootDir = t.TempDir()
 	TempDir = t.TempDir()
+	outputFiles = []string{}
 	if mode == Php {
 		internal.CreatePHPOutputDirStructure(RootDir)
 	}
@@ -68,10 +69,67 @@ func initSp40Output(t *testing.T, mode outMode) {
 }
 
 func runTestFullLogos(bI *batch.BInfo) {
-	Convey("I can run Full logos", func() {
-		err := FullLogosCmd(bI, 200)
-		So(err, ShouldBeNil)
-	})
+	err := FullLogosCmd(bI, 200)
+	So(err, ShouldBeNil)
+
+	paths := fullLogosTestOutputs(bI)
+
+	for _, p := range paths {
+		if !fileExists(p) {
+			fmt.Printf("%s not found", p)
+		}
+		So(fileExists(p), ShouldBeTrue)
+	}
+
+}
+
+func fullLogosTestOutputs(bI *batch.BInfo) (paths []string) {
+	fnames := []string{
+		"_one_hit.svg",
+		"_dinucdep_sub_s.svg",
+		".svg",
+		"_ADM_riverlake_logo.svg",
+	}
+
+	for i, f := range fnames {
+		switch OutputMode {
+		case Directory:
+			paths = append(paths, filepath.Join(RootDir, bI.Identifier()+f))
+		case Php:
+			switch i {
+			case 0:
+				paths = append(paths, filepath.Join(
+					RootDir,
+					"png",
+					"onehit",
+					bI.Identifier()+f,
+				))
+			case 1:
+				paths = append(paths, filepath.Join(
+					RootDir,
+					"thum",
+					"dinucdep_sub",
+					bI.Identifier()+f,
+				))
+			case 2:
+				paths = append(paths, filepath.Join(
+					RootDir,
+					"svg",
+					"svg",
+					bI.Identifier()+f,
+				))
+			case 3:
+				paths = append(paths, filepath.Join(
+					RootDir,
+					"png",
+					"ADM_riverlake",
+					bI.Identifier()+f,
+				))
+			}
+		}
+	}
+
+	return
 }
 
 func runTestKmerSpace(bI *batch.BInfo) {

@@ -210,7 +210,7 @@ func CreatePHPOutputDirStructure(path string) {
 	}
 }
 
-func compareFiles(file1, file2 string, startTrim, endTrim int) {
+func CompareFiles(file1, file2 string, startTrim, endTrim int) {
 	Convey("Given two file outputs", func() {
 		lines1, lines2 := strings.Split(file1, "\n"), strings.Split(file2, "\n")
 		So(len(lines1), ShouldEqual, len(lines2))
