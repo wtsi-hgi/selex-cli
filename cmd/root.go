@@ -54,6 +54,7 @@ func checkDirExists(dir string) error {
 }
 
 func parseArgs(dirMode string, outputDir *string) error {
+	spacek40.Verbose = true
 	val, err := checkEnvVar("SELEX_SEQ_DIR")
 	if err = checkDirExists(val); err != nil {
 		return err

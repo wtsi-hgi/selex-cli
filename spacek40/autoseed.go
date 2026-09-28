@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"path/filepath"
 	"selex-cli/batch"
@@ -41,7 +42,9 @@ func AutoSeedGenFork(bI *batch.BInfo, overwrite bool) ([]string, error) {
 		return nil, err
 	}
 
-	fmt.Printf("Found %d seeds.\n", len(seeds))
+	if Verbose {
+		log.Println("Found %d seeds.\n", len(seeds))
+	}
 
 	return seeds, nil
 }
@@ -130,7 +133,9 @@ func AutoSeedJoin(bI *batch.BInfo, dir string) error {
 	var outputSvgRoot *etree.Element
 
 	for _, path := range ls {
-		fmt.Println("Joining: ", path)
+		if Verbose {
+			log.Println("Joining: ", path)
+		}
 
 		inputLogosSvg := etree.NewDocument()
 		err = inputLogosSvg.ReadFromFile(path)
@@ -186,7 +191,9 @@ func AutoSeedJoin(bI *batch.BInfo, dir string) error {
 		return fmt.Errorf("error writing autoseed output svg file: %w", err)
 	}
 
-	fmt.Println("CLEANING:", dir)
+	if Verbose {
+		log.Println("CLEANING:", dir)
+	}
 	if !strings.Contains(filepath.Base(dir), "tmp") {
 		return errors.New("failed to clean tmp dir: " + dir + " does not look like a tmp directory")
 	}
@@ -253,7 +260,9 @@ func AutoSeedGenJoin(b *batch.Batch, autoSeedOutputs []string, batchDir string, 
 			return err
 		}
 
-		fmt.Println(info, " -> New Seed:", seeds[info.Identifier()])
+		if Verbose {
+			log.Println(info, " -> New Seed:", seeds[info.Identifier()])
+		}
 		err = info.SetSeed(seeds[info.Identifier()])
 		if err != nil {
 			return err
@@ -307,7 +316,9 @@ func autoSeedGeneration(bI *batch.BInfo, minLength, maxLength, seedNum int) ([]s
 		return nil, fmt.Errorf("error writing cmd 1 autoseed output: %w", err)
 	}
 
-	fmt.Println("Step 1 done")
+	if Verbose {
+		log.Println("Step 1 done: Initial Spacek40 output")
+	}
 
 	out, err = runCmd([]string{
 		"grep",
@@ -337,7 +348,10 @@ func autoSeedGeneration(bI *batch.BInfo, minLength, maxLength, seedNum int) ([]s
 	if err != nil {
 		return nil, fmt.Errorf("error writing cmd 2 autoseed output: %w", err)
 	}
-	fmt.Println("Step 2 Done")
+
+	if Verbose {
+		log.Println("Step 2 Done: ")
+	}
 
 	file, err := os.Open(cmd2OutputPath)
 	if err != nil {

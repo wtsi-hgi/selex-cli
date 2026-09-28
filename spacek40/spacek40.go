@@ -3,6 +3,7 @@ package spacek40
 import (
 	"fmt"
 	"io"
+	"log"
 	"math"
 	"math/rand"
 	"os"
@@ -21,6 +22,8 @@ var OutputMode = Directory
 var RootDir string
 var outputFiles []string
 var TempDir = "."
+
+var Verbose bool
 
 type outMode int
 
@@ -136,7 +139,9 @@ func fullLogosToPhp(bI *batch.BInfo) error {
 
 // runSpacek40Cmd runs a spacek40 command with the given args
 func runSpacek40Cmd(args []string) (string, error) {
-	fmt.Println("Running: spacek40 " + strings.Join(args, " "))
+	if Verbose {
+		log.Println("Running: spacek40 " + strings.Join(args, " "))
+	}
 
 	cmd := exec.Command("spacek40", args...)
 	cmd.Dir = TempDir
@@ -155,8 +160,7 @@ func runGrepCmd(args []string) (string, error) {
 	cmd.Dir = TempDir
 	stdout, err := cmd.Output()
 	if err != nil {
-		fmt.Println("Error running spacek40 command", string(stdout))
-		return string(stdout), err
+		return string(stdout), fmt.Errorf("error running spacek40 command %w", err)
 	}
 
 	return string(stdout), nil
@@ -164,13 +168,15 @@ func runGrepCmd(args []string) (string, error) {
 
 // runCmd runs a shell command
 func runCmd(cmd_ []string) (string, error) {
-	fmt.Println("Running: " + strings.Join(cmd_, " "))
+	if Verbose {
+		log.Println("Running: " + strings.Join(cmd_, " "))
+	}
+
 	cmd := exec.Command("bash", "-c", strings.Join(cmd_, " "))
 	cmd.Dir = TempDir
 	stdout, err := cmd.Output()
 	if err != nil {
-		fmt.Println("Error running command", string(stdout))
-		return string(stdout), err
+		return string(stdout), fmt.Errorf("error running generic command %w", err)
 	}
 
 	return string(stdout), nil

@@ -18,6 +18,7 @@ var processAutoSeedStepCmd = &cobra.Command{
 	Short:  "",
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
+		spacek40.Verbose = true
 		val, err := checkEnvVar("SELEX_SEQ_DIR")
 		if err = checkDirExists(val); err != nil {
 			return err
