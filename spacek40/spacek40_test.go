@@ -13,31 +13,44 @@ import (
 )
 
 func TestFullLogos(t *testing.T) {
-	t.Parallel()
 	Convey("Given a TestOne batch file with one bI row", t, func() {
 		testId := "TestOne"
 		bI := initTest(t, testId)
-		Convey("I can run full logos In PHP mode", func() {
+		Convey("I can run full logos in PHP mode", func() {
 			initSp40Output(t, Php)
 			runTestFullLogos(bI, testId)
 		})
-		Convey("I can Run full logos Dir mode", func() {
+		Convey("I can run full logos in Dir mode", func() {
 			initSp40Output(t, Directory)
 			runTestFullLogos(bI, testId)
 		})
 	})
 }
 
-func TestAutoSeed(t *testing.T) {
-	t.Parallel()
+func TestKmerSpace(t *testing.T) {
 	Convey("Given a TestOne batch file with one bI row", t, func() {
 		testId := "TestOne"
 		bI := initTest(t, testId)
-		Convey("In PHP mode", func() {
+		Convey("I can run kmer space in PHP mode", func() {
+			initSp40Output(t, Php)
+			runTestKmerSpace(bI, testId)
+		})
+		Convey("I can run kmer space in Dir mode", func() {
+			initSp40Output(t, Directory)
+			runTestKmerSpace(bI, testId)
+		})
+	})
+}
+
+func TestAutoSeed(t *testing.T) {
+	Convey("Given a TestOne batch file with one bI row", t, func() {
+		testId := "TestOne"
+		bI := initTest(t, testId)
+		Convey("I can run autoseed in PHP mode", func() {
 			initSp40Output(t, Php)
 			runTestAutoSeed(bI)
 		})
-		Convey("In Dir mode", func() {
+		Convey("I can run autoseed in Dir mode", func() {
 			initSp40Output(t, Directory)
 			runTestAutoSeed(bI)
 		})
@@ -51,15 +64,18 @@ func initTest(t *testing.T, testId string) (bI *batch.BInfo) {
 	r, err := internal.GetTestBatchFile(testId)
 	So(err, ShouldBeNil)
 	So(r, ShouldNotBeEmpty)
-
 	bI = r[0i]
 
-	err = internal.CreateSequenceFile(bI.BakFile())
+	initSequenceFiles(bI)
+
+	return
+}
+
+func initSequenceFiles(bI *batch.BInfo) {
+	err := internal.CreateSequenceFile(bI.BakFile())
 	So(err, ShouldBeNil)
 	err = internal.CreateSequenceFile(bI.SigFile())
 	So(err, ShouldBeNil)
-
-	return
 }
 
 func initSp40Output(t *testing.T, mode outMode) {
@@ -162,19 +178,20 @@ func fullLogosTestOutputs(bI *batch.BInfo) (paths []string) {
 	return
 }
 
-func runTestKmerSpace(bI *batch.BInfo) {
-	Convey("I can run Kmer Space", func() {
-		err := KmerSpace(bI, false)
+func runTestKmerSpace(bI *batch.BInfo, testId string) {
+	for _, c := range bI.CycleIterations() {
+		err := bI.SetCycle(c)
 		So(err, ShouldBeNil)
-	})
+		initSequenceFiles(bI)
+		err = KmerSpace(bI, false)
+		So(err, ShouldBeNil)
+	}
 }
 
 func runTestAutoSeed(bI *batch.BInfo) {
-	Convey("I can run AutoSeeds Fork step", func() {
-		seeds, err := AutoSeedGenFork(bI, false)
-		So(err, ShouldBeNil)
-		So(seeds, ShouldNotBeEmpty)
-		So(seeds, ShouldContain, "TGCTTTCTAG")
-		So(seeds, ShouldHaveLength, 100)
-	})
+	seeds, err := AutoSeedGenFork(bI, false)
+	So(err, ShouldBeNil)
+	So(seeds, ShouldNotBeEmpty)
+	So(seeds, ShouldContain, "TGCTTTCTAG")
+	So(seeds, ShouldHaveLength, 100)
 }
