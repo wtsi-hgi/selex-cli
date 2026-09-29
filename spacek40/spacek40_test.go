@@ -1,11 +1,11 @@
 package spacek40
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"selex-cli/batch"
 	"selex-cli/internal"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -48,11 +48,11 @@ func TestAutoSeed(t *testing.T) {
 		bI := initTest(t, testId)
 		Convey("I can run autoseed in PHP mode", func() {
 			initSp40Output(t, Php)
-			runTestAutoSeed(bI)
+			runTestAutoSeed(bI, testId)
 		})
 		Convey("I can run autoseed in Dir mode", func() {
 			initSp40Output(t, Directory)
-			runTestAutoSeed(bI)
+			runTestAutoSeed(bI, testId)
 		})
 	})
 }
@@ -195,9 +195,6 @@ func runTestKmerSpace(bI *batch.BInfo, testId string) {
 			oMode = "php"
 		}
 
-		if !fileExists(p) {
-			fmt.Printf("not found: %s", p)
-		}
 		So(fileExists(p), ShouldBeTrue)
 
 		f1, err := internal.GetTestFileContents(testId, oMode, filepath.Base(p))
@@ -214,10 +211,57 @@ func runTestKmerSpace(bI *batch.BInfo, testId string) {
 	}
 }
 
-func runTestAutoSeed(bI *batch.BInfo) {
+func runTestAutoSeed(bI *batch.BInfo, testId string) {
 	seeds, err := AutoSeedGenFork(bI, false)
 	So(err, ShouldBeNil)
 	So(seeds, ShouldNotBeEmpty)
 	So(seeds, ShouldContain, "TGCTTTCTAG")
-	So(seeds, ShouldHaveLength, 100)
+
+	for _, c := range bI.CycleIterations() {
+		err = bI.SetCycle(c)
+		So(err, ShouldBeNil)
+		initSequenceFiles(bI)
+		seeds, err = AutoSeedGenFork(bI, false)
+		So(err, ShouldBeNil)
+
+		origDest := RootDir
+		tmpDir, err := CreateTmpDir()
+		So(err, ShouldBeNil)
+		RootDir = tmpDir
+
+		for i, s := range seeds {
+			err = bI.SetSeed(s)
+			So(err, ShouldBeNil)
+			err = AutoSeedStep(bI, strconv.Itoa(i))
+			So(err, ShouldBeNil)
+		}
+
+		RootDir = origDest
+		err = AutoSeedJoin(bI, tmpDir)
+		So(err, ShouldBeNil)
+
+		p := ""
+		oMode := ""
+		switch OutputMode {
+		case Directory:
+			p = filepath.Join(RootDir, outputBaseName(bI)+".svg")
+			oMode = "dir"
+		case Php:
+			p = filepath.Join(RootDir, "svg", "totalauto_logos", outputBaseName(bI)+"_logos.svg")
+			oMode = "php"
+		}
+
+		So(fileExists(p), ShouldBeTrue)
+
+		f1, err := internal.GetTestFileContents(testId, oMode, filepath.Base(p))
+		So(err, ShouldBeNil)
+
+		f2, err := os.ReadFile(p)
+		So(err, ShouldBeNil)
+
+		equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 10, 0)
+
+		So(equalLen, ShouldBeTrue)
+		So(equalContent, ShouldBeTrue)
+	}
 }
