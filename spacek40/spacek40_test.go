@@ -2,9 +2,11 @@ package spacek40
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"selex-cli/batch"
 	"selex-cli/internal"
+	"strings"
 	"testing"
 
 	. "github.com/smartystreets/goconvey/convey"
@@ -13,14 +15,15 @@ import (
 func TestFullLogos(t *testing.T) {
 	t.Parallel()
 	Convey("Given a TestOne batch file with one bI row", t, func() {
-		bI := initTest(t)
+		testId := "TestOne"
+		bI := initTest(t, testId)
 		Convey("I can run full logos In PHP mode", func() {
 			initSp40Output(t, Php)
-			runTestFullLogos(bI)
+			runTestFullLogos(bI, testId)
 		})
 		Convey("I can Run full logos Dir mode", func() {
 			initSp40Output(t, Directory)
-			runTestFullLogos(bI)
+			runTestFullLogos(bI, testId)
 		})
 	})
 }
@@ -28,7 +31,8 @@ func TestFullLogos(t *testing.T) {
 func TestAutoSeed(t *testing.T) {
 	t.Parallel()
 	Convey("Given a TestOne batch file with one bI row", t, func() {
-		bI := initTest(t)
+		testId := "TestOne"
+		bI := initTest(t, testId)
 		Convey("In PHP mode", func() {
 			initSp40Output(t, Php)
 			runTestAutoSeed(bI)
@@ -40,11 +44,11 @@ func TestAutoSeed(t *testing.T) {
 	})
 }
 
-func initTest(t *testing.T) (bI *batch.BInfo) {
+func initTest(t *testing.T, testId string) (bI *batch.BInfo) {
 	seqTmpDir := t.TempDir()
 	batch.SequencesDir = seqTmpDir
 
-	r, err := internal.GetTestBatchFile("TestOne")
+	r, err := internal.GetTestBatchFile(testId)
 	So(err, ShouldBeNil)
 	So(r, ShouldNotBeEmpty)
 
@@ -68,7 +72,7 @@ func initSp40Output(t *testing.T, mode outMode) {
 	OutputMode = mode
 }
 
-func runTestFullLogos(bI *batch.BInfo) {
+func runTestFullLogos(bI *batch.BInfo, testId string) {
 	err := FullLogosCmd(bI, 200)
 	So(err, ShouldBeNil)
 
@@ -80,7 +84,31 @@ func runTestFullLogos(bI *batch.BInfo) {
 		}
 		So(fileExists(p), ShouldBeTrue)
 
-		//TODO: Compare file content
+		var oMode string
+		switch OutputMode {
+		case Directory:
+			oMode = "dir"
+		case Php:
+			oMode = "php"
+		}
+
+		f1, err := internal.GetTestFileContents(testId, oMode, filepath.Base(p))
+		So(err, ShouldBeNil)
+
+		f2, err := os.ReadFile(p)
+		So(err, ShouldBeNil)
+
+		var equalLen, equalContent bool
+		switch {
+		case strings.HasSuffix(p, "ADM_riverlake_logo.svg"):
+			equalLen, equalContent = internal.CompareFiles(string(f1), string(f2), 10, 5)
+		default:
+			equalLen, equalContent = internal.CompareFiles(string(f1), string(f2), 10, 0)
+		}
+
+		So(equalLen, ShouldBeTrue)
+		So(equalContent, ShouldBeTrue)
+
 	}
 
 }

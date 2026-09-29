@@ -213,7 +213,7 @@ func CompareFiles(file1, file2 string, startTrim, endTrim int) (equalLen, equalC
 	equalLen = len(lines1) == len(lines2)
 
 	for i := range lines1 {
-		if i < startTrim || i > endTrim {
+		if i < startTrim || i > (len(lines1)-endTrim) {
 			continue
 		}
 		if lines1[i] != lines2[i] {
