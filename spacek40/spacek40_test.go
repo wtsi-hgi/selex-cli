@@ -95,9 +95,6 @@ func runTestFullLogos(bI *batch.BInfo, testId string) {
 	paths := fullLogosTestOutputs(bI)
 
 	for _, p := range paths {
-		if !fileExists(p) {
-			fmt.Printf("%s not found", p)
-		}
 		So(fileExists(p), ShouldBeTrue)
 
 		var oMode string
@@ -185,6 +182,35 @@ func runTestKmerSpace(bI *batch.BInfo, testId string) {
 		initSequenceFiles(bI)
 		err = KmerSpace(bI, false)
 		So(err, ShouldBeNil)
+
+		p := bI.SimpleIdentifier() + "_sig.seq_Kmer_summary10to10.svg"
+
+		var oMode string
+		switch OutputMode {
+		case Directory:
+			p = filepath.Join(RootDir, p)
+			oMode = "dir"
+		case Php:
+			p = filepath.Join(RootDir, "svg", "kmerspace10", p)
+			oMode = "php"
+		}
+
+		if !fileExists(p) {
+			fmt.Printf("not found: %s", p)
+		}
+		So(fileExists(p), ShouldBeTrue)
+
+		f1, err := internal.GetTestFileContents(testId, oMode, filepath.Base(p))
+		So(err, ShouldBeNil)
+
+		f2, err := os.ReadFile(p)
+		So(err, ShouldBeNil)
+
+		equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 10, 0)
+
+		So(equalLen, ShouldBeTrue)
+		So(equalContent, ShouldBeTrue)
+
 	}
 }
 
