@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
 	"os"
 	"path/filepath"
 	"selex-cli/batch"
@@ -43,7 +42,7 @@ func AutoSeedGenFork(bI *batch.BInfo, overwrite bool) ([]string, error) {
 	}
 
 	if Verbose {
-		log.Printf("Found %d seeds.\n", len(seeds))
+		fmt.Printf("Found %d seeds.\n", len(seeds))
 	}
 
 	return seeds, nil
@@ -134,7 +133,7 @@ func AutoSeedJoin(bI *batch.BInfo, dir string) error {
 
 	for _, path := range ls {
 		if Verbose {
-			log.Println("Joining: ", path)
+			fmt.Println("Joining: ", path)
 		}
 
 		inputLogosSvg := etree.NewDocument()
@@ -192,7 +191,7 @@ func AutoSeedJoin(bI *batch.BInfo, dir string) error {
 	}
 
 	if Verbose {
-		log.Println("CLEANING:", dir)
+		fmt.Println("CLEANING:", dir)
 	}
 	if !strings.Contains(filepath.Base(dir), "tmp") {
 		return errors.New("failed to clean tmp dir: " + dir + " does not look like a tmp directory")
@@ -261,7 +260,7 @@ func AutoSeedGenJoin(b *batch.Batch, autoSeedOutputs []string, batchDir string, 
 		}
 
 		if Verbose {
-			log.Println(info, " -> New Seed:", seeds[info.Identifier()])
+			fmt.Println(info, " -> New Seed:", seeds[info.Identifier()])
 		}
 		err = info.SetSeed(seeds[info.Identifier()])
 		if err != nil {
@@ -317,7 +316,7 @@ func autoSeedGeneration(bI *batch.BInfo, minLength, maxLength, seedNum int) ([]s
 	}
 
 	if Verbose {
-		log.Println("Step 1 done: Initial Spacek40 output")
+		fmt.Println("Step 1 done: Initial Spacek40 output")
 	}
 
 	out, err = runCmd([]string{
@@ -350,7 +349,7 @@ func autoSeedGeneration(bI *batch.BInfo, minLength, maxLength, seedNum int) ([]s
 	}
 
 	if Verbose {
-		log.Println("Step 2 Done: ")
+		fmt.Println("Step 2 Done: ")
 	}
 
 	file, err := os.Open(cmd2OutputPath)

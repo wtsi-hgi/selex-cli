@@ -3,7 +3,6 @@ package spacek40
 import (
 	"fmt"
 	"io"
-	"log"
 	"math"
 	"math/rand"
 	"os"
@@ -150,7 +149,7 @@ func fullLogosHandleOutput(bI *batch.BInfo) error {
 // runSpacek40Cmd runs a spacek40 command with the given args
 func runSpacek40Cmd(args []string) (string, error) {
 	if Verbose {
-		log.Println("Running: spacek40 " + strings.Join(args, " "))
+		fmt.Println("Running: spacek40 " + strings.Join(args, " "))
 	}
 
 	cmd := exec.Command("spacek40", args...)
@@ -179,7 +178,7 @@ func runGrepCmd(args []string) (string, error) {
 // runCmd runs a shell command
 func runCmd(cmd_ []string) (string, error) {
 	if Verbose {
-		log.Println("Running: " + strings.Join(cmd_, " "))
+		fmt.Println("Running: " + strings.Join(cmd_, " "))
 	}
 
 	cmd := exec.Command("bash", "-c", strings.Join(cmd_, " "))
