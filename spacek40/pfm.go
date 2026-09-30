@@ -56,11 +56,9 @@ func PFM(bI *batch.BInfo) error {
 
 	outputFiles = append(outputFiles, pfmPath, shortPfmPath, shortPfmPath+".png")
 
-	if OutputMode == Php {
-		err := pfmToPhp()
-		if err != nil {
-			return err
-		}
+	err = pfmHandleOutput()
+	if err != nil {
+		return err
 	}
 
 	return nil
@@ -123,23 +121,29 @@ func TrimPfm(pfmPath, shortPfmPath, seed string) error {
 }
 
 // pfmToPhp moves the pfm files to the Php file structure
-func pfmToPhp() error {
-	shortPfmLogoFile := findFileBySuffix("_short.pfm.png")
-	err := moveFile(shortPfmLogoFile,
-		filepath.Join(RootDir, "png", "shortpfm", filepath.Base(shortPfmLogoFile)),
-		true,
-	)
-	if err != nil {
-		return fmt.Errorf("could not move pfm output to php: %w", err)
+func pfmHandleOutput() error {
+	shortPfmLogo := findFileBySuffix("_short.pfm.png")
+	shortPfmFile := findFileBySuffix("_short.pfm")
+
+	var shortPfmLogoDest string
+	var shortPfmFileDest string
+	switch OutputMode {
+	case Directory:
+		shortPfmLogoDest = filepath.Join(RootDir, filepath.Base(shortPfmLogo))
+		shortPfmFileDest = filepath.Join(RootDir, filepath.Base(shortPfmFile))
+	case Php:
+		shortPfmLogoDest = filepath.Join(RootDir, "png", "shortpfm", filepath.Base(shortPfmLogo))
+		shortPfmFileDest = filepath.Join(RootDir, "pfm", "shortspacek", filepath.Base(shortPfmFile))
 	}
 
-	shortPfmFile := findFileBySuffix("_short.pfm")
-	err = moveFile(shortPfmFile,
-		filepath.Join(RootDir, "pfm", "shortspacek", filepath.Base(shortPfmFile)),
-		true,
-	)
+	err := moveFile(shortPfmLogo, shortPfmLogoDest, true)
 	if err != nil {
-		return fmt.Errorf("could not move pfm output to php: %w", err)
+		return fmt.Errorf("could not move pfm output to output dir: %w", err)
+	}
+
+	err = moveFile(shortPfmFile, shortPfmFileDest, true)
+	if err != nil {
+		return fmt.Errorf("could not move pfm output to output dir: %w", err)
 	}
 	return nil
 }

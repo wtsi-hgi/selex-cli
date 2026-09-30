@@ -16,13 +16,15 @@ func TestFullLogos(t *testing.T) {
 	Convey("Given a TestOne batch file with one bI row", t, func() {
 		testId := "TestOne"
 		bI := initTest(t, testId)
-		Convey("I can run full logos in PHP mode", func() {
+		Convey("I can run full logos + PFM in PHP mode", func() {
 			initSp40Output(t, Php)
 			runTestFullLogos(bI, testId)
+			runTestPfm(bI, testId)
 		})
-		Convey("I can run full logos in Dir mode", func() {
+		Convey("I can run full logos + PFM in Dir mode", func() {
 			initSp40Output(t, Directory)
 			runTestFullLogos(bI, testId)
+			runTestPfm(bI, testId)
 		})
 	})
 }
@@ -122,6 +124,41 @@ func runTestFullLogos(bI *batch.BInfo, testId string) {
 		So(equalLen, ShouldBeTrue)
 		So(equalContent, ShouldBeTrue)
 
+	}
+
+}
+
+func runTestPfm(bI *batch.BInfo, testId string) {
+	err := PFM(bI)
+	So(err, ShouldBeNil)
+
+	pfmFile := bI.Identifier() + "_short.pfm"
+	pfmPngfile := bI.Identifier() + "_short.pfm.png"
+	var oMode string
+	switch OutputMode {
+	case Directory:
+		oMode = "dir"
+		pfmFile = filepath.Join(RootDir, pfmFile)
+		pfmPngfile = filepath.Join(RootDir, pfmPngfile)
+	case Php:
+		oMode = "php"
+		pfmFile = filepath.Join(RootDir, "pfm", "shortspacek", pfmFile)
+		pfmPngfile = filepath.Join(RootDir, "png", "shortpfm", pfmPngfile)
+	}
+
+	for _, p := range []string{pfmFile} {
+		So(fileExists(p), ShouldBeTrue)
+
+		f1, err := internal.GetTestFileContents(testId, oMode, filepath.Base(p))
+		So(err, ShouldBeNil)
+
+		f2, err := os.ReadFile(p)
+		So(err, ShouldBeNil)
+
+		equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 10, 0)
+
+		So(equalLen, ShouldBeTrue)
+		So(equalContent, ShouldBeTrue)
 	}
 
 }
