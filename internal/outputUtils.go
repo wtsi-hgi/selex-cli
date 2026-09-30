@@ -120,6 +120,27 @@ func CreateSequenceFile(path string) (err error) {
 	return
 }
 
+func CreateBatchFile(path string) error {
+	batchPath := filepath.Join("batch-files", filepath.Base(path))
+	data, err := batchDir.ReadFile(batchPath)
+	if err != nil {
+		return err
+	}
+
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	_, err = f.Write(data)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func CreatePHPOutputDirStructure(path string) {
 	dirs := []string{
 		"text",
