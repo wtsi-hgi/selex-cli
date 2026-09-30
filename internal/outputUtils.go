@@ -86,6 +86,19 @@ func GetTestBatchFile(testId string) (rows []*batch.BInfo, err error) {
 	return
 }
 
+func GetAllBatchFiles() (rows [][]*batch.BInfo, err error) {
+	batchFiles := []string{"TestOne", "TestOne-autogen"}
+
+	for _, bF := range batchFiles {
+		bFRows, err := GetTestBatchFile(bF)
+		if err != nil {
+			return nil, err
+		}
+		rows = append(rows, bFRows)
+	}
+	return rows, nil
+}
+
 func CreateSequenceFile(path string) (err error) {
 	seqPath := filepath.Join("sequence-files", filepath.Base(path))
 	data, err := seqDir.ReadFile(seqPath)
