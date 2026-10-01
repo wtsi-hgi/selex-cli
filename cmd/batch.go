@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"fmt"
+	"log"
 	"selex-cli/batch"
 	"selex-cli/wr"
 	"strconv"
@@ -41,7 +41,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			return err
 		}
 
-		fmt.Println("Reading batch file...")
+		log.Println("Reading batch file...")
 		parser, err := batch.New(batchPath)
 		if err != nil {
 			return err
@@ -91,7 +91,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			return err
 		}
 
-		fmt.Println("Processing", len(cmds), "batch file rows...")
+		log.Println("Processing", len(cmds), "batch file rows...")
 
 		wrClient.SetJobRerun(overwrite)
 
@@ -100,8 +100,8 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			return err
 		}
 
-		fmt.Println("All batch file logos+dinucs have been queued...")
-		fmt.Println("Logos, Dinuc, AutoSeed and KmerSpace results will populate over time as they complete...")
+		log.Println("All batch file logos+dinucs have been queued...")
+		log.Println("Logos, Dinuc, AutoSeed and KmerSpace results will populate over time as they complete...")
 
 		return nil
 	},

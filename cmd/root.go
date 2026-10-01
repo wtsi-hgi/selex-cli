@@ -3,12 +3,15 @@ package cmd
 import (
 	"errors"
 	"fmt"
+	"log"
 	"os"
 	"selex-cli/batch"
 	"selex-cli/spacek40"
 
 	"github.com/spf13/cobra"
 )
+
+var outPutWriter = os.Stdout
 
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
@@ -19,6 +22,8 @@ var rootCmd = &cobra.Command{
 }
 
 func Execute() {
+	log.SetOutput(outPutWriter)
+	log.SetFlags(0)
 	err := rootCmd.Execute()
 	if err != nil {
 		os.Exit(1)
@@ -78,7 +83,7 @@ func parseArgs(dirMode string, outputDir *string) error {
 	}
 	batch.SequencesDir = val
 
-	fmt.Println("Setting output mode to:", outputMode)
+	log.Println("Setting output mode to:", outputMode)
 
 	switch dirMode {
 	case "dir":

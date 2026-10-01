@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"fmt"
+	"log"
 	"selex-cli/batch"
 	"selex-cli/seqDeDuper"
 	"selex-cli/spacek40"
@@ -37,15 +37,15 @@ var processWellCmd = &cobra.Command{
 			return err
 		}
 
-		fmt.Println("Processing", info)
+		log.Println("Processing", info)
 
-		fmt.Println("Checking if files exist...")
+		log.Println("Checking if files exist...")
 		err = spacek40.VerifyBaseInputFiles(info)
 		if err != nil {
 			return nil
 		}
 
-		fmt.Println("Starting dedup")
+		log.Println("Starting dedup")
 
 		if info.Unique {
 			err := seqDeDuper.CreateUniques(info)
@@ -54,21 +54,21 @@ var processWellCmd = &cobra.Command{
 			}
 		}
 
-		fmt.Println("Starting Full logos cmd")
+		log.Println("Starting Full logos cmd")
 
 		err = spacek40.FullLogosCmd(info, pwCutoff)
 		if err != nil {
 			return err
 		}
 
-		fmt.Println("Starting PFM")
+		log.Println("Starting PFM")
 
 		err = spacek40.PFM(info)
 		if err != nil {
 			return err
 		}
 
-		fmt.Println("Starting KmerSpace")
+		log.Println("Starting KmerSpace")
 		asCmds, ksCmds, err := generateKsAsCmds(info, pwOutputMode, pwOutputDir, pwId, pwCutoff, pwOverwrite)
 		if err != nil {
 			return err

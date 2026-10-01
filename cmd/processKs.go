@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"fmt"
+	"log"
 	"selex-cli/seqDeDuper"
 	"selex-cli/spacek40"
 
@@ -32,7 +32,7 @@ var processKsCmd = &cobra.Command{
 			return err
 		}
 
-		fmt.Println("Processing", info)
+		log.Println("Processing", info)
 		err = info.SetCycle(pksCycle)
 		if err != nil {
 			return err

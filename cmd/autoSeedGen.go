@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"fmt"
+	"log"
 	"selex-cli/batch"
 	"selex-cli/wr"
 	"strconv"
@@ -37,7 +37,7 @@ It will then create a new batch file or overwrite the existing one to run the pi
 			return err
 		}
 
-		fmt.Println("Reading batch file...")
+		log.Println("Reading batch file...")
 		parser, err := batch.New(batchPath)
 		if err != nil {
 			return err
@@ -82,7 +82,7 @@ It will then create a new batch file or overwrite the existing one to run the pi
 
 		wrClient.SetJobRerun(asOverwrite)
 
-		fmt.Println("Queueing autoSeed commands...")
+		log.Println("Queueing autoSeed commands...")
 
 		err = wrClient.Execute(cmds, asBatchName, selexAutoGenSeedStep, nil)
 		if err != nil {
@@ -132,7 +132,7 @@ It will then create a new batch file or overwrite the existing one to run the pi
 			bCmd = append(bCmd, "--overwrite")
 		}
 
-		fmt.Println("Queueing batch process for batch file:", bName)
+		log.Println("Queueing batch process for batch file:", bName)
 
 		cmds = []string{strings.Join(bCmd, " ")}
 
@@ -141,8 +141,8 @@ It will then create a new batch file or overwrite the existing one to run the pi
 			return err
 		}
 
-		fmt.Println("All commands have been queued...")
-		fmt.Println("Results will begin to pop in as commands complete...")
+		log.Println("All commands have been queued...")
+		log.Println("Results will begin to pop in as commands complete...")
 		return nil
 	},
 }

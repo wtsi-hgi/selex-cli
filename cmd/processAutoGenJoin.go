@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"fmt"
+	"log"
 	"selex-cli/batch"
 	"selex-cli/spacek40"
 	"selex-cli/wr"
@@ -35,7 +35,7 @@ var processAGJoinCmd = &cobra.Command{
 			return err
 		}
 
-		fmt.Println("Reading batch file...")
+		log.Println("Reading batch file...")
 		parser, err := batch.New(batchPath)
 		if err != nil {
 			return err

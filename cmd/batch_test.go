@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
+	"log"
 	"os"
 	"path/filepath"
 	"selex-cli/internal"
@@ -62,6 +64,7 @@ func TestBatch(t *testing.T) {
 }
 
 func runCliWrapper(args ...string) pipeResult {
+	log.SetOutput(io.Discard)
 	pr, pw, err := os.Pipe()
 	So(err, ShouldBeNil)
 	defer pr.Close()

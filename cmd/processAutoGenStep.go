@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"fmt"
+	"log"
 	"selex-cli/spacek40"
 
 	"github.com/spf13/cobra"
@@ -33,8 +33,8 @@ var processAutoGenCmd = &cobra.Command{
 			return err
 		}
 
-		fmt.Println("Seed discovered:")
-		fmt.Println(out)
+		log.Println("Seed discovered:")
+		log.Println(out)
 
 		return nil
 	},

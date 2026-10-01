@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"fmt"
+	"log"
 	"os"
 	"selex-cli/seqDeDuper"
 	"selex-cli/spacek40"
@@ -38,7 +38,7 @@ var processAsCmd = &cobra.Command{
 			return err
 		}
 
-		fmt.Println("Processing", info)
+		log.Println("Processing", info)
 		err = info.SetCycle(pasCycle)
 		if err != nil {
 			return err
@@ -62,7 +62,7 @@ var processAsCmd = &cobra.Command{
 		}
 
 		if len(seeds) == 0 {
-			fmt.Println("No seeds found")
+			log.Println("No seeds found")
 			return nil
 		}
 
