@@ -7,17 +7,17 @@ import (
 )
 
 // KmerSpace runs the sequence of actions to generate the KmerSpace logos of a given row.
-func KmerSpace(bI *batch.BInfo, overwrite bool) error {
-	outputPath := filepath.Join(TempDir, bI.SimpleIdentifier()+"_sig.seq_Kmer_summary10to10.svg")
+func (sk40 *Client) KmerSpace(bI *batch.BInfo, overwrite bool) error {
+	outputPath := filepath.Join(sk40.TempDir, bI.SimpleIdentifier()+"_sig.seq_Kmer_summary10to10.svg")
 
 	var destPath string
-	switch OutputMode {
+	switch sk40.OutputMode {
 	case Directory:
-		destPath = filepath.Join(RootDir, filepath.Base(outputPath))
+		destPath = filepath.Join(sk40.RootDir, filepath.Base(outputPath))
 	case Php:
-		destPath = filepath.Join(RootDir, "svg", "kmerspace10", filepath.Base(outputPath))
+		destPath = filepath.Join(sk40.RootDir, "svg", "kmerspace10", filepath.Base(outputPath))
 	default:
-		return fmt.Errorf("invalid output mode: %v", OutputMode)
+		return fmt.Errorf("invalid output mode: %v", sk40.OutputMode)
 	}
 
 	if fileExists(destPath) && !overwrite {
@@ -34,14 +34,14 @@ func KmerSpace(bI *batch.BInfo, overwrite bool) error {
 		"50000",
 	}
 
-	_, err := runSpacek40Cmd(args)
+	_, err := runSpacek40Cmd(args, sk40.TempDir)
 	if err != nil {
 		return fmt.Errorf("error running kmerspace command: %w", err)
 	}
 
-	outputFiles = append(outputFiles, outputPath)
+	sk40.outputFiles = append(sk40.outputFiles, outputPath)
 
-	err = moveFile(outputPath, destPath, true)
+	err = sk40.moveFile(outputPath, destPath, true)
 	if err != nil {
 		return err
 	}

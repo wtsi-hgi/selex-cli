@@ -22,12 +22,7 @@ var processKsCmd = &cobra.Command{
 	Short:  "",
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		err := parseArgs(pksOutputMode, &pksOutputDir)
-		if err != nil {
-			return err
-		}
-
-		info, err := initSubCommand(pksRow)
+		info, sk40Client, err := initSubCommand(pksRow, pwOutputMode, &pwOutputDir)
 		if err != nil {
 			return err
 		}
@@ -50,7 +45,7 @@ var processKsCmd = &cobra.Command{
 			}
 		}
 
-		err = spacek40.KmerSpace(info, pksOverwrite)
+		err = sk40Client.KmerSpace(info, pksOverwrite)
 		if err != nil {
 			return err
 		}

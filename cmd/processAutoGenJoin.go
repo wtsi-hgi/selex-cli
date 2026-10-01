@@ -2,8 +2,8 @@ package cmd
 
 import (
 	"log"
+	"os"
 	"selex-cli/batch"
-	"selex-cli/spacek40"
 	"selex-cli/wr"
 	"time"
 
@@ -22,7 +22,11 @@ var processAGJoinCmd = &cobra.Command{
 	Short:  "",
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		err := parseArgs(pajOutputMode, &pajDestDir)
+		tDir, err := os.Getwd()
+		if err != nil {
+			return err
+		}
+		sk40Client, err := parseArgs(pajOutputMode, &pajDestDir, tDir)
 		if err != nil {
 			return err
 		}
@@ -56,7 +60,7 @@ var processAGJoinCmd = &cobra.Command{
 			return err
 		}
 
-		err = spacek40.AutoSeedGenJoin(batch, outputs, batchPath, pajBatchOverwrite)
+		err = sk40Client.AutoSeedGenJoin(batch, outputs, batchPath, pajBatchOverwrite)
 		if err != nil {
 			return err
 		}

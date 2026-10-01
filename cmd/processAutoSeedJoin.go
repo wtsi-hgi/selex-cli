@@ -1,8 +1,6 @@
 package cmd
 
 import (
-	"selex-cli/spacek40"
-
 	"github.com/spf13/cobra"
 )
 
@@ -17,12 +15,7 @@ var processAutoSeedJoinCmd = &cobra.Command{
 	Short:  "",
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		err := parseArgs(pasjOutputMode, &pasjOutputDir)
-		if err != nil {
-			return err
-		}
-
-		info, err := initSubCommand(pasjRow)
+		info, sk40Client, err := initSubCommand(pasjRow, pasjOutputMode, &pasjOutputDir)
 		if err != nil {
 			return err
 		}
@@ -32,7 +25,7 @@ var processAutoSeedJoinCmd = &cobra.Command{
 			return err
 		}
 
-		err = spacek40.AutoSeedJoin(info, val)
+		err = sk40Client.AutoSeedJoin(info, val)
 		if err != nil {
 			return err
 		}

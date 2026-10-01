@@ -27,12 +27,7 @@ var processWellCmd = &cobra.Command{
 	Short:  "",
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		err := parseArgs(pwOutputMode, &pwOutputDir)
-		if err != nil {
-			return err
-		}
-
-		info, err := initSubCommand(pwRow)
+		info, sk40Client, err := initSubCommand(pwRow, pwOutputMode, &pwOutputDir)
 		if err != nil {
 			return err
 		}
@@ -56,14 +51,14 @@ var processWellCmd = &cobra.Command{
 
 		log.Println("Starting Full logos cmd")
 
-		err = spacek40.FullLogosCmd(info, pwCutoff)
+		err = sk40Client.FullLogosCmd(info, pwCutoff)
 		if err != nil {
 			return err
 		}
 
 		log.Println("Starting PFM")
 
-		err = spacek40.PFM(info)
+		err = sk40Client.PFM(info)
 		if err != nil {
 			return err
 		}

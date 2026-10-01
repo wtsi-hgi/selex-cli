@@ -24,7 +24,7 @@ var autoSeedCmd = &cobra.Command{
 	Long: `This command will perform an autoseed command on every row of a given batch file. 
 It will then create a new batch file or overwrite the existing one to run the pipeline over this resulting batch file`,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		err := parseArgs(asOutputMode, &asDestDir)
+		_, err := parseArgs(asOutputMode, &asDestDir, "")
 		if err != nil {
 			return err
 		}

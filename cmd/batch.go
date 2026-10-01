@@ -28,7 +28,7 @@ SELEX_SEQ_DIR: Directory matching the sequence directory
 SELEX_BATCH_DIR: Directory matching the batch directory
 `,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		err := parseArgs(outputMode, &destDir)
+		_, err := parseArgs(outputMode, &destDir, "")
 		if err != nil {
 			return err
 		}

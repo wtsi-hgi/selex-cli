@@ -11,8 +11,8 @@ import (
 )
 
 // PFM runs the sequence of actions to generate the PFM, trim it and then generate the logos of it
-func PFM(bI *batch.BInfo) error {
-	basePath := filepath.Join(TempDir, "pfm", bI.Identifier())
+func (sk40 *Client) PFM(bI *batch.BInfo) error {
+	basePath := filepath.Join(sk40.TempDir, "pfm", bI.Identifier())
 	err := os.MkdirAll(filepath.Dir(basePath), os.ModePerm)
 	if err != nil {
 		return err
@@ -20,22 +20,22 @@ func PFM(bI *batch.BInfo) error {
 
 	args := []string{
 		"One.Hit......[ACGTU]",
-		findFileBySuffix(".spacek40output"),
+		sk40.findFileBySuffix(".spacek40output"),
 	}
 
-	stdout, err := runGrepCmd(args)
+	stdout, err := runGrepCmd(args, sk40.TempDir)
 	if err != nil {
 		return err
 	}
 
 	pfmPath := basePath + ".pfm"
-	err = recordOutput(stdout, pfmPath)
+	err = sk40.recordOutput(stdout, pfmPath)
 	if err != nil {
 		return err
 	}
 
 	shortPfmPath := basePath + "_short.pfm"
-	err = TrimPfm(pfmPath, shortPfmPath, bI.Seed)
+	err = sk40.trimPfm(pfmPath, shortPfmPath, bI.Seed)
 	if err != nil {
 		return fmt.Errorf("could not trim pfm file: %w", err)
 	}
@@ -49,14 +49,14 @@ func PFM(bI *batch.BInfo) error {
 		shortPfmPath,
 	}
 
-	_, err = runSpacek40Cmd(args)
+	_, err = runSpacek40Cmd(args, sk40.TempDir)
 	if err != nil {
 		return err
 	}
 
-	outputFiles = append(outputFiles, pfmPath, shortPfmPath, shortPfmPath+".png")
+	sk40.outputFiles = append(sk40.outputFiles, pfmPath, shortPfmPath, shortPfmPath+".png")
 
-	err = pfmHandleOutput()
+	err = sk40.pfmHandleOutput()
 	if err != nil {
 		return err
 	}
@@ -64,9 +64,9 @@ func PFM(bI *batch.BInfo) error {
 	return nil
 }
 
-// TrimPfm reads the pfm from the initial path and trims it according to the length of the provided seed.
+// trimPfm reads the pfm from the initial path and trims it according to the length of the provided seed.
 // The output is then saved to the shortPfmPath
-func TrimPfm(pfmPath, shortPfmPath, seed string) error {
+func (sk40 *Client) trimPfm(pfmPath, shortPfmPath, seed string) error {
 	pfmFile, err := os.Open(pfmPath)
 	if err != nil {
 		return err
@@ -121,27 +121,27 @@ func TrimPfm(pfmPath, shortPfmPath, seed string) error {
 }
 
 // pfmToPhp moves the pfm files to the Php file structure
-func pfmHandleOutput() error {
-	shortPfmLogo := findFileBySuffix("_short.pfm.png")
-	shortPfmFile := findFileBySuffix("_short.pfm")
+func (sk40 *Client) pfmHandleOutput() error {
+	shortPfmLogo := sk40.findFileBySuffix("_short.pfm.png")
+	shortPfmFile := sk40.findFileBySuffix("_short.pfm")
 
 	var shortPfmLogoDest string
 	var shortPfmFileDest string
-	switch OutputMode {
+	switch sk40.OutputMode {
 	case Directory:
-		shortPfmLogoDest = filepath.Join(RootDir, filepath.Base(shortPfmLogo))
-		shortPfmFileDest = filepath.Join(RootDir, filepath.Base(shortPfmFile))
+		shortPfmLogoDest = filepath.Join(sk40.RootDir, filepath.Base(shortPfmLogo))
+		shortPfmFileDest = filepath.Join(sk40.RootDir, filepath.Base(shortPfmFile))
 	case Php:
-		shortPfmLogoDest = filepath.Join(RootDir, "png", "shortpfm", filepath.Base(shortPfmLogo))
-		shortPfmFileDest = filepath.Join(RootDir, "pfm", "shortspacek", filepath.Base(shortPfmFile))
+		shortPfmLogoDest = filepath.Join(sk40.RootDir, "png", "shortpfm", filepath.Base(shortPfmLogo))
+		shortPfmFileDest = filepath.Join(sk40.RootDir, "pfm", "shortspacek", filepath.Base(shortPfmFile))
 	}
 
-	err := moveFile(shortPfmLogo, shortPfmLogoDest, true)
+	err := sk40.moveFile(shortPfmLogo, shortPfmLogoDest, true)
 	if err != nil {
 		return fmt.Errorf("could not move pfm output to output dir: %w", err)
 	}
 
-	err = moveFile(shortPfmFile, shortPfmFileDest, true)
+	err = sk40.moveFile(shortPfmFile, shortPfmFileDest, true)
 	if err != nil {
 		return fmt.Errorf("could not move pfm output to output dir: %w", err)
 	}

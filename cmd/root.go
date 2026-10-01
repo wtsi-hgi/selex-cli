@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"errors"
-	"fmt"
 	"log"
 	"os"
 	"selex-cli/batch"
@@ -41,20 +40,23 @@ const (
 	selexAutoSeedJoin     = "5-selex-cli-autoSeedJoin"
 )
 
-func initSubCommand(row string) (*batch.BInfo, error) {
+func initSubCommand(row string, dirMode string, outputDir *string) (*batch.BInfo, *spacek40.Client, error) {
 	info, err := batch.UnmarshalBInfo([]byte(row))
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	tmpDir, err := os.Getwd()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	spacek40.TempDir = tmpDir
-	fmt.Println("Created temp dir:", tmpDir)
 
-	return info, nil
+	sk40, err := parseArgs(dirMode, outputDir, tmpDir)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return info, sk40, nil
 }
 
 func depGroup(group, id string) string {
@@ -75,35 +77,36 @@ func checkDirExists(dir string) error {
 	return nil
 }
 
-func parseArgs(dirMode string, outputDir *string) error {
-	spacek40.Verbose = true
+func parseArgs(dirMode string, outputDir *string, tmpDir string) (*spacek40.Client, error) {
 	val, err := checkEnvVar("SELEX_SEQ_DIR")
 	if err = checkDirExists(val); err != nil {
-		return err
+		return nil, err
 	}
 	batch.SequencesDir = val
 
 	log.Println("Setting output mode to:", outputMode)
 
+	var oMode spacek40.OutMode
 	switch dirMode {
 	case "dir":
-		spacek40.OutputMode = spacek40.Directory
+		oMode = spacek40.Directory
 		if *outputDir == "" {
 			*outputDir, err = os.Getwd()
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 	case "php":
 		*outputDir, err = checkEnvVar("SELEX_PHP_ROOT")
 		if err != nil {
-			return err
+			return nil, err
 		}
-		spacek40.OutputMode = spacek40.Php
+		oMode = spacek40.Php
 	default:
-		return errors.New("invalid output mode")
+		return nil, errors.New("invalid output mode")
 	}
-	spacek40.RootDir = *outputDir
 
-	return nil
+	sk40Client := spacek40.New(oMode, *outputDir, tmpDir)
+
+	return sk40Client, nil
 }

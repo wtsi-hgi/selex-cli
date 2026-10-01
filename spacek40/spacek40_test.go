@@ -1,6 +1,8 @@
 package spacek40
 
 import (
+	"io"
+	"log"
 	"os"
 	"path/filepath"
 	"selex-cli/batch"
@@ -17,14 +19,14 @@ func TestFullLogos(t *testing.T) {
 		testId := "TestOne"
 		bI := initTest(t, testId)
 		Convey("I can run full logos + PFM in PHP mode", func() {
-			initSp40Output(t, Php)
-			runTestFullLogos(bI, testId)
-			runTestPfm(bI, testId)
+			sk40 := initSp40Output(t, Php)
+			runTestFullLogos(bI, sk40, testId)
+			runTestPfm(bI, sk40, testId)
 		})
 		Convey("I can run full logos + PFM in Dir mode", func() {
-			initSp40Output(t, Directory)
-			runTestFullLogos(bI, testId)
-			runTestPfm(bI, testId)
+			sk40 := initSp40Output(t, Directory)
+			runTestFullLogos(bI, sk40, testId)
+			runTestPfm(bI, sk40, testId)
 		})
 	})
 }
@@ -34,12 +36,12 @@ func TestKmerSpace(t *testing.T) {
 		testId := "TestOne"
 		bI := initTest(t, testId)
 		Convey("I can run kmer space in PHP mode", func() {
-			initSp40Output(t, Php)
-			runTestKmerSpace(bI, testId)
+			sk40 := initSp40Output(t, Php)
+			runTestKmerSpace(bI, sk40, testId)
 		})
 		Convey("I can run kmer space in Dir mode", func() {
-			initSp40Output(t, Directory)
-			runTestKmerSpace(bI, testId)
+			sk40 := initSp40Output(t, Directory)
+			runTestKmerSpace(bI, sk40, testId)
 		})
 	})
 }
@@ -49,12 +51,12 @@ func TestAutoSeed(t *testing.T) {
 		testId := "TestOne"
 		bI := initTest(t, testId)
 		Convey("I can run autoseed in PHP mode", func() {
-			initSp40Output(t, Php)
-			runTestAutoSeed(bI, testId)
+			sk40 := initSp40Output(t, Php)
+			runTestAutoSeed(bI, sk40, testId)
 		})
 		Convey("I can run autoseed in Dir mode", func() {
-			initSp40Output(t, Directory)
-			runTestAutoSeed(bI, testId)
+			sk40 := initSp40Output(t, Directory)
+			runTestAutoSeed(bI, sk40, testId)
 		})
 	})
 }
@@ -80,27 +82,26 @@ func initSequenceFiles(bI *batch.BInfo) {
 	So(err, ShouldBeNil)
 }
 
-func initSp40Output(t *testing.T, mode outMode) {
-	RootDir = t.TempDir()
-	TempDir = t.TempDir()
-	outputFiles = []string{}
+func initSp40Output(t *testing.T, mode OutMode) *Client {
+	log.SetOutput(io.Discard)
+	sk40 := New(mode, t.TempDir(), t.TempDir())
 	if mode == Php {
-		internal.CreatePHPOutputDirStructure(RootDir)
+		internal.CreatePHPOutputDirStructure(sk40.RootDir)
 	}
-	OutputMode = mode
+	return sk40
 }
 
-func runTestFullLogos(bI *batch.BInfo, testId string) {
-	err := FullLogosCmd(bI, 200)
+func runTestFullLogos(bI *batch.BInfo, sk40 *Client, testId string) {
+	err := sk40.FullLogosCmd(bI, 200)
 	So(err, ShouldBeNil)
 
-	paths := fullLogosTestOutputs(bI)
+	paths := fullLogosTestOutputs(bI, sk40)
 
 	for _, p := range paths {
 		So(fileExists(p), ShouldBeTrue)
 
 		var oMode string
-		switch OutputMode {
+		switch sk40.OutputMode {
 		case Directory:
 			oMode = "dir"
 		case Php:
@@ -128,22 +129,22 @@ func runTestFullLogos(bI *batch.BInfo, testId string) {
 
 }
 
-func runTestPfm(bI *batch.BInfo, testId string) {
-	err := PFM(bI)
+func runTestPfm(bI *batch.BInfo, sk40 *Client, testId string) {
+	err := sk40.PFM(bI)
 	So(err, ShouldBeNil)
 
 	pfmFile := bI.Identifier() + "_short.pfm"
 	pfmPngfile := bI.Identifier() + "_short.pfm.png"
 	var oMode string
-	switch OutputMode {
+	switch sk40.OutputMode {
 	case Directory:
 		oMode = "dir"
-		pfmFile = filepath.Join(RootDir, pfmFile)
-		pfmPngfile = filepath.Join(RootDir, pfmPngfile)
+		pfmFile = filepath.Join(sk40.RootDir, pfmFile)
+		pfmPngfile = filepath.Join(sk40.RootDir, pfmPngfile)
 	case Php:
 		oMode = "php"
-		pfmFile = filepath.Join(RootDir, "pfm", "shortspacek", pfmFile)
-		pfmPngfile = filepath.Join(RootDir, "png", "shortpfm", pfmPngfile)
+		pfmFile = filepath.Join(sk40.RootDir, "pfm", "shortspacek", pfmFile)
+		pfmPngfile = filepath.Join(sk40.RootDir, "png", "shortpfm", pfmPngfile)
 	}
 
 	for _, p := range []string{pfmFile} {
@@ -163,7 +164,7 @@ func runTestPfm(bI *batch.BInfo, testId string) {
 
 }
 
-func fullLogosTestOutputs(bI *batch.BInfo) (paths []string) {
+func fullLogosTestOutputs(bI *batch.BInfo, sk40 *Client) (paths []string) {
 	fnames := []string{
 		"_one_hit.svg",
 		"_dinucdep_sub_s.svg",
@@ -172,35 +173,35 @@ func fullLogosTestOutputs(bI *batch.BInfo) (paths []string) {
 	}
 
 	for i, f := range fnames {
-		switch OutputMode {
+		switch sk40.OutputMode {
 		case Directory:
-			paths = append(paths, filepath.Join(RootDir, bI.Identifier()+f))
+			paths = append(paths, filepath.Join(sk40.RootDir, bI.Identifier()+f))
 		case Php:
 			switch i {
 			case 0:
 				paths = append(paths, filepath.Join(
-					RootDir,
+					sk40.RootDir,
 					"png",
 					"onehit",
 					bI.Identifier()+f,
 				))
 			case 1:
 				paths = append(paths, filepath.Join(
-					RootDir,
+					sk40.RootDir,
 					"thum",
 					"dinucdep_sub",
 					bI.Identifier()+f,
 				))
 			case 2:
 				paths = append(paths, filepath.Join(
-					RootDir,
+					sk40.RootDir,
 					"svg",
 					"svg",
 					bI.Identifier()+f,
 				))
 			case 3:
 				paths = append(paths, filepath.Join(
-					RootDir,
+					sk40.RootDir,
 					"png",
 					"ADM_riverlake",
 					bI.Identifier()+f,
@@ -212,23 +213,23 @@ func fullLogosTestOutputs(bI *batch.BInfo) (paths []string) {
 	return
 }
 
-func runTestKmerSpace(bI *batch.BInfo, testId string) {
+func runTestKmerSpace(bI *batch.BInfo, sk40 *Client, testId string) {
 	for _, c := range bI.CycleIterations() {
 		err := bI.SetCycle(c)
 		So(err, ShouldBeNil)
 		initSequenceFiles(bI)
-		err = KmerSpace(bI, false)
+		err = sk40.KmerSpace(bI, false)
 		So(err, ShouldBeNil)
 
 		p := bI.SimpleIdentifier() + "_sig.seq_Kmer_summary10to10.svg"
 
 		var oMode string
-		switch OutputMode {
+		switch sk40.OutputMode {
 		case Directory:
-			p = filepath.Join(RootDir, p)
+			p = filepath.Join(sk40.RootDir, p)
 			oMode = "dir"
 		case Php:
-			p = filepath.Join(RootDir, "svg", "kmerspace10", p)
+			p = filepath.Join(sk40.RootDir, "svg", "kmerspace10", p)
 			oMode = "php"
 		}
 
@@ -248,8 +249,8 @@ func runTestKmerSpace(bI *batch.BInfo, testId string) {
 	}
 }
 
-func runTestAutoSeed(bI *batch.BInfo, testId string) {
-	seeds, err := AutoSeedGenFork(bI, false)
+func runTestAutoSeed(bI *batch.BInfo, sk40 *Client, testId string) {
+	seeds, err := sk40.AutoSeedGenFork(bI, false)
 	So(err, ShouldBeNil)
 	So(seeds, ShouldNotBeEmpty)
 	So(seeds, ShouldContain, "TGCTTTCTAG")
@@ -258,33 +259,33 @@ func runTestAutoSeed(bI *batch.BInfo, testId string) {
 		err = bI.SetCycle(c)
 		So(err, ShouldBeNil)
 		initSequenceFiles(bI)
-		seeds, err = AutoSeedGenFork(bI, false)
+		seeds, err = sk40.AutoSeedGenFork(bI, false)
 		So(err, ShouldBeNil)
 
-		origDest := RootDir
-		tmpDir, err := CreateTmpDir()
+		origDest := sk40.RootDir
+		tmpDir, err := sk40.CreateTmpDir()
 		So(err, ShouldBeNil)
-		RootDir = tmpDir
+		sk40.RootDir = tmpDir
 
 		for i, s := range seeds {
 			err = bI.SetSeed(s)
 			So(err, ShouldBeNil)
-			err = AutoSeedStep(bI, strconv.Itoa(i))
+			err = sk40.AutoSeedStep(bI, strconv.Itoa(i))
 			So(err, ShouldBeNil)
 		}
 
-		RootDir = origDest
-		err = AutoSeedJoin(bI, tmpDir)
+		sk40.RootDir = origDest
+		err = sk40.AutoSeedJoin(bI, tmpDir)
 		So(err, ShouldBeNil)
 
 		p := ""
 		oMode := ""
-		switch OutputMode {
+		switch sk40.OutputMode {
 		case Directory:
-			p = filepath.Join(RootDir, outputBaseName(bI)+".svg")
+			p = filepath.Join(sk40.RootDir, outputBaseName(bI)+".svg")
 			oMode = "dir"
 		case Php:
-			p = filepath.Join(RootDir, "svg", "totalauto_logos", outputBaseName(bI)+"_logos.svg")
+			p = filepath.Join(sk40.RootDir, "svg", "totalauto_logos", outputBaseName(bI)+"_logos.svg")
 			oMode = "php"
 		}
 

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"path/filepath"
 	"selex-cli/batch"
@@ -27,8 +28,8 @@ const (
 )
 
 // AutoSeedGenFork carries out the initial seed discovery and returns a sorted by value list of seeds
-func AutoSeedGenFork(bI *batch.BInfo, overwrite bool) ([]string, error) {
-	destPath, err := autoSeedDestPath(bI)
+func (sk40 *Client) AutoSeedGenFork(bI *batch.BInfo, overwrite bool) ([]string, error) {
+	destPath, err := sk40.autoSeedDestPath(bI)
 	if err != nil {
 		return nil, err
 	}
@@ -36,24 +37,22 @@ func AutoSeedGenFork(bI *batch.BInfo, overwrite bool) ([]string, error) {
 		return nil, nil
 	}
 
-	seeds, err := autoSeedGeneration(bI, minSeedLen, maxSeedLen, logoNumberCutoff)
+	seeds, err := sk40.autoSeedGeneration(bI, minSeedLen, maxSeedLen, logoNumberCutoff)
 	if err != nil {
 		return nil, err
 	}
 
-	if Verbose {
-		fmt.Printf("Found %d seeds.\n", len(seeds))
-	}
+	log.Printf("Found %d seeds.\n", len(seeds))
 
 	return seeds, nil
 }
 
-func AutoSeedStep(bI *batch.BInfo, id string) error {
+func (sk40 *Client) AutoSeedStep(bI *batch.BInfo, id string) error {
 	idS, err := strconv.Atoi(id)
 	if err != nil {
 		return fmt.Errorf("error converting id to int: %w", err)
 	}
-	fullLogosOutput := filepath.Join(TempDir, id+".svg")
+	fullLogosOutput := filepath.Join(sk40.TempDir, id+".svg")
 
 	_, err = runSpacek40Cmd([]string{
 		"--f",
@@ -65,7 +64,7 @@ func AutoSeedStep(bI *batch.BInfo, id string) error {
 		bI.SigFile(),
 		bI.Seed,
 		"100000",
-	})
+	}, sk40.TempDir)
 	if err != nil {
 		return fmt.Errorf("error running spacek40 on found seed autoseed output: %w", err)
 	}
@@ -88,8 +87,8 @@ func AutoSeedStep(bI *batch.BInfo, id string) error {
 		}
 	}
 
-	svgPath := filepath.Join(TempDir, id+".svg")
-	destPath := filepath.Join(RootDir, filepath.Base(svgPath))
+	svgPath := filepath.Join(sk40.TempDir, id+".svg")
+	destPath := filepath.Join(sk40.RootDir, filepath.Base(svgPath))
 
 	file, err := os.Create(svgPath)
 	if err != nil {
@@ -107,7 +106,7 @@ func AutoSeedStep(bI *batch.BInfo, id string) error {
 		return fmt.Errorf("could not write autoseed output svg file: %w", err)
 	}
 
-	err = moveFile(svgPath, destPath, true)
+	err = sk40.moveFile(svgPath, destPath, true)
 	if err != nil {
 		return fmt.Errorf("error writing autoseed output svg file: %w", err)
 	}
@@ -115,7 +114,7 @@ func AutoSeedStep(bI *batch.BInfo, id string) error {
 	return nil
 }
 
-func AutoSeedJoin(bI *batch.BInfo, dir string) error {
+func (sk40 *Client) AutoSeedJoin(bI *batch.BInfo, dir string) error {
 	ls, err := filepath.Glob(filepath.Join(dir, "*.svg"))
 	if err != nil {
 		return err
@@ -132,9 +131,7 @@ func AutoSeedJoin(bI *batch.BInfo, dir string) error {
 	var outputSvgRoot *etree.Element
 
 	for _, path := range ls {
-		if Verbose {
-			fmt.Println("Joining: ", path)
-		}
+		log.Println("Joining: ", path)
 
 		inputLogosSvg := etree.NewDocument()
 		err = inputLogosSvg.ReadFromFile(path)
@@ -163,8 +160,8 @@ func AutoSeedJoin(bI *batch.BInfo, dir string) error {
 		}
 	}
 
-	svgPath := filepath.Join(TempDir, bI.Identifier()+".svg")
-	destPath, err := autoSeedDestPath(bI)
+	svgPath := filepath.Join(sk40.TempDir, bI.Identifier()+".svg")
+	destPath, err := sk40.autoSeedDestPath(bI)
 	if err != nil {
 		return err
 	}
@@ -185,14 +182,12 @@ func AutoSeedJoin(bI *batch.BInfo, dir string) error {
 		return fmt.Errorf("could not write autoseed output svg file: %w", err)
 	}
 
-	err = moveFile(svgPath, destPath, true)
+	err = sk40.moveFile(svgPath, destPath, true)
 	if err != nil {
 		return fmt.Errorf("error writing autoseed output svg file: %w", err)
 	}
 
-	if Verbose {
-		fmt.Println("CLEANING:", dir)
-	}
+	log.Println("CLEANING:", dir)
 	if !strings.Contains(filepath.Base(dir), "tmp") {
 		return errors.New("failed to clean tmp dir: " + dir + " does not look like a tmp directory")
 	}
@@ -205,16 +200,16 @@ func AutoSeedJoin(bI *batch.BInfo, dir string) error {
 	return nil
 }
 
-func autoSeedDestPath(bI *batch.BInfo) (string, error) {
+func (sk40 *Client) autoSeedDestPath(bI *batch.BInfo) (string, error) {
 	outBaseName := outputBaseName(bI)
 	var destPath string
-	switch OutputMode {
+	switch sk40.OutputMode {
 	case Directory:
-		destPath = filepath.Join(RootDir, outBaseName+".svg")
+		destPath = filepath.Join(sk40.RootDir, outBaseName+".svg")
 	case Php:
-		destPath = filepath.Join(RootDir, "svg", "totalauto_logos", outBaseName+"_logos.svg")
+		destPath = filepath.Join(sk40.RootDir, "svg", "totalauto_logos", outBaseName+"_logos.svg")
 	default:
-		return "", fmt.Errorf("invalid ouput mode: %v", OutputMode)
+		return "", fmt.Errorf("invalid ouput mode: %v", sk40.OutputMode)
 	}
 
 	return destPath, nil
@@ -233,8 +228,8 @@ func outputBaseName(bI *batch.BInfo) string {
 }
 
 // AutoSeedGen handles the generation of seeds for the autoSeedGen command.
-func AutoSeedGenStep(bI *batch.BInfo) (string, error) {
-	seeds, err := autoSeedGeneration(bI, minSeedLen, maxSeedLen, 1)
+func (sk40 *Client) AutoSeedGenStep(bI *batch.BInfo) (string, error) {
+	seeds, err := sk40.autoSeedGeneration(bI, minSeedLen, maxSeedLen, 1)
 	if err != nil {
 		return "", err
 	}
@@ -243,7 +238,7 @@ func AutoSeedGenStep(bI *batch.BInfo) (string, error) {
 }
 
 // AutoSeedGenJoin handles the joining of all AutoSeedGen outputs. It will then write the outputs onto the same or new batch file.
-func AutoSeedGenJoin(b *batch.Batch, autoSeedOutputs []string, batchDir string, overwrite bool) error {
+func (sk40 *Client) AutoSeedGenJoin(b *batch.Batch, autoSeedOutputs []string, batchDir string, overwrite bool) error {
 	seeds := make(map[string]string)
 	for _, asOutput := range autoSeedOutputs {
 		discovered := strings.Split(asOutput, "\n")
@@ -259,9 +254,7 @@ func AutoSeedGenJoin(b *batch.Batch, autoSeedOutputs []string, batchDir string, 
 			return err
 		}
 
-		if Verbose {
-			fmt.Println(info, " -> New Seed:", seeds[info.Identifier()])
-		}
+		log.Println(info, " -> New Seed:", seeds[info.Identifier()])
 		err = info.SetSeed(seeds[info.Identifier()])
 		if err != nil {
 			return err
@@ -270,9 +263,9 @@ func AutoSeedGenJoin(b *batch.Batch, autoSeedOutputs []string, batchDir string, 
 
 	var outPath string
 	if overwrite {
-		outPath = filepath.Join(TempDir, b.Name+batch.BatchFileExtension)
+		outPath = filepath.Join(sk40.TempDir, b.Name+batch.BatchFileExtension)
 	} else {
-		outPath = filepath.Join(TempDir, b.Name+"-autogen"+batch.BatchFileExtension)
+		outPath = filepath.Join(sk40.TempDir, b.Name+"-autogen"+batch.BatchFileExtension)
 	}
 
 	err := b.WriteTo(outPath)
@@ -280,7 +273,7 @@ func AutoSeedGenJoin(b *batch.Batch, autoSeedOutputs []string, batchDir string, 
 		return fmt.Errorf("error writing autoseed batch outputs: %w", err)
 	}
 
-	err = moveFile(outPath, filepath.Join(batchDir, filepath.Base(outPath)), true)
+	err = sk40.moveFile(outPath, filepath.Join(batchDir, filepath.Base(outPath)), true)
 	if err != nil {
 		return fmt.Errorf("error writing autoseed batch file: %w", err)
 	}
@@ -289,9 +282,9 @@ func AutoSeedGenJoin(b *batch.Batch, autoSeedOutputs []string, batchDir string, 
 }
 
 // autoSeedGeneration uses spacek40 to return a list of candidate seeds for a given batch row/
-func autoSeedGeneration(bI *batch.BInfo, minLength, maxLength, seedNum int) ([]string, error) {
+func (sk40 *Client) autoSeedGeneration(bI *batch.BInfo, minLength, maxLength, seedNum int) ([]string, error) {
 	outBaseName := outputBaseName(bI)
-	rawLogosInputSvg := filepath.Join(TempDir, outBaseName+".svg")
+	rawLogosInputSvg := filepath.Join(sk40.TempDir, outBaseName+".svg")
 
 	args := []string{
 		"-" + bI.KmerStrSize() + "N",
@@ -304,20 +297,18 @@ func autoSeedGeneration(bI *batch.BInfo, minLength, maxLength, seedNum int) ([]s
 		localMaxCutoff,
 	}
 
-	out, err := runSpacek40Cmd(args)
+	out, err := runSpacek40Cmd(args, sk40.TempDir)
 	if err != nil {
 		return nil, fmt.Errorf("error running cmd 1 autoseed: %w", err)
 	}
 
-	cmd1OutputPath := filepath.Join(TempDir, bI.Identifier()+".spacek40AutoSeedGenerator")
-	err = recordOutput(out, cmd1OutputPath)
+	cmd1OutputPath := filepath.Join(sk40.TempDir, bI.Identifier()+".spacek40AutoSeedGenerator")
+	err = sk40.recordOutput(out, cmd1OutputPath)
 	if err != nil {
 		return nil, fmt.Errorf("error writing cmd 1 autoseed output: %w", err)
 	}
 
-	if Verbose {
-		fmt.Println("Step 1 done: Initial Spacek40 output")
-	}
+	log.Println("Step 1 done: Initial Spacek40 output")
 
 	out, err = runCmd([]string{
 		"grep",
@@ -332,7 +323,7 @@ func autoSeedGeneration(bI *batch.BInfo, minLength, maxLength, seedNum int) ([]s
 		"head",
 		"-n",
 		strconv.Itoa(seedNum),
-	})
+	}, sk40.TempDir)
 	if err != nil {
 		return nil, fmt.Errorf("error running cmd 2 autoseed output: %w", err)
 	}
@@ -342,15 +333,13 @@ func autoSeedGeneration(bI *batch.BInfo, minLength, maxLength, seedNum int) ([]s
 		"current_local_max_seeds.tmp",
 	}, "_")
 
-	cmd2OutputPath := filepath.Join(TempDir, cmd2OutputName)
-	err = recordOutput(out, cmd2OutputPath)
+	cmd2OutputPath := filepath.Join(sk40.TempDir, cmd2OutputName)
+	err = sk40.recordOutput(out, cmd2OutputPath)
 	if err != nil {
 		return nil, fmt.Errorf("error writing cmd 2 autoseed output: %w", err)
 	}
 
-	if Verbose {
-		fmt.Println("Step 2 Done: ")
-	}
+	log.Println("Step 2 Done: ")
 
 	file, err := os.Open(cmd2OutputPath)
 	if err != nil {

@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"selex-cli/batch"
-	"selex-cli/spacek40"
 
 	"github.com/spf13/cobra"
 )
@@ -18,7 +17,6 @@ var processAutoSeedStepCmd = &cobra.Command{
 	Short:  "",
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		spacek40.Verbose = true
 		val, err := checkEnvVar("SELEX_SEQ_DIR")
 		if err = checkDirExists(val); err != nil {
 			return err
@@ -29,9 +27,8 @@ var processAutoSeedStepCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
-		spacek40.RootDir = tmpDir
 
-		info, err := initSubCommand(passRow)
+		info, sk40Client, err := initSubCommand(passRow, "directory", &tmpDir)
 		if err != nil {
 			return err
 		}
@@ -41,7 +38,7 @@ var processAutoSeedStepCmd = &cobra.Command{
 			return err
 		}
 
-		err = spacek40.AutoSeedStep(info, passId)
+		err = sk40Client.AutoSeedStep(info, passId)
 		if err != nil {
 			return err
 		}

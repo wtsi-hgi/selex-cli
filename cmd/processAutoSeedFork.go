@@ -28,12 +28,7 @@ var processAsCmd = &cobra.Command{
 	Short:  "",
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		err := parseArgs(pasOutputMode, &pasOutputDir)
-		if err != nil {
-			return err
-		}
-
-		info, err := initSubCommand(pasRow)
+		info, sk40Client, err := initSubCommand(pasRow, pasOutputMode, &pasOutputDir)
 		if err != nil {
 			return err
 		}
@@ -56,7 +51,7 @@ var processAsCmd = &cobra.Command{
 			}
 		}
 
-		seeds, err := spacek40.AutoSeedGenFork(info, pasOverwrite)
+		seeds, err := sk40Client.AutoSeedGenFork(info, pasOverwrite)
 		if err != nil {
 			return err
 		}
@@ -66,7 +61,7 @@ var processAsCmd = &cobra.Command{
 			return nil
 		}
 
-		tmpDir, err := spacek40.CreateTmpDir()
+		tmpDir, err := sk40Client.CreateTmpDir()
 		if err != nil {
 			return err
 		}

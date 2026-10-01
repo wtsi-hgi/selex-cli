@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"log"
-	"selex-cli/spacek40"
 
 	"github.com/spf13/cobra"
 )
@@ -18,17 +17,12 @@ var processAutoGenCmd = &cobra.Command{
 	Short:  "",
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		err := parseArgs(pagOutputMode, &pagOutputDir)
+		info, sk40Client, err := initSubCommand(pagRow, pagOutputMode, &pagOutputDir)
 		if err != nil {
 			return err
 		}
 
-		info, err := initSubCommand(pagRow)
-		if err != nil {
-			return err
-		}
-
-		out, err := spacek40.AutoSeedGenStep(info)
+		out, err := sk40Client.AutoSeedGenStep(info)
 		if err != nil {
 			return err
 		}
