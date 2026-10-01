@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"fmt"
-	"os"
 	"selex-cli/batch"
 	"selex-cli/seqDeDuper"
 	"selex-cli/spacek40"
@@ -70,55 +69,9 @@ var processWellCmd = &cobra.Command{
 		}
 
 		fmt.Println("Starting KmerSpace")
-
-		asCmds := []string{}
-		ksCmds := []string{}
-
-		fmt.Println("Cycles to queue: ", info.CycleIterations())
-		for _, cyc := range info.CycleIterations() {
-			i, err := info.Marshal()
-			if err != nil {
-				return err
-			}
-
-			c1 := []string{
-				"selex-cli",
-				"processKs",
-				"--row",
-				strconv.Quote(i),
-				"--outputMode",
-				pwOutputMode,
-				"--outputDir",
-				strconv.Quote(pwOutputDir),
-				"--cutoff",
-				strconv.Itoa(pwCutoff),
-				"--cycle",
-				cyc,
-			}
-			c2 := []string{
-				"selex-cli",
-				"processAutoSeed",
-				"--row",
-				strconv.Quote(i),
-				"--outputMode",
-				pwOutputMode,
-				"--outputDir",
-				strconv.Quote(pwOutputDir),
-				"--cutoff",
-				strconv.Itoa(pwCutoff),
-				"--cycle",
-				cyc,
-				"--id",
-				pwId,
-			}
-
-			if pwOverwrite {
-				c1 = append(c1, "--overwrite")
-				c2 = append(c2, "--overwrite")
-			}
-
-			ksCmds = append(ksCmds, strings.Join(c1, " "))
-			asCmds = append(asCmds, strings.Join(c2, " "))
+		asCmds, ksCmds, err := generateKsAsCmds(info, pwOutputMode, pwOutputDir, pwId, pwCutoff, pwOverwrite)
+		if err != nil {
+			return err
 		}
 
 		wrClient, err := wr.New(time.Hour*5, pwOutputDir)
@@ -142,20 +95,54 @@ var processWellCmd = &cobra.Command{
 	},
 }
 
-func initSubCommand(row string) (*batch.BInfo, error) {
-	info, err := batch.UnmarshalBInfo([]byte(row))
-	if err != nil {
-		return nil, err
+func generateKsAsCmds(info *batch.BInfo, oMode, oDir, id string, cutoff int, overwrite bool) (asCmds, ksCmds []string, err error) {
+	for _, cyc := range info.CycleIterations() {
+		i, err := info.Marshal()
+		if err != nil {
+			return nil, nil, err
+		}
+
+		c1 := []string{
+			"selex-cli",
+			"processKs",
+			"--row",
+			strconv.Quote(i),
+			"--outputMode",
+			oMode,
+			"--outputDir",
+			strconv.Quote(oDir),
+			"--cutoff",
+			strconv.Itoa(cutoff),
+			"--cycle",
+			cyc,
+		}
+		c2 := []string{
+			"selex-cli",
+			"processAutoSeed",
+			"--row",
+			strconv.Quote(i),
+			"--outputMode",
+			oMode,
+			"--outputDir",
+			strconv.Quote(oDir),
+			"--cutoff",
+			strconv.Itoa(cutoff),
+			"--cycle",
+			cyc,
+			"--id",
+			id,
+		}
+
+		if overwrite {
+			c1 = append(c1, "--overwrite")
+			c2 = append(c2, "--overwrite")
+		}
+
+		ksCmds = append(ksCmds, strings.Join(c1, " "))
+		asCmds = append(asCmds, strings.Join(c2, " "))
 	}
 
-	tmpDir, err := os.Getwd()
-	if err != nil {
-		return nil, err
-	}
-	spacek40.TempDir = tmpDir
-	fmt.Println("Created temp dir:", tmpDir)
-
-	return info, nil
+	return
 }
 
 func init() {

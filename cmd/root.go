@@ -36,9 +36,26 @@ const (
 	selexAutoSeedJoin     = "5-selex-cli-autoSeedJoin"
 )
 
+func initSubCommand(row string) (*batch.BInfo, error) {
+	info, err := batch.UnmarshalBInfo([]byte(row))
+	if err != nil {
+		return nil, err
+	}
+
+	tmpDir, err := os.Getwd()
+	if err != nil {
+		return nil, err
+	}
+	spacek40.TempDir = tmpDir
+	fmt.Println("Created temp dir:", tmpDir)
+
+	return info, nil
+}
+
 func depGroup(group, id string) string {
 	return group + "-" + id
 }
+
 func checkEnvVar(env string) (string, error) {
 	if val, ok := os.LookupEnv(env); ok {
 		return val, nil
