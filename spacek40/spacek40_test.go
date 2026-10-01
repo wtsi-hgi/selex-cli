@@ -215,37 +215,38 @@ func fullLogosTestOutputs(bI *batch.BInfo, sk40 *Client) (paths []string) {
 
 func runTestKmerSpace(bI *batch.BInfo, sk40 *Client, testId string) {
 	for _, c := range bI.CycleIterations() {
-		err := bI.SetCycle(c)
-		So(err, ShouldBeNil)
-		initSequenceFiles(bI)
-		err = sk40.KmerSpace(bI, false)
-		So(err, ShouldBeNil)
+		Convey("with cycle: "+c, func() {
+			err := bI.SetCycle(c)
+			So(err, ShouldBeNil)
+			initSequenceFiles(bI)
+			err = sk40.KmerSpace(bI, false)
+			So(err, ShouldBeNil)
 
-		p := bI.SimpleIdentifier() + "_sig.seq_Kmer_summary10to10.svg"
+			p := bI.SimpleIdentifier() + "_sig.seq_Kmer_summary10to10.svg"
 
-		var oMode string
-		switch sk40.OutputMode {
-		case Directory:
-			p = filepath.Join(sk40.RootDir, p)
-			oMode = "dir"
-		case Php:
-			p = filepath.Join(sk40.RootDir, "svg", "kmerspace10", p)
-			oMode = "php"
-		}
+			var oMode string
+			switch sk40.OutputMode {
+			case Directory:
+				p = filepath.Join(sk40.RootDir, p)
+				oMode = "dir"
+			case Php:
+				p = filepath.Join(sk40.RootDir, "svg", "kmerspace10", p)
+				oMode = "php"
+			}
 
-		So(fileExists(p), ShouldBeTrue)
+			So(fileExists(p), ShouldBeTrue)
 
-		f1, err := internal.GetTestFileContents(testId, oMode, filepath.Base(p))
-		So(err, ShouldBeNil)
+			f1, err := internal.GetTestFileContents(testId, oMode, filepath.Base(p))
+			So(err, ShouldBeNil)
 
-		f2, err := os.ReadFile(p)
-		So(err, ShouldBeNil)
+			f2, err := os.ReadFile(p)
+			So(err, ShouldBeNil)
 
-		equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 10, 0)
+			equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 10, 0)
 
-		So(equalLen, ShouldBeTrue)
-		So(equalContent, ShouldBeTrue)
-
+			So(equalLen, ShouldBeTrue)
+			So(equalContent, ShouldBeTrue)
+		})
 	}
 }
 
@@ -256,50 +257,52 @@ func runTestAutoSeed(bI *batch.BInfo, sk40 *Client, testId string) {
 	So(seeds, ShouldContain, "TGCTTTCTAG")
 
 	for _, c := range bI.CycleIterations() {
-		err = bI.SetCycle(c)
-		So(err, ShouldBeNil)
-		initSequenceFiles(bI)
-		seeds, err = sk40.AutoSeedGenFork(bI, false)
-		So(err, ShouldBeNil)
-
-		origDest := sk40.RootDir
-		tmpDir, err := sk40.CreateTmpDir()
-		So(err, ShouldBeNil)
-		sk40.RootDir = tmpDir
-
-		for i, s := range seeds {
-			err = bI.SetSeed(s)
+		Convey("with cycle: "+c, func() {
+			err = bI.SetCycle(c)
 			So(err, ShouldBeNil)
-			err = sk40.AutoSeedStep(bI, strconv.Itoa(i))
+			initSequenceFiles(bI)
+			seeds, err = sk40.AutoSeedGenFork(bI, false)
 			So(err, ShouldBeNil)
-		}
 
-		sk40.RootDir = origDest
-		err = sk40.AutoSeedJoin(bI, tmpDir)
-		So(err, ShouldBeNil)
+			origDest := sk40.RootDir
+			tmpDir, err := sk40.CreateTmpDir()
+			So(err, ShouldBeNil)
+			sk40.RootDir = tmpDir
 
-		p := ""
-		oMode := ""
-		switch sk40.OutputMode {
-		case Directory:
-			p = filepath.Join(sk40.RootDir, outputBaseName(bI)+".svg")
-			oMode = "dir"
-		case Php:
-			p = filepath.Join(sk40.RootDir, "svg", "totalauto_logos", outputBaseName(bI)+"_logos.svg")
-			oMode = "php"
-		}
+			for i, s := range seeds {
+				err = bI.SetSeed(s)
+				So(err, ShouldBeNil)
+				err = sk40.AutoSeedStep(bI, strconv.Itoa(i))
+				So(err, ShouldBeNil)
+			}
 
-		So(fileExists(p), ShouldBeTrue)
+			sk40.RootDir = origDest
+			err = sk40.AutoSeedJoin(bI, tmpDir)
+			So(err, ShouldBeNil)
 
-		f1, err := internal.GetTestFileContents(testId, oMode, filepath.Base(p))
-		So(err, ShouldBeNil)
+			p := ""
+			oMode := ""
+			switch sk40.OutputMode {
+			case Directory:
+				p = filepath.Join(sk40.RootDir, outputBaseName(bI)+".svg")
+				oMode = "dir"
+			case Php:
+				p = filepath.Join(sk40.RootDir, "svg", "totalauto_logos", outputBaseName(bI)+"_logos.svg")
+				oMode = "php"
+			}
 
-		f2, err := os.ReadFile(p)
-		So(err, ShouldBeNil)
+			So(fileExists(p), ShouldBeTrue)
 
-		equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 10, 0)
+			f1, err := internal.GetTestFileContents(testId, oMode, filepath.Base(p))
+			So(err, ShouldBeNil)
 
-		So(equalLen, ShouldBeTrue)
-		So(equalContent, ShouldBeTrue)
+			f2, err := os.ReadFile(p)
+			So(err, ShouldBeNil)
+
+			equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 10, 0)
+
+			So(equalLen, ShouldBeTrue)
+			So(equalContent, ShouldBeTrue)
+		})
 	}
 }
