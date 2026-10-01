@@ -28,7 +28,7 @@ var processAutoSeedStepCmd = &cobra.Command{
 			return err
 		}
 
-		info, sk40Client, err := initSubCommand(passRow, "directory", &tmpDir)
+		info, sk40Client, err := initSubCommand(passRow, "dir", &tmpDir)
 		if err != nil {
 			return err
 		}
