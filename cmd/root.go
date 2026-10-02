@@ -10,19 +10,15 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var outPutWriter = os.Stdout
-
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
 	Use:     "selex-cli",
 	Short:   "CLI utility to run the selex analysis through spacek40 and wr",
 	Long:    `CLI utility to run the selex analysis through spacek40 and wr`,
-	Version: "1.2.0_parallel_autoSeed",
+	Version: "1.2.1_parallel_autoSeed",
 }
 
 func Execute() {
-	log.SetOutput(outPutWriter)
-	log.SetFlags(0)
 	err := rootCmd.Execute()
 	if err != nil {
 		os.Exit(1)
