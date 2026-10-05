@@ -1,0 +1,69 @@
+#!/bin/bash
+
+positional=()
+SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+
+createFile() {
+  echo "$SCRIPT_DIR/$1";
+}
+
+while [ $# -gt 0 ]; do
+  k="$1";
+  shift;
+  case "$k" in
+  -outname=*)
+    declare output_path="${k:9}";;
+  -m=*)
+    declare m="${k:3}";;
+  --f)
+    declare f=true;;
+  -dinuc)
+    declare dinuc=true;;
+  -nocall)
+    declare nocall=true;;
+  -longer=*)
+    declare longer="${k:8}";;
+  --logo)
+    declare logo=true;;
+  -path)
+    declare path=true;;
+  -noname)
+    declare noname=true;;
+  -*N)
+    declare kmerLen=$(cut -d N -f1 <<< ${k:1});;
+  *)
+    positional+=("$k")
+  esac
+done
+
+
+if [ -z $output_path ]; then
+  echo "No outname"
+  exit 1
+fi
+
+if [ $logo ] && [ $path ] && [ $noname ] && [ $nocall ] && [ ${#positional[@]} -eq 1 ]; then
+  echo "PFM cmd";
+  exit 0;
+fi
+
+if [ $f ] && [ $dinuc ] && [ $nocall ] && [ -v m ] && [ -v kmerLen ] && [ ${#positional[@]} -eq 4 ]; then
+  createFile as
+  echo "LOGOS cmd";
+  exit 0;
+fi
+
+if [ -v kmerLen ] && [ ${#positional[@]} -eq 5 ]; then
+  echo "KMER cmd"
+  exit 0;
+fi
+
+if [ $f ] && [ $nocall ] && [ -v m ] && [ -v kmerLen ] && [ ${#positional[@]} -eq 4 ]; then
+  echo "AutoSeed Step cmd";
+  exit 0;
+fi
+
+if [ -v longer ] && [ -v kmerLen ] && [ ${#positional[@]} -eq 5 ]; then
+  echo "AutoSeed Gen cmd";
+  exit 0;
+fi
