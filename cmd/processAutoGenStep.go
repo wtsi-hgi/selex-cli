@@ -17,7 +17,12 @@ var processAutoGenCmd = &cobra.Command{
 	Short:  "",
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		info, sk40Client, err := initSubCommand(pagRow, pagOutputMode, &pagOutputDir)
+		val, err := checkEnvVar("SELEX_AUTOGEN_DIR")
+		if err != nil {
+			return err
+		}
+
+		info, sk40Client, err := initSubCommand(pagRow, "dir", &val)
 		if err != nil {
 			return err
 		}

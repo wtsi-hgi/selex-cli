@@ -1,0 +1,124 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!--spacek40 v0.173 FEB 22 2015 : command spacek40 _-f -dinuc -nocall -m=2 -20N -outname=/home/ubuntu/selex-revenge/internal/outputs/TestOneAutogen/dir/wr_cwd/8/a/2/1e042ae442b8e3ecac80a88abd0e4-9e7204a1-5739-4986-86f6-696b0582520f/cwd/full_logos/TGCGGG20NGA_AC_TGCTTTCTAG_m2_c4.svg /home/ubuntu/selex-20TB-volume/test-asks-gen/selex-data/sequence/TGCGGG20NGAAC3_sig.seq /home/ubuntu/selex-20TB-volume/test-asks-gen/selex-data/sequence/TGCGGG20NGAAC4_sig.seq TGCTTTCTAG 200  -->
+<svg width="1200" height="100" x="0" y="0" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+
+
+
+
+
+
+
+<g id="group4" transform="translate(-200.000000,0)"> <text x="200" y="19.532505" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 2.337473)">C</text>
+ <text x="200" y="56.510754" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 1.264242)">A</text>
+ <text x="200" y="123.419950" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.693388)">T</text>
+ <text x="200" y="438.777448" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.204897)">G</text>
+ <text x="220" y="19.673490" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 1.632551)">C</text>
+ <text x="220" y="45.848605" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 1.247407)">T</text>
+ <text x="220" y="81.165925" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 0.936687)">A</text>
+ <text x="220" y="131.376495" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.683356)">G</text>
+ <text x="240" y="19.716816" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 1.415922)">T</text>
+ <text x="240" y="40.030252" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 1.394075)">A</text>
+ <text x="240" y="66.067965" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 1.212482)">C</text>
+ <text x="240" y="188.190289" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.477521)">G</text>
+ <text x="260" y="19.727299" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 1.363503)">A</text>
+ <text x="260" y="40.454428" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 1.315670)">G</text>
+ <text x="260" y="66.089974" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 1.155745)">C</text>
+ <text x="260" y="135.048918" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.665082)">T</text>
+ <text x="280" y="19.562509" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 2.187454)">A</text>
+ <text x="280" y="63.605659" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 0.993323)">C</text>
+ <text x="280" y="105.971379" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.736215)">T</text>
+ <text x="280" y="153.934418" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.583008)">G</text>
+ <text x="300" y="19.629418" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 1.852911)">C</text>
+ <text x="300" y="40.955244" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 1.737715)">A</text>
+ <text x="300" y="146.076609" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.567925)">T</text>
+ <text x="300" y="263.212087" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.341449)">G</text>
+ <text x="320" y="19.603278" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 1.983610)">C</text>
+ <text x="320" y="48.513976" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 1.372233)">A</text>
+ <text x="320" y="113.362414" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.715843)">G</text>
+ <text x="320" y="209.729777" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.428313)">T</text>
+ <text x="340" y="19.569592" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 2.152038)">T</text>
+ <text x="340" y="63.548807" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 0.978662)">A</text>
+ <text x="340" y="95.708218" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 0.822368)">C</text>
+ <text x="340" y="164.123971" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.546932)">G</text>
+ <text x="360" y="19.422932" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 2.885338)">T</text>
+ <text x="360" y="97.283161" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 0.741158)">C</text>
+ <text x="360" y="172.938875" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 0.472459)">A</text>
+ <text x="360" y="223.836629" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.401045)">G</text>
+ <text x="380" y="19.549397" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 2.253015)">A</text>
+ <text x="380" y="58.237922" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 1.164694)">C</text>
+ <text x="380" y="104.700490" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.802740)">T</text>
+ <text x="380" y="321.494502" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.279551)">G</text>
+ <text x="400" y="19.268111" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 3.659447)">T</text>
+ <text x="400" y="145.831456" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 0.578279)">C</text>
+ <text x="400" y="486.807152" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 0.181278)">A</text>
+ <text x="400" y="1110.435517" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.080996)">G</text>
+ <text x="420" y="19.155450" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 4.222749)">G</text>
+ <text x="420" y="411.301824" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 0.215366)">A</text>
+ <text x="420" y="1896.657580" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.047277)">T</text>
+ <text x="420" y="6160.007269" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 0.014608)">C</text>
+ <text x="440" y="19.102789" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 4.486053)">C</text>
+ <text x="440" y="10105.705467" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.008895)">T</text>
+ <text x="440" y="17815.317905" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 0.005052)">A</text>
+ <text x="460" y="19.121370" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 4.393148)">T</text>
+ <text x="460" y="934.519632" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 0.095983)">A</text>
+ <text x="460" y="9467.677656" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 0.009502)">C</text>
+ <text x="460" y="65846.652290" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.001367)">G</text>
+ <text x="480" y="19.106009" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 4.469953)">T</text>
+ <text x="480" y="2994.380476" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 0.030047)">C</text>
+ <text x="500" y="19.100000" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 4.500000)">T</text>
+ <text x="520" y="19.100183" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 4.499083)">C</text>
+ <text x="520" y="98159.755982" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.000917)">G</text>
+ <text x="540" y="19.356428" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 3.217860)">T</text>
+ <text x="540" y="71.448989" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 1.235439)">G</text>
+ <text x="540" y="1926.504351" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 0.046701)">C</text>
+ <text x="560" y="19.105311" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 4.473443)">A</text>
+ <text x="560" y="6279.563176" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 0.014291)">C</text>
+ <text x="560" y="7336.538533" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.012266)">T</text>
+ <text x="580" y="19.120177" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 4.399113)">G</text>
+ <text x="580" y="1002.687792" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 0.089452)">A</text>
+ <text x="580" y="7869.694887" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.011435)">T</text>
+ <text x="600" y="19.137153" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 4.314235)">G</text>
+ <text x="600" y="533.537462" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.167738)">T</text>
+ <text x="600" y="4991.768747" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 0.018027)">A</text>
+ <text x="620" y="19.100000" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 4.500000)">A</text>
+ <text x="640" y="19.114321" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 4.428393)">A</text>
+ <text x="640" y="1255.982625" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.071607)">T</text>
+ <text x="660" y="19.237022" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 3.814888)">T</text>
+ <text x="660" y="183.568714" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 0.464291)">A</text>
+ <text x="660" y="674.952936" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 0.130519)">C</text>
+ <text x="660" y="995.902722" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.090301)">G</text>
+ <text x="680" y="19.366502" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 3.167488)">T</text>
+ <text x="680" y="118.153256" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.641278)">G</text>
+ <text x="680" y="164.993326" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 0.523086)">C</text>
+ <text x="680" y="534.608721" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 0.168148)">A</text>
+ <text x="700" y="19.540872" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 2.295639)">C</text>
+ <text x="700" y="63.604160" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 1.041974)">A</text>
+ <text x="700" y="118.044995" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.677660)">T</text>
+ <text x="700" y="185.212107" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.484728)">G</text>
+ <text x="720" y="19.583227" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 2.083865)">A</text>
+ <text x="720" y="50.154973" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 1.363262)">C</text>
+ <text x="720" y="101.209234" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.844615)">G</text>
+ <text x="720" y="431.741078" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.208257)">T</text>
+ <text x="740" y="19.588710" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 2.056450)">A</text>
+ <text x="740" y="43.488457" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 1.720897)">G</text>
+ <text x="740" y="143.124928" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.611537)">T</text>
+ <text x="740" y="809.557454" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 0.111115)">C</text>
+ <text x="760" y="19.269843" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 3.650786)">G</text>
+ <text x="760" y="120.682327" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.719988)">T</text>
+ <text x="760" y="1006.558199" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 0.088541)">A</text>
+ <text x="760" y="2211.375438" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 0.040685)">C</text>
+ <text x="780" y="19.375208" fill="green" stroke="green" font-size="30" font-family="Courier" transform="scale(1, 3.123961)">A</text>
+ <text x="780" y="102.965825" fill="red" stroke="red" font-size="30" font-family="Courier" transform="scale(1, 0.747443)">T</text>
+ <text x="780" y="263.795351" fill="blue" stroke="blue" font-size="30" font-family="Courier" transform="scale(1, 0.316783)">C</text>
+ <text x="780" y="288.009929" fill="orange" stroke="orange" font-size="30" font-family="Courier" transform="scale(1, 0.311813)">G</text>
+<text x="860" y="50" fill="black" stroke="red" font-size="30" font-family="Courier">One hit   : 5565 lambda=0.871</text>
+</g>
+
+
+
+
+
+
+</svg>

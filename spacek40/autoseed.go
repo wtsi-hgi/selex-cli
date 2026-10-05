@@ -2,7 +2,6 @@ package spacek40
 
 import (
 	"encoding/csv"
-	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -187,14 +186,9 @@ func (sk40 *Client) AutoSeedJoin(bI *batch.BInfo, dir string) error {
 		return fmt.Errorf("error writing autoseed output svg file: %w", err)
 	}
 
-	log.Println("CLEANING:", dir)
-	if !strings.Contains(filepath.Base(dir), "tmp") {
-		return errors.New("failed to clean tmp dir: " + dir + " does not look like a tmp directory")
-	}
-
-	err = os.RemoveAll(dir)
+	err = DeleteTmpDir(dir)
 	if err != nil {
-		return fmt.Errorf("error removing tmp dir %s: %w", dir, err)
+		return err
 	}
 
 	return nil
@@ -234,13 +228,22 @@ func (sk40 *Client) AutoSeedGenStep(bI *batch.BInfo) (string, error) {
 		return "", err
 	}
 
+	err = sk40.recordOutput(bI.Identifier()+":"+seeds[0], filepath.Join(sk40.RootDir, bI.Identifier()+":"+seeds[0]+".autogenseed"))
+	if err != nil {
+		return "", err
+	}
+
 	return bI.Identifier() + ":" + seeds[0], nil
 }
 
 // AutoSeedGenJoin handles the joining of all AutoSeedGen outputs. It will then write the outputs onto the same or new batch file.
-func (sk40 *Client) AutoSeedGenJoin(b *batch.Batch, autoSeedOutputs []string, batchDir string, overwrite bool) error {
+func (sk40 *Client) AutoSeedGenJoin(b *batch.Batch, dir string, batchDir string, overwrite bool) error {
 	seeds := make(map[string]string)
-	for _, asOutput := range autoSeedOutputs {
+	ls, err := filepath.Glob(filepath.Join(dir, "*.autogenseed"))
+
+	for _, asOutput := range ls {
+		asOutput = strings.TrimSuffix(asOutput, ".autogenseed")
+		asOutput = filepath.Base(asOutput)
 		discovered := strings.Split(asOutput, "\n")
 		discovered = strings.Split(discovered[len(discovered)-1], ":")
 
@@ -268,7 +271,7 @@ func (sk40 *Client) AutoSeedGenJoin(b *batch.Batch, autoSeedOutputs []string, ba
 		outPath = filepath.Join(sk40.TempDir, b.Name+"-autogen"+batch.BatchFileExtension)
 	}
 
-	err := b.WriteTo(outPath)
+	err = b.WriteTo(outPath)
 	if err != nil {
 		return fmt.Errorf("error writing autoseed batch outputs: %w", err)
 	}

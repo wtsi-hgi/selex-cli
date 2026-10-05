@@ -4,8 +4,6 @@ import (
 	"log"
 	"os"
 	"selex-cli/batch"
-	"selex-cli/wr"
-	"time"
 
 	"github.com/spf13/cobra"
 )
@@ -31,6 +29,11 @@ var processAGJoinCmd = &cobra.Command{
 			return err
 		}
 
+		val, err := checkEnvVar("SELEX_AUTOGEN_DIR")
+		if err != nil {
+			return err
+		}
+
 		batchPath, err := checkEnvVar("SELEX_BATCH_DIR")
 		if err != nil {
 			return err
@@ -50,17 +53,7 @@ var processAGJoinCmd = &cobra.Command{
 			return err
 		}
 
-		wrClient, err := wr.New(time.Hour*5, pajDestDir)
-		if err != nil {
-			return err
-		}
-
-		outputs, err := wrClient.GetGroupStdout(pajBatchName, selexAutoGenSeedStep)
-		if err != nil {
-			return err
-		}
-
-		err = sk40Client.AutoSeedGenJoin(batch, outputs, batchPath, pajBatchOverwrite)
+		err = sk40Client.AutoSeedGenJoin(batch, val, batchPath, pajBatchOverwrite)
 		if err != nil {
 			return err
 		}

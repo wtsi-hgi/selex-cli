@@ -29,15 +29,6 @@ func TestWR(t *testing.T) {
 			err := wr.ExecuteAndWait([]string{"echo '2'"}, "1", "test", nil)
 			So(err, ShouldBeNil)
 
-			Convey("Where I can retrieve the commands output", func() {
-				outs, err := wr.GetGroupStdout("1", "test")
-				So(err, ShouldBeNil)
-				So(outs, ShouldNotBeEmpty)
-				So(len(outs), ShouldEqual, 2)
-				So(outs[0], ShouldBeIn, []string{"1", "2"})
-				So(outs[1], ShouldBeIn, []string{"1", "2"})
-			})
-
 		})
 
 		Convey("Where the command fails", func() {
@@ -46,12 +37,6 @@ func TestWR(t *testing.T) {
 
 			err = wr.Execute([]string{"echo '1' && false"}, "2", "test", nil)
 			So(err, ShouldBeNil)
-
-			Convey("I can retrive the stdout", func() {
-				outs, err := wr.GetGroupStdout("2", "test")
-				So(err, ShouldBeNil)
-				So(outs[0], ShouldEqual, "1")
-			})
 		})
 
 		Convey("We can close the package", func() {

@@ -1,6 +1,7 @@
 package spacek40
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -432,4 +433,18 @@ func (sk40 *Client) CreateTmpDir() (string, error) {
 		return "", err
 	}
 	return path, nil
+}
+
+func DeleteTmpDir(path string) error {
+	log.Println("CLEANING:", path)
+	if !strings.Contains(filepath.Base(path), "tmp") {
+		return errors.New("failed to clean tmp dir: " + path + " does not look like a tmp directory")
+	}
+
+	err := os.RemoveAll(path)
+	if err != nil {
+		return fmt.Errorf("error removing tmp dir %s: %w", path, err)
+	}
+
+	return nil
 }

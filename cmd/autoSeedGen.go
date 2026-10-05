@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"log"
+	"os"
 	"selex-cli/batch"
 	"selex-cli/wr"
 	"strconv"
@@ -24,7 +25,7 @@ var autoSeedCmd = &cobra.Command{
 	Long: `This command will perform an autoseed command on every row of a given batch file. 
 It will then create a new batch file or overwrite the existing one to run the pipeline over this resulting batch file`,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		_, err := parseArgs(asOutputMode, &asDestDir, "")
+		sk40Client, err := parseArgs(asOutputMode, &asDestDir, "")
 		if err != nil {
 			return err
 		}
@@ -44,6 +45,16 @@ It will then create a new batch file or overwrite the existing one to run the pi
 		}
 
 		batch, err := parser.Parse(asBatchName)
+		if err != nil {
+			return err
+		}
+
+		tmpDir, err := sk40Client.CreateTmpDir()
+		if err != nil {
+			return err
+		}
+
+		err = os.Setenv("SELEX_AUTOGEN_DIR", tmpDir)
 		if err != nil {
 			return err
 		}
