@@ -281,6 +281,11 @@ func (sk40 *Client) AutoSeedGenJoin(b *batch.Batch, dir string, batchDir string,
 		return fmt.Errorf("error writing autoseed batch file: %w", err)
 	}
 
+	err = DeleteTmpDir(dir)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
 
