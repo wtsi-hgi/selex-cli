@@ -116,10 +116,11 @@ func (sk40 *Client) fullLogosHandleOutput(bI *batch.BInfo) error {
 		return fmt.Errorf("could not prune dinuc_dep logos: %w", err)
 	}
 
-	oneHitLogoDest := ""
-	dinucFileDest := ""
-	logoFileDest := ""
-	admRiverLakeDest := ""
+	var oneHitLogoDest string
+	var dinucFileDest string
+	var logoFileDest string
+	var admRiverLakeDest string
+	var sk40Output string
 
 	switch sk40.OutputMode {
 	case Directory:
@@ -127,11 +128,13 @@ func (sk40 *Client) fullLogosHandleOutput(bI *batch.BInfo) error {
 		dinucFileDest = filepath.Join(sk40.RootDir, filepath.Base(dinucFile))
 		logoFileDest = filepath.Join(sk40.RootDir, bI.Identifier()+".svg")
 		admRiverLakeDest = filepath.Join(sk40.RootDir, bI.Identifier()+"_ADM_riverlake_logo.svg")
+		sk40Output = filepath.Join(sk40.RootDir, filepath.Base(sk40.findFileBySuffix(".spacek40output")))
 	case Php:
 		oneHitLogoDest = filepath.Join(sk40.RootDir, "png", "onehit", filepath.Base(oneHitLogo))
 		dinucFileDest = filepath.Join(sk40.RootDir, "thum", "dinucdep_sub", filepath.Base(dinucFile))
 		logoFileDest = filepath.Join(sk40.RootDir, "svg", "svg", bI.Identifier()+".svg")
 		admRiverLakeDest = filepath.Join(sk40.RootDir, "png", "ADM_riverlake", bI.Identifier()+"_ADM_riverlake_logo.svg")
+		sk40Output = filepath.Join(sk40.RootDir, "text", "spacek_log", filepath.Base(sk40.findFileBySuffix(".spacek40output")))
 	}
 
 	err = sk40.moveFile(oneHitLogo, oneHitLogoDest, true)
@@ -152,6 +155,11 @@ func (sk40 *Client) fullLogosHandleOutput(bI *batch.BInfo) error {
 	err = sk40.moveFile(sk40.findFileBySuffix("_ADM_riverlake_logo.svg"), admRiverLakeDest, true)
 	if err != nil {
 		return fmt.Errorf("could not move ADM_riverlake logos: %w", err)
+	}
+
+	err = sk40.moveFile(sk40.findFileBySuffix(".spacek40output"), sk40Output, true)
+	if err != nil {
+		return fmt.Errorf("could not move spacek40 output: %w", err)
 	}
 
 	return nil
@@ -255,7 +263,7 @@ func (sk40 *Client) moveFile(sourcePath, destPath string, record bool) error {
 	if record {
 		idx := slices.Index(sk40.outputFiles, sourcePath)
 		if idx != -1 {
-			sk40.outputFiles = slices.Delete(sk40.outputFiles, idx, idx)
+			sk40.outputFiles = slices.Delete(sk40.outputFiles, idx, idx+1)
 		}
 		sk40.outputFiles = append(sk40.outputFiles, destPath)
 	}

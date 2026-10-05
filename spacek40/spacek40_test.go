@@ -18,15 +18,19 @@ func TestFullLogos(t *testing.T) {
 	Convey("Given a TestOne batch file with one bI row", t, func() {
 		testId := "TestOne"
 		bI := initTest(t, testId)
-		Convey("I can run full logos + PFM in PHP mode", func() {
+		Convey("I can run full logos in PHP mode", func() {
 			sk40 := initSp40Output(t, Php)
 			runTestFullLogos(bI, sk40, testId)
-			runTestPfm(bI, sk40, testId)
+			Convey("I can then run PFM", func() {
+				runTestPfm(bI, sk40, testId)
+			})
 		})
-		Convey("I can run full logos + PFM in Dir mode", func() {
+		Convey("I can run full logos in Dir mode", func() {
 			sk40 := initSp40Output(t, Directory)
 			runTestFullLogos(bI, sk40, testId)
-			runTestPfm(bI, sk40, testId)
+			Convey("I can then run PFM", func() {
+				runTestPfm(bI, sk40, testId)
+			})
 		})
 	})
 }
