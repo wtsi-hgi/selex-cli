@@ -65,6 +65,21 @@ func TestAutoSeed(t *testing.T) {
 	})
 }
 
+func TestTempDir(t *testing.T) {
+	Convey("Given a TestOne batch file with one bI row", t, func() {
+		testId := "TestOne"
+		_ = initTest(t, testId)
+		Convey("I can create a Temp dir in PHP mode", func() {
+			sk40 := initSp40Output(t, Php)
+			runTempDirTests(t, sk40)
+		})
+		Convey("I can create a Temp dir in Dir mode", func() {
+			sk40 := initSp40Output(t, Directory)
+			runTempDirTests(t, sk40)
+		})
+	})
+}
+
 func initTest(t *testing.T, testId string) (bI *batch.BInfo) {
 	seqTmpDir := t.TempDir()
 	batch.SequencesDir = seqTmpDir
@@ -317,4 +332,24 @@ func runTestAutoSeed(bI *batch.BInfo, sk40 *Client, testId string) {
 			So(equalContent, ShouldBeTrue)
 		})
 	}
+}
+
+func runTempDirTests(t *testing.T, sk40 *Client) {
+	path, err := sk40.CreateTmpDir()
+	So(err, ShouldBeNil)
+	So(filepath.Dir(path), ShouldEqual, sk40.RootDir)
+	So(fileExists(path), ShouldBeTrue)
+
+	Convey("I can delete the dir", func() {
+		err = DeleteTmpDir(path)
+		So(err, ShouldBeNil)
+		So(fileExists(path), ShouldBeFalse)
+	})
+
+	Convey("I can't delete directories that don't follow the expected naming scheme", func() {
+		p2 := t.TempDir()
+		err = DeleteTmpDir(p2)
+		So(err, ShouldNotBeNil)
+	})
+
 }
