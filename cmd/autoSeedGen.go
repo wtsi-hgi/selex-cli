@@ -126,7 +126,7 @@ It will then create a new batch file or overwrite the existing one to run the pi
 			"batch",
 			"--outputMode",
 			asOutputMode,
-			"--dest-dir",
+			"--outputDir",
 			strconv.Quote(asDestDir),
 		}
 

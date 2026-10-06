@@ -93,6 +93,7 @@ func (w *Wr) createJobs(commands []string, id, group string, dep []string) []*jo
 	var jobs []*jobqueue.Job
 	requirements := client.DefaultRequirements()
 	requirements.Cores = 2
+	requirements.RAM = 500
 	for _, cmd := range commands {
 		j := w.scheduler.NewJob(cmd, group+"-"+id, group, group+"-"+id, "", requirements)
 		j.CwdMatters = false
