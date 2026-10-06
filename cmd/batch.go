@@ -12,8 +12,7 @@ import (
 )
 
 var batchName string
-var logoCutoff int
-var destDir string
+var outputDir string
 var outputMode string
 var overwrite bool
 
@@ -28,7 +27,7 @@ SELEX_SEQ_DIR: Directory matching the sequence directory
 SELEX_BATCH_DIR: Directory matching the batch directory
 `,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		_, err := parseArgs(outputMode, &destDir, "")
+		_, err := parseArgs(outputMode, &outputDir, "")
 		if err != nil {
 			return err
 		}
@@ -73,9 +72,9 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 				"--outputMode",
 				outputMode,
 				"--outputDir",
-				strconv.Quote(destDir),
+				strconv.Quote(outputDir),
 				"--cutoff",
-				strconv.Itoa(logoCutoff),
+				"200",
 				"--id",
 				strconv.Quote(batchName),
 			}
@@ -86,7 +85,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			cmds = append(cmds, strings.Join(cmd, " "))
 		}
 
-		wrClient, err := wr.New(time.Hour*24*5, destDir)
+		wrClient, err := wr.New(time.Hour*24*5, outputDir)
 		if err != nil {
 			return err
 		}
@@ -117,9 +116,7 @@ func init() {
 	}
 
 	batchCmd.Flags().StringVar(&outputMode, "outputMode", "php", "[ php | dir ] dir outputs to a given directory instead of the php integration")
-	batchCmd.Flags().StringVar(&destDir, "dest-dir", "", "Optional: The directory to place the files in")
+	batchCmd.Flags().StringVar(&outputDir, "outputDir", "", "Optional: The directory to place the files in")
 
 	batchCmd.Flags().BoolVar(&overwrite, "overwrite", false, "Overwrite destination files")
-	batchCmd.Flags().IntVar(&logoCutoff, "cutoff", 200, "Optional: The cutoff to use when generating the files")
-
 }
