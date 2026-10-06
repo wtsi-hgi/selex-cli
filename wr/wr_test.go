@@ -32,7 +32,7 @@ func TestWR(t *testing.T) {
 		})
 
 		Convey("Where the command fails", func() {
-			err := wr.ExecuteAndWait([]string{"echo '1' && false"}, "2", "test", nil)
+			err = wr.ExecuteAndWait([]string{"echo '1' && false"}, "2", "test", nil)
 			So(err, ShouldNotBeNil)
 
 			err = wr.Execute([]string{"echo '1' && false"}, "2", "test", nil)

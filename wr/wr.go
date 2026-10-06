@@ -67,11 +67,17 @@ func (w *Wr) SetJobRerun(rerun bool) {
 
 func (w *Wr) ExecuteAndWait(commands []string, id, group string, dep []string) error {
 	jobs := w.createJobs(commands, id, group, dep)
-	_, err := w.scheduler.SubmitJobsAndWait(w.context, jobs, w.jobOptions)
+	jobs, err := w.scheduler.SubmitJobsAndWait(w.context, jobs, w.jobOptions)
 	if err != nil {
 		return err
 	}
-	return err
+	for _, j := range jobs {
+		if j.State != jobqueue.JobStateComplete {
+			return fmt.Errorf("job did not complete successfully: %v", j)
+		}
+	}
+
+	return nil
 }
 
 func (w *Wr) Execute(commands []string, id, group string, dep []string) error {
