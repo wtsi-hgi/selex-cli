@@ -1,10 +1,29 @@
 #!/bin/bash
 
+args=("$@")
 positional=()
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
+# createFile copies the fixture $1 found next to this script to the destination path $2
 createFile() {
-  echo "$SCRIPT_DIR/$1";
+  if ! cp "$SCRIPT_DIR/$1" "$2"; then
+    echo "Could not create $2 from fixture $1"
+    exit 1
+  fi
+}
+
+# autoseedFixture returns the joined autoseed fixture of the cycle using the background $1 and signal $2 files.
+# Cycles without a background (e.g. "4") share their fixture with the cycle using the same input files (e.g. "4b3")
+autoseedFixture() {
+  local bakName sigName unique=""
+  bakName=$(basename "$1" _sig.seq)
+  sigName=$(basename "$2" _sig.seq)
+  if [[ $sigName == *u ]]; then
+    unique="u"
+  fi
+  bakName=${bakName%u}
+  sigName=${sigName%u}
+  echo "$SCRIPT_DIR/${sigName}b$(grep -o '[0-9]*$' <<< "$bakName")${unique}_sig.seq_1_10_10_0.35_-_50.svg"
 }
 
 while [ $# -gt 0 ]; do
@@ -37,33 +56,66 @@ while [ $# -gt 0 ]; do
 done
 
 
-if [ -z $output_path ]; then
+if [ -z "$output_path" ]; then
   echo "No outname"
   exit 1
 fi
 
+# PFM: creates the logo png of the short pfm given as the positional argument
 if [ $logo ] && [ $path ] && [ $noname ] && [ $nocall ] && [ ${#positional[@]} -eq 1 ]; then
-  echo "PFM cmd";
+  id=$(basename "$output_path")
+  createFile "${id}_short.pfm.png" "${positional[0]}.png"
   exit 0;
 fi
 
+# Full logos: creates the logos svgs and prints the spacek40 output
 if [ $f ] && [ $dinuc ] && [ $nocall ] && [ -v m ] && [ -v kmerLen ] && [ ${#positional[@]} -eq 4 ]; then
-  createFile as
-  echo "LOGOS cmd";
+  id=$(basename "$output_path" .svg)
+  createFile "$id.svg" "$output_path"
+  createFile "${id}_ADM_riverlake_logo.svg" "${output_path}_ADM_riverlake_logo.svg"
+  cat "$SCRIPT_DIR/$id.spacek40output"
   exit 0;
 fi
 
-if [ -v kmerLen ] && [ ${#positional[@]} -eq 5 ]; then
-  echo "KMER cmd"
-  exit 0;
-fi
-
-if [ $f ] && [ $nocall ] && [ -v m ] && [ -v kmerLen ] && [ ${#positional[@]} -eq 4 ]; then
-  echo "AutoSeed Step cmd";
-  exit 0;
-fi
-
+# AutoSeed Gen: prints a local_max line per seed found on the joined autoseed fixture, keeping its order
 if [ -v longer ] && [ -v kmerLen ] && [ ${#positional[@]} -eq 5 ]; then
-  echo "AutoSeed Gen cmd";
+  fixture=$(autoseedFixture "${positional[0]}" "${positional[1]}")
+  if [ ! -f "$fixture" ]; then
+    echo "No autoseed fixture $fixture"
+    exit 1
+  fi
+
+  seeds=($(grep -o '>[A-Z]* - All hits' "$fixture" | sed 's/^>\([A-Z]*\) - All hits$/\1/'))
+  for i in "${!seeds[@]}"; do
+    printf "local_max\t.\t.\t.\t.\t%s\t.\t.\t.\t.\t%d\n" "${seeds[$i]}" $(( ${#seeds[@]} - i ))
+  done
   exit 0;
 fi
+
+# AutoSeed Step: creates the logos svg of the seed with the index given in the outname
+if [ $f ] && [ $nocall ] && [ -v m ] && [ -v kmerLen ] && [ ${#positional[@]} -eq 4 ]; then
+  idx=$(basename "$output_path" .svg)
+  fixture=$(autoseedFixture "${positional[0]}" "${positional[1]}")
+  if ! awk -v RS='<g id="group3"' -v n="$idx" '
+    NR == 1 { header = $0 }
+    NR == n + 2 { group = $0 }
+    END {
+      if (group == "") exit 1
+      sub(/<\/svg>\n?$/, "", group)
+      gsub(/>[A-Z]+ - /, ">", group)
+      printf "%s<g id=\"group3\"%s</svg>", header, group
+    }' "$fixture" > "$output_path"; then
+    echo "No seed $idx on autoseed fixture $fixture"
+    exit 1
+  fi
+  exit 0;
+fi
+
+# Kmer space: creates the kmer summary svg
+if [ -v kmerLen ] && [ ${#positional[@]} -eq 5 ]; then
+  createFile "$(basename "$output_path")" "$output_path"
+  exit 0;
+fi
+
+echo "Unknown spacek40 cmd: ${args[*]}"
+exit 1
