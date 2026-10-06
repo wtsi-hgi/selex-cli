@@ -21,19 +21,28 @@ var batchDir embed.FS
 //go:embed sequence-files
 var seqDir embed.FS
 
+//go:embed exec/spacek40
+var sk40Exec string
+
 func GetTestFileContents(batchId, outputMode, fileName string) ([]byte, error) {
-	var foundFile []byte
+	foundFile := getFiles(batchId, outputMode)[fileName]
+
+	if foundFile == nil {
+		return nil, fmt.Errorf("file %s not found", fileName)
+	}
+
+	return foundFile, nil
+}
+
+func getFiles(batchId, outputMode string) map[string][]byte {
+	files := make(map[string][]byte)
 	path := filepath.Join("outputs", batchId, outputMode)
 
 	var walkTree func(rootDir string, obj fs.DirEntry)
 	walkTree = func(rootDir string, obj fs.DirEntry) {
-		if foundFile != nil {
-			return
-		}
 		if !obj.IsDir() {
-			if obj.Name() == fileName {
-				foundFile, _ = outputsDir.ReadFile(filepath.Join(rootDir, obj.Name()))
-			}
+			file, _ := outputsDir.ReadFile(filepath.Join(rootDir, obj.Name()))
+			files[filepath.Base(obj.Name())] = file
 			return
 		}
 
@@ -49,11 +58,7 @@ func GetTestFileContents(batchId, outputMode, fileName string) ([]byte, error) {
 		walkTree(path, file)
 	}
 
-	if foundFile == nil {
-		return nil, fmt.Errorf("file %s not found", fileName)
-	}
-
-	return foundFile, nil
+	return files
 }
 
 func GetTestBatchFile(testId string) (rows []*batch.BInfo, err error) {
@@ -242,6 +247,7 @@ func CreatePHPOutputDirStructure(path string) {
 	}
 }
 
+// CompareFiles compares the content strings of file1 and file2 while optionally trimming the start and end of the file
 func CompareFiles(file1, file2 string, startTrim, endTrim int) (equalLen, equalContent bool) {
 	lines1, lines2 := strings.Split(file1, "\n"), strings.Split(file2, "\n")
 	equalLen = len(lines1) == len(lines2)
@@ -258,4 +264,38 @@ func CompareFiles(file1, file2 string, startTrim, endTrim int) (equalLen, equalC
 
 	equalContent = true
 	return
+}
+
+func CreateSk40MockExec(dir, testId string) error {
+	f, err := os.Create(filepath.Join(dir, "spacek40"))
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	err = os.Chmod(filepath.Join(dir, "spacek40"), 0o700)
+	if err != nil {
+		return err
+	}
+
+	_, err = f.WriteString(sk40Exec)
+	if err != nil {
+		return err
+	}
+
+	files := getFiles(testId, "dir")
+	for k, file := range files {
+		f, err = os.Create(filepath.Join(dir, k))
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+
+		_, err = f.Write(file)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
 }

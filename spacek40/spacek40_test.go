@@ -74,6 +74,14 @@ func initTest(t *testing.T, testId string) (bI *batch.BInfo) {
 	So(r, ShouldNotBeEmpty)
 	bI = r[0i]
 
+	sk40Path := t.TempDir()
+	err = internal.CreateSk40MockExec(sk40Path, testId)
+	So(err, ShouldBeNil)
+
+	val := os.Getenv("PATH")
+	err = os.Setenv("PATH", sk40Path+":"+val)
+	So(err, ShouldBeNil)
+
 	initSequenceFiles(bI)
 
 	return
