@@ -37,7 +37,7 @@ func TestBatch(t *testing.T) {
 		err := internal.CreateBatchFile(filepath.Join(batchDir, testId+".txt"))
 		So(err, ShouldBeNil)
 
-		Convey("I can run the batch command with TestOne", func() {
+		Convey("I can run the batch command with TestOne and wr adds the right commands", func() {
 			j := runCliWrapper("batch", "--name", "TestOne")
 			So(j, ShouldNotBeNil)
 			So(j.err, ShouldBeNil)
