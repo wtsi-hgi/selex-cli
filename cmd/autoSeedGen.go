@@ -74,7 +74,7 @@ It will then create a new batch file or overwrite the existing one to run the pi
 
 			c := []string{
 				"selex-cli",
-				"processAutoGen",
+				"processAutoGenStep",
 				"--row",
 				strconv.Quote(i),
 				"--outputMode",
@@ -102,7 +102,7 @@ It will then create a new batch file or overwrite the existing one to run the pi
 
 		joinCmd := []string{
 			"selex-cli",
-			"processAGJoin",
+			"processAutoGenJoin",
 			"--name",
 			strconv.Quote(asBatchName),
 			"--outputMode",
@@ -110,7 +110,6 @@ It will then create a new batch file or overwrite the existing one to run the pi
 			"--outputDir",
 			strconv.Quote(asDestDir),
 		}
-
 		if asOverwriteBatch {
 			joinCmd = append(joinCmd, "--batch-overwrite")
 		}
@@ -138,7 +137,6 @@ It will then create a new batch file or overwrite the existing one to run the pi
 			bName = asBatchName + "-autogen"
 		}
 		bCmd = append(bCmd, bName)
-
 		if asOverwrite {
 			bCmd = append(bCmd, "--overwrite")
 		}

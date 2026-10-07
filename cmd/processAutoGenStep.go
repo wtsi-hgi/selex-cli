@@ -12,7 +12,7 @@ var pagOutputDir string
 
 // processAutoGenCmd represents the processAutoGen command
 var processAutoGenCmd = &cobra.Command{
-	Use:    "processAutoGen",
+	Use:    "processAutoGenStep",
 	Hidden: true,
 	Short:  "",
 	Long:   ``,

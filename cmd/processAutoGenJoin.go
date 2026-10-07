@@ -15,7 +15,7 @@ var pajBatchOverwrite bool
 
 // processAGJoinCmd represents the processAGJoin command
 var processAGJoinCmd = &cobra.Command{
-	Use:    "processAGJoin",
+	Use:    "processAutoGenJoin",
 	Hidden: true,
 	Short:  "",
 	Long:   ``,
