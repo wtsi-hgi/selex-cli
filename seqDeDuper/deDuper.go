@@ -3,6 +3,7 @@ package seqDeDuper
 import (
 	"bufio"
 	"fmt"
+	"log"
 	"math/rand"
 	"os"
 	"regexp"
@@ -23,7 +24,7 @@ type Stats struct {
 func RemoveDuplicates(sourceFile, destFile string) (Stats, error) {
 	var stats Stats
 
-	fmt.Println("Removing duplicates of:", sourceFile)
+	log.Println("Removing duplicates of:", sourceFile)
 
 	in, err := os.Open(sourceFile)
 	if err != nil {
@@ -82,7 +83,7 @@ func RemoveDuplicates(sourceFile, destFile string) (Stats, error) {
 		return stats, fmt.Errorf("error renaming %s: %w", destFile, err)
 	}
 
-	fmt.Println("Lines read:", stats.Lines, "Duplicates found:", stats.Dupes)
+	log.Println("Lines read:", stats.Lines, "Duplicates found:", stats.Dupes)
 
 	return stats, nil
 }

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -202,9 +203,9 @@ func (b *Batch) String() string {
 }
 
 func (b *Batch) WriteTo(path string) error {
-	fmt.Println(b.headerRow)
+	log.Println(b.headerRow)
 	for _, info := range b.table {
-		fmt.Println(info.batchNum, info.toRecord())
+		log.Println(info.batchNum, info.toRecord())
 	}
 
 	f, err := os.Create(path)

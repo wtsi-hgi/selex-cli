@@ -3,6 +3,7 @@ package wr
 import (
 	"context"
 	"fmt"
+	"log"
 	"os/exec"
 	"time"
 
@@ -29,7 +30,7 @@ func New(timeout time.Duration, cwd string) (*Wr, error) {
 
 	s, err := client.New(schedulerSettings)
 	if err != nil {
-		fmt.Println("Starting wr..")
+		log.Println("Starting wr..")
 		cmd := exec.Command("wr", "manager", "start")
 		_, err := cmd.Output()
 		if err != nil {
