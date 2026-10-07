@@ -10,6 +10,9 @@ import (
 	"path/filepath"
 	"selex-cli/batch"
 	"strings"
+	"testing"
+
+	. "github.com/smartystreets/goconvey/convey"
 )
 
 //go:embed outputs
@@ -298,4 +301,40 @@ func CreateSk40MockExec(dir, testId string) error {
 	}
 
 	return nil
+}
+
+func InitTestFiles(t *testing.T, testId string) (bI *batch.BInfo, seqDir string) {
+	seqTmpDir := t.TempDir()
+	batch.SequencesDir = seqTmpDir
+
+	r, err := GetTestBatchFile(testId)
+	So(err, ShouldBeNil)
+	So(r, ShouldNotBeEmpty)
+	bI = r[0i]
+
+	sk40Path := t.TempDir()
+	err = CreateSk40MockExec(sk40Path, testId)
+	So(err, ShouldBeNil)
+
+	val := os.Getenv("PATH")
+	err = os.Setenv("PATH", sk40Path+":"+val)
+	So(err, ShouldBeNil)
+
+	InitSequenceFiles(bI)
+
+	return bI, seqTmpDir
+}
+
+func InitSequenceFiles(bI *batch.BInfo) {
+	err := CreateSequenceFile(bI.BakFile())
+	So(err, ShouldBeNil)
+	err = CreateSequenceFile(bI.SigFile())
+	So(err, ShouldBeNil)
+}
+
+func CheckFileExists(path string) bool {
+	if _, err := os.Stat(path); os.IsNotExist(err) {
+		return false
+	}
+	return true
 }
