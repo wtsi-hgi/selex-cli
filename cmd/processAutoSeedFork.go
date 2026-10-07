@@ -96,6 +96,7 @@ var processAsCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
+		defer wrClient.Close()
 
 		wrClient.SetJobRerun(pasOverwrite)
 

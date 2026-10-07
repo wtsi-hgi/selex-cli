@@ -89,6 +89,7 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 		if err != nil {
 			return err
 		}
+		defer wrClient.Close()
 
 		log.Println("Processing", len(cmds), "batch file rows...")
 

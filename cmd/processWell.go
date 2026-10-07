@@ -73,6 +73,7 @@ var processWellCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
+		defer wrClient.Close()
 
 		wrClient.SetJobRerun(pwOverwrite)
 

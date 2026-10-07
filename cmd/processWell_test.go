@@ -19,7 +19,7 @@ func TestProcessWell(t *testing.T) {
 		bI := r[0i]
 		_, err = bI.Marshal()
 		So(err, ShouldBeNil)
-		Convey("I can generet the commands for kmerSpace and autoSeed", func() {
+		Convey("I can generate the commands for kmerSpace and autoSeed", func() {
 			var tests = map[string][]string{
 				"Test1": {"php", "/test/tmp1", "200", "true"},
 				"Test2": {"php", "/test/tmp2", "199", "false"},

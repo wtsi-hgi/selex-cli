@@ -90,6 +90,7 @@ It will then create a new batch file or overwrite the existing one to run the pi
 		if err != nil {
 			return err
 		}
+		defer wrClient.Close()
 
 		wrClient.SetJobRerun(asOverwrite)
 

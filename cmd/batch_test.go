@@ -3,6 +3,7 @@ package cmd
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -68,7 +69,6 @@ func runCliWrapper(args ...string) pipeResult {
 	pr, pw, err := os.Pipe()
 	So(err, ShouldBeNil)
 	defer pr.Close()
-	defer pw.Close()
 
 	client.PretendSubmissions = fmt.Sprintf("%d", pw.Fd())
 	defer func() { client.PretendSubmissions = "" }()
@@ -77,13 +77,25 @@ func runCliWrapper(args ...string) pipeResult {
 
 	go func() {
 		var jobs []*jobqueue.Job
+		var decErr error
+		dec := json.NewDecoder(pr)
+		for {
+			var j []*jobqueue.Job
+			decErr = dec.Decode(&j)
+			if errors.Is(decErr, io.EOF) {
+				decErr = nil
+				break
+			} else if decErr != nil {
+				break
+			}
 
-		decErr := json.NewDecoder(pr).Decode(&jobs)
+			jobs = append(jobs, j...)
+		}
 		ch <- pipeResult{jobs: jobs, err: decErr}
 	}()
 
 	_ = runCli(args...)
-
+	pw.Close()
 	result := <-ch
 	return result
 }
