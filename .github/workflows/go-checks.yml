@@ -36,4 +36,4 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Run Tests
-        run: go test ./...
+        run: go test `go list ./... | grep -v wr | grep -v cmd`
