@@ -320,6 +320,11 @@ func runTempDirTests(t *testing.T, sk40 *Client) {
 		p2 := t.TempDir()
 		err = DeleteTmpDir(p2)
 		So(err, ShouldNotBeNil)
+
+		err = os.Mkdir(filepath.Join(p2, "test_dir"), os.ModePerm)
+		So(err, ShouldBeNil)
+		err = DeleteTmpDir(p2)
+		So(err, ShouldNotBeNil)
 	})
 
 }
