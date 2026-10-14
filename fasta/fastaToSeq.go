@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-func fastaToSeq(inFilePath, outFilePath string, lineLength int) error {
+func FastaToSeq(inFilePath, outFilePath string, lineLength int) error {
 	inFileData, err := os.ReadFile(inFilePath)
 	if err != nil {
 		return err
@@ -32,24 +32,13 @@ func fastaToSeq(inFilePath, outFilePath string, lineLength int) error {
 		return nil
 	}
 
-	var currSeq string
 	for line := range inFile {
 		line = strings.TrimSpace(line)
-		if strings.HasPrefix(line, ">") {
-			err = writeToFile(currSeq)
+		if !strings.HasPrefix(line, ">") {
+			err = writeToFile(strings.ToUpper(line))
 			if err != nil {
 				return err
 			}
-			currSeq = ""
-		} else {
-			currSeq += strings.ToUpper(line)
-		}
-	}
-
-	if currSeq != "" {
-		err = writeToFile(currSeq)
-		if err != nil {
-			return err
 		}
 	}
 
