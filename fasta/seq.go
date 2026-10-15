@@ -10,11 +10,8 @@ import (
 type Filterer struct {
 	header       string
 	fullSequence string
-	seq          string
-	bufferSeq    string
 	fastaMinLen  int
 	fastaMaxLen  int
-	seqLen       int
 	scanner      *bufio.Scanner
 }
 
@@ -28,7 +25,6 @@ func (f *Filterer) Next() bool {
 		}
 		f.fullSequence += f.scanner.Text()
 	}
-	f.bufferSeq += f.fullSequence
 
 	if f.fullSequence == "" {
 		return false
@@ -39,26 +35,7 @@ func (f *Filterer) Next() bool {
 	}
 
 	if len(f.fullSequence) > f.fastaMaxLen {
-		f.Next()
-	}
-
-	return true
-}
-
-func (f *Filterer) NextSeq() bool {
-	if len(f.bufferSeq) == 0 {
-		run := f.Next()
-		if !run {
-			return false
-		}
-	}
-
-	if len(f.bufferSeq) < f.seqLen {
-		f.seq = padSequence(f.bufferSeq, f.seqLen)
-		f.bufferSeq = ""
-	} else {
-		f.seq = f.bufferSeq[0:f.seqLen]
-		f.bufferSeq = f.bufferSeq[f.seqLen:]
+		return f.Next()
 	}
 
 	return true
@@ -68,20 +45,28 @@ func (f *Filterer) FullSequence() string {
 	return f.fullSequence
 }
 
-func (f *Filterer) Seq() string {
-	return f.seq
-}
-
-func PrepForSpaceK40(fdr io.Reader, minLen, maxLen, seqLen int) *Filterer {
+func PrepForSpaceK40(fdr io.Reader, minLen, maxLen int) *Filterer {
 	fr := &Filterer{
 		scanner:     bufio.NewScanner(fdr),
 		fastaMinLen: minLen,
 		fastaMaxLen: maxLen,
-		seqLen:      seqLen,
 	}
 	fr.scanner.Scan()
 
 	return fr
+}
+
+func SpaceK40Seqs(sequence string, length int) (seqs []string) {
+	for minBound := 0; minBound < len(sequence); minBound += length {
+		maxBound := minBound + length
+
+		if maxBound > len(sequence) {
+			seqs = append(seqs, padSequence(sequence[minBound:], length))
+		} else {
+			seqs = append(seqs, sequence[minBound:maxBound])
+		}
+	}
+	return
 }
 
 func padSequence(seq string, length int) string {

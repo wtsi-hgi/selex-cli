@@ -28,6 +28,8 @@ func TestSeq(t *testing.T) {
 			"GTATATCCCAATACGGGATGGAACAACGTTCCAGCCCGGG",
 			"TCCATACCGCGAAATCAGTCAA",
 			"AGTGAAAGAGTGGATAGCCCACCCCCGTA",
+			"",
+			"",
 		}
 
 		var fdr io.Reader = strings.NewReader(string(fastaData))
@@ -35,9 +37,8 @@ func TestSeq(t *testing.T) {
 		Convey("You can make a filter that filters and pads to just desired lengths", func() {
 			minLen := 101
 			maxLen := 110
-			seqLen := 40
 
-			filterer := PrepForSpaceK40(fdr, minLen, maxLen, seqLen)
+			filterer := PrepForSpaceK40(fdr, minLen, maxLen)
 
 			Convey("The filter works independently", func() {
 				found := 0
@@ -59,18 +60,22 @@ func TestSeq(t *testing.T) {
 
 			Convey("Conversion to seq format works", func() {
 				found := 0
+				seqLen := 40
 
-				for filterer.NextSeq() {
-					seq := filterer.Seq()
-					switch {
-					case found == 2:
-					case found == 5:
-					case found == 6:
-						So(strings.HasPrefix(seq, expectedSeqs[found]), ShouldBeTrue)
-					default:
-						So(seq, ShouldEqual, expectedSeqs[found])
+				for filterer.Next() {
+					seq := filterer.FullSequence()
+					seqs := SpaceK40Seqs(seq, seqLen)
+
+					for _, s := range seqs {
+						switch {
+						case found == 2 || found == 5 || found == 6:
+							So(strings.HasPrefix(s, expectedSeqs[found]), ShouldBeTrue)
+						case found == 7 || found == 8:
+						default:
+							So(s, ShouldEqual, expectedSeqs[found])
+						}
+						found++
 					}
-					found++
 				}
 
 				So(found, ShouldEqual, len(expectedSeqs))
