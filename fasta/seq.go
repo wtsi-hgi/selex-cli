@@ -8,57 +8,86 @@ import (
 )
 
 type Filterer struct {
-	header  string
-	seq     string
-	minLen  int
-	maxLen  int
-	scanner *bufio.Scanner
+	header       string
+	fullSequence string
+	seq          string
+	bufferSeq    string
+	fastaMinLen  int
+	fastaMaxLen  int
+	seqLen       int
+	scanner      *bufio.Scanner
 }
 
 func (f *Filterer) Next() bool {
 	f.header = f.scanner.Text()
-	f.seq = ""
+	f.fullSequence = ""
 
 	for f.scanner.Scan() {
 		if strings.HasPrefix(f.scanner.Text(), ">") {
 			break
 		}
-		f.seq += f.scanner.Text()
+		f.fullSequence += f.scanner.Text()
 	}
+	f.bufferSeq += f.fullSequence
 
-	if f.seq == "" {
+	if f.fullSequence == "" {
 		return false
 	}
 
-	if len(f.seq) < f.minLen {
-		f.padSequence()
+	if len(f.fullSequence) < f.fastaMinLen {
+		f.fullSequence = padSequence(f.fullSequence, f.fastaMinLen)
 	}
 
-	if len(f.seq) > f.maxLen {
+	if len(f.fullSequence) > f.fastaMaxLen {
 		f.Next()
 	}
 
 	return true
 }
 
-func (f *Filterer) Sequence() string {
+func (f *Filterer) NextSeq() bool {
+	if len(f.bufferSeq) == 0 {
+		run := f.Next()
+		if !run {
+			return false
+		}
+	}
+
+	if len(f.bufferSeq) < f.seqLen {
+		f.seq = padSequence(f.bufferSeq, f.seqLen)
+		f.bufferSeq = ""
+	} else {
+		f.seq = f.bufferSeq[0:f.seqLen]
+		f.bufferSeq = f.bufferSeq[f.seqLen:]
+	}
+
+	return true
+}
+
+func (f *Filterer) FullSequence() string {
+	return f.fullSequence
+}
+
+func (f *Filterer) Seq() string {
 	return f.seq
 }
 
-func PrepForSpaceK40(fdr io.Reader, minLen int, maxLen int) *Filterer {
+func PrepForSpaceK40(fdr io.Reader, minLen, maxLen, seqLen int) *Filterer {
 	fr := &Filterer{
-		scanner: bufio.NewScanner(fdr),
-		minLen:  minLen,
-		maxLen:  maxLen,
+		scanner:     bufio.NewScanner(fdr),
+		fastaMinLen: minLen,
+		fastaMaxLen: maxLen,
+		seqLen:      seqLen,
 	}
 	fr.scanner.Scan()
 
 	return fr
 }
 
-func (f *Filterer) padSequence() {
+func padSequence(seq string, length int) string {
 	choices := []string{"A", "T", "C", "G"}
-	for len(f.seq) < f.minLen {
-		f.seq += choices[rand.Intn(len(choices))]
+	for len(seq) < length {
+		seq += choices[rand.Intn(len(choices))]
 	}
+	return seq
 }
