@@ -1,7 +1,6 @@
 package fasta
 
 import (
-	"fmt"
 	"io"
 	"path/filepath"
 	"selex-cli/internal"
@@ -37,12 +36,10 @@ func TestSeq(t *testing.T) {
 				for filterer.Next() {
 					seq := filterer.Sequence()
 					So(seq, ShouldEqual, expectedFastaSeqs[found])
-					fmt.Println(filterer.header)
-					fmt.Println(filterer.Sequence())
 					found++
 				}
 
-				//So(found, ShouldEqual, len(expectedFastaSeqs))
+				So(found, ShouldEqual, len(expectedFastaSeqs))
 			})
 
 			//Convey("Conversion to seq format works", func() {
