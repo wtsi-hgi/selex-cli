@@ -15,20 +15,12 @@ import (
 	. "github.com/smartystreets/goconvey/convey"
 )
 
-//go:embed outputs
-var outputsDir embed.FS
+//go:embed testFiles
+var internalDir embed.FS
 
-//go:embed batch-files
-var batchDir embed.FS
-
-//go:embed sequence-files
-var seqDir embed.FS
-
-//go:embed exec/spacek40
-var sk40Exec string
-
-func GetTestFileContents(batchId, outputMode, fileName string) ([]byte, error) {
-	foundFile := getFiles(batchId, outputMode)[fileName]
+func GetTestFileContents(path string) ([]byte, error) {
+	fileName := filepath.Base(path)
+	foundFile := getFiles(filepath.Dir(path))[fileName]
 
 	if foundFile == nil {
 		return nil, fmt.Errorf("file %s not found", fileName)
@@ -37,26 +29,26 @@ func GetTestFileContents(batchId, outputMode, fileName string) ([]byte, error) {
 	return foundFile, nil
 }
 
-func getFiles(batchId, outputMode string) map[string][]byte {
+func getFiles(path string) map[string][]byte {
 	files := make(map[string][]byte)
-	path := filepath.Join("outputs", batchId, outputMode)
+	path = filepath.Join("testFiles", path)
 
 	var walkTree func(rootDir string, obj fs.DirEntry)
 	walkTree = func(rootDir string, obj fs.DirEntry) {
 		if !obj.IsDir() {
-			file, _ := outputsDir.ReadFile(filepath.Join(rootDir, obj.Name()))
+			file, _ := internalDir.ReadFile(filepath.Join(rootDir, obj.Name()))
 			files[filepath.Base(obj.Name())] = file
 			return
 		}
 
 		pathSelf := filepath.Join(rootDir, obj.Name())
-		f, _ := outputsDir.ReadDir(pathSelf)
+		f, _ := internalDir.ReadDir(pathSelf)
 		for _, file := range f {
 			walkTree(pathSelf, file)
 		}
 	}
 
-	paths, _ := outputsDir.ReadDir(path)
+	paths, _ := internalDir.ReadDir(path)
 	for _, file := range paths {
 		walkTree(path, file)
 	}
@@ -65,7 +57,7 @@ func getFiles(batchId, outputMode string) map[string][]byte {
 }
 
 func GetTestBatchFile(testId string) (rows []*batch.BInfo, err error) {
-	data, err := batchDir.ReadFile(filepath.Join("batch-files", testId+".txt"))
+	data, err := GetTestFileContents(filepath.Join("batch-files", testId+".txt"))
 	if err != nil {
 		return nil, err
 	}
@@ -108,8 +100,7 @@ func GetAllBatchFiles() (rows [][]*batch.BInfo, err error) {
 }
 
 func CreateSequenceFile(path string) (err error) {
-	seqPath := filepath.Join("sequence-files", filepath.Base(path))
-	data, err := seqDir.ReadFile(seqPath)
+	data, err := GetTestFileContents(filepath.Join("sequence-files", filepath.Base(path)))
 	if err != nil {
 		return err
 	}
@@ -129,8 +120,7 @@ func CreateSequenceFile(path string) (err error) {
 }
 
 func CreateBatchFile(path string) error {
-	batchPath := filepath.Join("batch-files", filepath.Base(path))
-	data, err := batchDir.ReadFile(batchPath)
+	data, err := GetTestFileContents(filepath.Join("batch-files", filepath.Base(path)))
 	if err != nil {
 		return err
 	}
@@ -281,12 +271,13 @@ func CreateSk40MockExec(dir, testId string) error {
 		return err
 	}
 
-	_, err = f.WriteString(sk40Exec)
+	data, err := GetTestFileContents(filepath.Join("exec", "spacek40"))
+	_, err = f.Write(data)
 	if err != nil {
 		return err
 	}
 
-	files := getFiles(testId, "dir")
+	files := getFiles(filepath.Join("outputs", testId, "dir"))
 	for k, file := range files {
 		f, err = os.Create(filepath.Join(dir, k))
 		if err != nil {
