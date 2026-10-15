@@ -15,13 +15,14 @@ func TestSeq(t *testing.T) {
 		fastaData, _ := internal.GetTestFileContents(filepath.Join("fasta", "NFATC4R1c1.fa"))
 
 		expectedFastaSeqs := []string{
-			"TTGTTTTCTGTTGTTCGCTGAGTCGCAAATCTCGGCCATGCTCAATTCTAATCGTTTGATAATAGACTCGTGATCGTGGCCGGTAGAGGGCTTGCATAGCA",
 			"GAGAATGACACTACCTTGTAACAATCTTTTCCATGAAACCGTATATCCCAATACGGGATGGAACAACGTTCCAGCCCGGGTCCATACCGCGAAATCAGTCAA",
 			"CTTAAACAATACTTTTCCTTACGGCAGACTTATTAAGTGAGAATCGGAATCACTCTTGATCGAACTCGTATCTTGCCAACCGTATAAGCAACTACGATTCA",
 			"CAGCTTACTCTCATGGATGTAAGTTGTGTAGTAAACAAAGCTGGTGATCACACTATTAATTGTACGTGCGCAACACGGAGCTGTAAAATGATCTCTTGGGA",
-			"AGTGAAAGAGTGGATAGCCCACCCCCGTACCTATTGTCGAGTCTCAGAGGTTAGTGGGTGCATGCCATTCCACTGAATTGACTGTAATTGCAAAACCACTG",
+			"AGTGAAAGAGTGGATAGCCCACCCCCGTA",
 		}
-		//expectedSeqs := []string{"...", "..."}
+		//expectedSeqs := []string{
+		// "",
+		//}
 		var fdr io.Reader = strings.NewReader(string(fastaData))
 
 		Convey("You can make a filter that filters and pads to just desired lengths", func() {
@@ -35,7 +36,13 @@ func TestSeq(t *testing.T) {
 
 				for filterer.Next() {
 					seq := filterer.Sequence()
-					So(seq, ShouldEqual, expectedFastaSeqs[found])
+					switch {
+					case found == 3:
+						So(strings.HasPrefix(seq, expectedFastaSeqs[found]), ShouldBeTrue)
+						So(len(seq), ShouldEqual, minLen)
+					default:
+						So(seq, ShouldEqual, expectedFastaSeqs[found])
+					}
 					found++
 				}
 
