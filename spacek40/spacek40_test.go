@@ -106,7 +106,7 @@ func runTestFullLogos(bI *batch.BInfo, sk40 *Client, testId string) {
 			oMode = "php"
 		}
 
-		f1, err := internal.GetTestFileContents(testId, oMode, filepath.Base(p))
+		f1, err := internal.GetTestFileContents(filepath.Join("outputs", testId, oMode, filepath.Base(p)))
 		So(err, ShouldBeNil)
 
 		f2, err := os.ReadFile(p)
@@ -147,7 +147,7 @@ func runTestPfm(bI *batch.BInfo, sk40 *Client, testId string) {
 	for _, p := range []string{pfmFile} {
 		So(fileExists(p), ShouldBeTrue)
 
-		f1, err := internal.GetTestFileContents(testId, oMode, filepath.Base(p))
+		f1, err := internal.GetTestFileContents(filepath.Join("outputs", testId, oMode, filepath.Base(p)))
 		So(err, ShouldBeNil)
 
 		f2, err := os.ReadFile(p)
@@ -233,7 +233,7 @@ func runTestKmerSpace(bI *batch.BInfo, sk40 *Client, testId string) {
 
 			So(fileExists(p), ShouldBeTrue)
 
-			f1, err := internal.GetTestFileContents(testId, oMode, filepath.Base(p))
+			f1, err := internal.GetTestFileContents(filepath.Join("outputs", testId, oMode, filepath.Base(p)))
 			So(err, ShouldBeNil)
 
 			f2, err := os.ReadFile(p)
@@ -290,7 +290,7 @@ func runTestAutoSeed(bI *batch.BInfo, sk40 *Client, testId string) {
 
 			So(fileExists(p), ShouldBeTrue)
 
-			f1, err := internal.GetTestFileContents(testId, oMode, filepath.Base(p))
+			f1, err := internal.GetTestFileContents(filepath.Join("otuputs", testId, oMode, filepath.Base(p)))
 			So(err, ShouldBeNil)
 
 			f2, err := os.ReadFile(p)
