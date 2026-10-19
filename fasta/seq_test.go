@@ -2,6 +2,7 @@ package fasta
 
 import (
 	"io"
+	"os"
 	"path/filepath"
 	"selex-cli/internal"
 	"strings"
@@ -81,8 +82,31 @@ func TestSeq(t *testing.T) {
 				So(found, ShouldEqual, len(expectedSeqs))
 			})
 
-			// test a convienience function that does the above for loop and outputs to an io.Writer, for writing the
-			// seq file given an input io.Reader in one go.
+			Convey("I can feed the output to an io.writer", func() {
+				length := 40
+				temp := t.TempDir()
+				f, err := os.Create(filepath.Join(temp, "test.seq"))
+				So(err, ShouldBeNil)
+				defer f.Close()
+				var writer io.Writer = f
+
+				err = filterer.WriteSeqs(writer, length)
+				So(err, ShouldBeNil)
+
+				f2, err := os.Open(filepath.Join(temp, "test.seq"))
+				So(err, ShouldBeNil)
+				defer f2.Close()
+
+				var data []byte
+				_, err = f2.Read(data)
+				So(err, ShouldBeNil)
+
+				for i, l := range data {
+					line := string(l)
+					So(strings.HasPrefix(line, expectedFastaSeqs[i]), ShouldBeTrue)
+				}
+
+			})
 		})
 	})
 }

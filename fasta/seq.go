@@ -69,6 +69,19 @@ func SpaceK40Seqs(sequence string, length int) (seqs []string) {
 	return
 }
 
+func (f *Filterer) WriteSeqs(w io.Writer, length int) error {
+	for f.Next() {
+		seqs := SpaceK40Seqs(f.fullSequence, length)
+		for _, seq := range seqs {
+			_, err := w.Write([]byte(seq + "\n"))
+			if err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 func padSequence(seq string, length int) string {
 	choices := []string{"A", "T", "C", "G"}
 	for len(seq) < length {
