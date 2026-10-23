@@ -76,7 +76,7 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 	out, err = runGrepCmd([]string{
 		"-P",
 		"\\tic\\t",
-		sk40.findFileBySuffix(".spacek40output"),
+		sk40.findFileBySuffix(spacek40output),
 	}, sk40.TempDir)
 	if err != nil {
 		return err
@@ -143,7 +143,7 @@ func (sk40 *Client) kmerScatterPlots(bI *batch.BInfo, kmerSize int) error {
 }
 
 func (sk40 *Client) runKmerCmd(bI *batch.BInfo, path string, kmerSize, cutoff int) (string, error) {
-	shortPfm := sk40.findFileBySuffix("_short.pfm")
+	shortPfm := sk40.findFileBySuffix(trimmedPfm)
 
 	args := []string{
 		"-" + bI.KmerStrSize() + "N",

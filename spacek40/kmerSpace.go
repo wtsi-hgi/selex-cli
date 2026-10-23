@@ -47,5 +47,4 @@ func (sk40 *Client) KmerSpace(bI *batch.BInfo, overwrite bool) error {
 	}
 
 	return nil
-
 }

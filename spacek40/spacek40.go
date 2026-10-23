@@ -26,6 +26,13 @@ const (
 	Php
 )
 
+const (
+	spacek40output  = ".spacek40output"
+	trimmedPfm      = "_short.pfm"
+	trimmedPfmLogo  = trimmedPfm + ".png"
+	autoGenSeedStep = ".autogenseed"
+)
+
 type Client struct {
 	OutputMode  OutMode
 	RootDir     string
@@ -66,7 +73,7 @@ func (sk40 *Client) FullLogosCmd(bI *batch.BInfo, cutoff int) error {
 		return fmt.Errorf("could not run full_logos init cmd: %w", err)
 	}
 
-	stdoutPath := outputPath + ".spacek40output"
+	stdoutPath := outputPath + spacek40output
 	err = sk40.recordOutput(stdout, stdoutPath)
 	if err != nil {
 		return fmt.Errorf("could not write full_logos output: %w", err)
@@ -129,13 +136,13 @@ func (sk40 *Client) fullLogosHandleOutput(bI *batch.BInfo) error {
 		dinucFileDest = filepath.Join(sk40.RootDir, filepath.Base(dinucFile))
 		logoFileDest = filepath.Join(sk40.RootDir, bI.Identifier()+".svg")
 		admRiverLakeDest = filepath.Join(sk40.RootDir, bI.Identifier()+"_ADM_riverlake_logo.svg")
-		sk40Output = filepath.Join(sk40.RootDir, filepath.Base(sk40.findFileBySuffix(".spacek40output")))
+		sk40Output = filepath.Join(sk40.RootDir, filepath.Base(sk40.findFileBySuffix(spacek40output)))
 	case Php:
 		oneHitLogoDest = filepath.Join(sk40.RootDir, "png", "onehit", filepath.Base(oneHitLogo))
 		dinucFileDest = filepath.Join(sk40.RootDir, "thum", "dinucdep_sub", filepath.Base(dinucFile))
 		logoFileDest = filepath.Join(sk40.RootDir, "svg", "svg", bI.Identifier()+".svg")
 		admRiverLakeDest = filepath.Join(sk40.RootDir, "png", "ADM_riverlake", bI.Identifier()+"_ADM_riverlake_logo.svg")
-		sk40Output = filepath.Join(sk40.RootDir, "text", "spacek_log", filepath.Base(sk40.findFileBySuffix(".spacek40output")))
+		sk40Output = filepath.Join(sk40.RootDir, "text", "spacek_log", filepath.Base(sk40.findFileBySuffix(spacek40output)))
 	}
 
 	err = sk40.moveFile(oneHitLogo, oneHitLogoDest, true)
@@ -158,7 +165,7 @@ func (sk40 *Client) fullLogosHandleOutput(bI *batch.BInfo) error {
 		return fmt.Errorf("could not move ADM_riverlake logos: %w", err)
 	}
 
-	err = sk40.moveFile(sk40.findFileBySuffix(".spacek40output"), sk40Output, true)
+	err = sk40.moveFile(sk40.findFileBySuffix(spacek40output), sk40Output, true)
 	if err != nil {
 		return fmt.Errorf("could not move spacek40 output: %w", err)
 	}
