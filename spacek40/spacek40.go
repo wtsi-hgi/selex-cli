@@ -27,7 +27,7 @@ const (
 )
 
 const (
-	spacek40output  = ".spacek40output"
+	spacek40output  = ".sk40out"
 	trimmedPfm      = "_short.pfm"
 	trimmedPfmLogo  = trimmedPfm + ".png"
 	autoGenSeedStep = ".autogenseed"

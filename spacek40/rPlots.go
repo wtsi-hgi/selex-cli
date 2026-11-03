@@ -12,15 +12,17 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 	log.Println("PrePlotProcessing begin")
 	outputPath := filepath.Join(sk40.TempDir, "full_logos", bI.Identifier())
 
-	for _, f := range sk40.outputFiles {
-		log.Println(f)
-	}
-
-	// Get output of space Done previously to get spacek40output
+	// Get output of space Done previously to get spacek40output #1
 	// "spacek40 --f -dinuc -m=", current_MULTINOMIAL, " ", seqlength_option, "", background_seq_file, signal_seq_file, current_SEED, current_CUTOFF
 
-	// Get spacek40 -c cmd
+	// Get spacek40 -c cmd #2
 	// "spacek40 -s -c", seqlength_option, background_seq_file, signal_seq_file, "10 10 5"
+
+	const (
+		sk40COut  = ".sk40SCOut"
+		dinucGOut = ".dinucGrepOut"
+		kmerCount = ".kmercount_outfile"
+	)
 
 	out, err := runSpacek40Cmd([]string{
 		"-s",
@@ -37,7 +39,7 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		return err
 	}
 
-	err = sk40.recordOutput(out, outputPath+".spacek40SCOutput")
+	err = sk40.recordOutput(out, outputPath+sk40COut)
 	if err != nil {
 		return err
 	}
@@ -48,7 +50,7 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 	out, err = runCmd([]string{
 		"grep",
 		"sig",
-		outputPath + ".spacek40SCOutput",
+		outputPath + sk40COut,
 		"|",
 		"sort",
 		"-r",
@@ -63,15 +65,10 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		return err
 	}
 
-	err = sk40.recordOutput(out, outputPath+".sigGrep")
+	err = sk40.recordOutput(out, outputPath+kmerCount)
 	if err != nil {
 		return err
 	}
-	// Get PFM done through pfm file
-	// "cat ",spacek_tmp_outfile," | grep", selected_pwm ,">", pfm_outfile
-
-	// Dinuc spacek40 output
-	// "cat ",spacek_tmp_outfile," | grep -P '\tic\t' >", dinuc_outfile
 
 	out, err = runGrepCmd([]string{
 		"-P",
@@ -82,7 +79,7 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		return err
 	}
 
-	err = sk40.recordOutput(out, outputPath+".dinucOutFile")
+	err = sk40.recordOutput(out, outputPath+dinucGOut)
 	if err != nil {
 		return err
 	}
@@ -137,7 +134,10 @@ func (sk40 *Client) kmerScatterPlots(bI *batch.BInfo, kmerSize int) error {
 		return err
 	}
 
-	fmt.Println(out)
+	err = sk40.recordOutput(out, outPath+".kmerSpaceFiltered"+strconv.Itoa(kmerSize))
+	if err != nil {
+		return err
+	}
 
 	return nil
 }
