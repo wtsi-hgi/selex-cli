@@ -27,10 +27,13 @@ const (
 )
 
 const (
-	spacek40output  = ".sk40out"
-	trimmedPfm      = "_short.pfm"
-	trimmedPfmLogo  = trimmedPfm + ".png"
-	autoGenSeedStep = ".autogenseed"
+	spacek40output    = ".sk40out"
+	trimmedPfm        = "_short.pfm"
+	trimmedPfmLogo    = trimmedPfm + ".png"
+	autoGenSeedStep   = ".autogenseed"
+	expObsKmerPlot    = ".expObsKmerPlot.png"
+	kmerSpace         = ".kmerSpace"
+	kmerSpaceFiltered = ".kmerSpaceFiltered"
 )
 
 type Client struct {

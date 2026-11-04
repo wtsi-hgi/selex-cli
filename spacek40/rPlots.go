@@ -1,9 +1,12 @@
 package spacek40
 
 import (
+	"encoding/csv"
 	"fmt"
 	"image/color"
+	"io"
 	"log"
+	"os"
 	"path/filepath"
 	"selex-cli/batch"
 	"strconv"
@@ -108,7 +111,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
 	case kmerSize < 10:
 		cutoff = 10000
 	}
-	outPath := filepath.Join(sk40.TempDir, "full_logos", bI.Identifier()+".kmerSpace"+strconv.Itoa(kmerSize))
+	outPath := filepath.Join(sk40.TempDir, "full_logos", bI.Identifier()+"."+strconv.Itoa(kmerSize))
 
 	shortPfm := sk40.findFileBySuffix(trimmedPfm)
 
@@ -116,7 +119,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
 		"-" + bI.KmerStrSize() + "N",
 		"-kmer",
 		//"-nogaps",
-		"-outname=" + outPath,
+		"-outname=" + outPath + kmerSpace,
 		bI.BakFile(),
 		bI.SigFile(),
 		strconv.Itoa(kmerSize),
@@ -130,7 +133,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
 		return fmt.Errorf("error running kmerSpace command: %w", err)
 	}
 
-	sk40.outputFiles = append(sk40.outputFiles, outPath)
+	sk40.outputFiles = append(sk40.outputFiles, outPath+kmerSpace)
 
 	err = sk40.recordOutput(out, outPath)
 	if err != nil {
@@ -145,7 +148,17 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
 		return err
 	}
 
-	err = sk40.recordOutput(out, outPath+".kmerSpaceFiltered"+strconv.Itoa(kmerSize))
+	err = sk40.recordOutput(out, outPath+"."+strconv.Itoa(kmerSize)+kmerSpaceFiltered)
+	if err != nil {
+		return err
+	}
+
+	x, y, err := sk40.parseKmerOutput(kmerSize)
+	if err != nil {
+		return err
+	}
+
+	err = sk40.scatterPlotChart(bI.Identifier(), strconv.Itoa(kmerSize), x, y)
 	if err != nil {
 		return err
 	}
@@ -160,13 +173,62 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
 	return nil
 }
 
-func (sk40 *Client) ScatterPlotChart(bI *batch.BInfo) error {
-	p := plot.New()
+func (sk40 *Client) parseKmerOutput(kmerSize int) ([]float64, []float64, error) {
+	outPath := sk40.findFileBySuffix(strconv.Itoa(kmerSize) + kmerSpaceFiltered)
+	f, err := os.Open(outPath)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer f.Close()
 
-	xys := make(plotter.XYs, 10)
-	for i := range 10 {
-		xys[i].X = float64(i)
-		xys[i].Y = float64(i)
+	r := csv.NewReader(f)
+	r.Comma = '\t'
+	r.FieldsPerRecord = -1
+
+	var x []float64
+	var y []float64
+
+	for {
+		record, err := r.Read()
+		if err != nil {
+			if err == io.EOF {
+				break
+			}
+			return nil, nil, err
+		}
+
+		xR, err := strconv.ParseFloat(record[3], 64)
+		if err != nil {
+			continue
+		}
+		yR, err := strconv.ParseFloat(record[4], 64)
+		if err != nil {
+			continue
+		}
+
+		if xR <= 0 || yR < 0 {
+			continue
+		}
+
+		x = append(x, xR)
+		y = append(y, yR)
+	}
+
+	return x, y, nil
+}
+
+func (sk40 *Client) scatterPlotChart(identifier, size string, x, y []float64) error {
+	p := plot.New()
+	p.X.Scale = plot.LogScale{}
+	p.X.Tick.Marker = plot.LogTicks{Prec: -1}
+
+	p.X.Label.Text = fmt.Sprintf("observed %d-mer count", 6)
+	p.Y.Label.Text = fmt.Sprintf("%d-mer score", 6)
+
+	xys := make(plotter.XYs, len(x))
+	for i := range len(x) {
+		xys[i].X = x[i]
+		xys[i].Y = y[i]
 	}
 
 	s, err := plotter.NewScatter(xys)
@@ -180,15 +242,14 @@ func (sk40 *Client) ScatterPlotChart(bI *batch.BInfo) error {
 
 	p.Add(s)
 
-	f := bI.Identifier() + ".TEST.png"
-	err = p.Save(500, 500, f)
+	outputPath := filepath.Join(sk40.TempDir, identifier+"."+size+"."+expObsKmerPlot)
+
+	err = p.Save(500, 500, outputPath)
 	if err != nil {
 		return err
 	}
 
-	err = sk40.moveFile(f, filepath.Join(sk40.TempDir, "full_logos", filepath.Base(f)), true)
-	if err != nil {
-		return err
-	}
+	sk40.outputFiles = append(sk40.outputFiles, outputPath)
+
 	return nil
 }
