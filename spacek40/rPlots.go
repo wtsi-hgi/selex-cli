@@ -93,21 +93,9 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 	// Trim PFM Path
 	// shortPfm := sk40.findFileBySuffix("_short.pfm")
 
-	err = sk40.kmerScatterPlots(bI, 10)
-	if err != nil {
-		return err
-	}
-
 	// expected observed six mer
 	// expected observed eight mer
 	// expected observed ten mer
-
-	for _, f := range sk40.outputFiles {
-		err = sk40.moveFile(f, filepath.Join(sk40.TempDir, "full_logos", filepath.Base(f)), true)
-		if err != nil {
-			return err
-		}
-	}
 
 	return nil
 }
@@ -160,6 +148,13 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
 	err = sk40.recordOutput(out, outPath+".kmerSpaceFiltered"+strconv.Itoa(kmerSize))
 	if err != nil {
 		return err
+	}
+
+	for _, f := range sk40.outputFiles {
+		err = sk40.moveFile(f, filepath.Join(sk40.TempDir, "full_logos", filepath.Base(f)), true)
+		if err != nil {
+			return err
+		}
 	}
 
 	return nil
