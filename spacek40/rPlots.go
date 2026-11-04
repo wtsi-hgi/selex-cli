@@ -2,10 +2,16 @@ package spacek40
 
 import (
 	"fmt"
+	"image/color"
 	"log"
 	"path/filepath"
 	"selex-cli/batch"
 	"strconv"
+
+	"gonum.org/v1/plot"
+	"gonum.org/v1/plot/plotter"
+	"gonum.org/v1/plot/vg"
+	"gonum.org/v1/plot/vg/draw"
 )
 
 func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
@@ -106,7 +112,7 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 	return nil
 }
 
-func (sk40 *Client) kmerScatterPlots(bI *batch.BInfo, kmerSize int) error {
+func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
 	var cutoff int
 	switch {
 	case kmerSize == 10:
@@ -116,10 +122,27 @@ func (sk40 *Client) kmerScatterPlots(bI *batch.BInfo, kmerSize int) error {
 	}
 	outPath := filepath.Join(sk40.TempDir, "full_logos", bI.Identifier()+".kmerSpace"+strconv.Itoa(kmerSize))
 
-	out, err := sk40.runKmerCmd(bI, outPath, kmerSize, cutoff)
-	if err != nil {
-		return err
+	shortPfm := sk40.findFileBySuffix(trimmedPfm)
+
+	args := []string{
+		"-" + bI.KmerStrSize() + "N",
+		"-kmer",
+		//"-nogaps",
+		"-outname=" + outPath,
+		bI.BakFile(),
+		bI.SigFile(),
+		strconv.Itoa(kmerSize),
+		strconv.Itoa(kmerSize),
+		strconv.Itoa(cutoff),
+		shortPfm,
 	}
+
+	out, err := runSpacek40Cmd(args, sk40.TempDir)
+	if err != nil {
+		return fmt.Errorf("error running kmerSpace command: %w", err)
+	}
+
+	sk40.outputFiles = append(sk40.outputFiles, outPath)
 
 	err = sk40.recordOutput(out, outPath)
 	if err != nil {
@@ -142,28 +165,35 @@ func (sk40 *Client) kmerScatterPlots(bI *batch.BInfo, kmerSize int) error {
 	return nil
 }
 
-func (sk40 *Client) runKmerCmd(bI *batch.BInfo, path string, kmerSize, cutoff int) (string, error) {
-	shortPfm := sk40.findFileBySuffix(trimmedPfm)
+func (sk40 *Client) ScatterPlotChart(bI *batch.BInfo) error {
+	p := plot.New()
 
-	args := []string{
-		"-" + bI.KmerStrSize() + "N",
-		"-kmer",
-		//"-nogaps",
-		"-outname=" + path,
-		bI.BakFile(),
-		bI.SigFile(),
-		strconv.Itoa(kmerSize),
-		strconv.Itoa(kmerSize),
-		strconv.Itoa(cutoff),
-		shortPfm,
+	xys := make(plotter.XYs, 10)
+	for i := range 10 {
+		xys[i].X = float64(i)
+		xys[i].Y = float64(i)
 	}
 
-	output, err := runSpacek40Cmd(args, sk40.TempDir)
+	s, err := plotter.NewScatter(xys)
 	if err != nil {
-		return "", fmt.Errorf("error running kmerSpace command: %w", err)
+		return err
 	}
 
-	sk40.outputFiles = append(sk40.outputFiles, path)
+	s.Shape = draw.CircleGlyph{}
+	s.GlyphStyle.Color = color.RGBA{R: 0, G: 0, B: 0, A: 255}
+	s.GlyphStyle.Radius = vg.Points(1)
 
-	return output, nil
+	p.Add(s)
+
+	f := bI.Identifier() + ".TEST.png"
+	err = p.Save(500, 500, f)
+	if err != nil {
+		return err
+	}
+
+	err = sk40.moveFile(f, filepath.Join(sk40.TempDir, "full_logos", filepath.Base(f)), true)
+	if err != nil {
+		return err
+	}
+	return nil
 }
