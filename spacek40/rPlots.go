@@ -6,6 +6,7 @@ import (
 	"image/color"
 	"io"
 	"log"
+	"math"
 	"os"
 	"path/filepath"
 	"selex-cli/batch"
@@ -209,7 +210,10 @@ func (sk40 *Client) parseKmerOutput(kmerSize int) ([]float64, []float64, error) 
 	var x []float64
 	var y []float64
 
-	for {
+	maxCount := math.Pow(4, float64(kmerSize))
+
+	var count float64 = 0
+	for count <= maxCount {
 		record, err := r.Read()
 		if err != nil {
 			if err == io.EOF {
@@ -227,12 +231,13 @@ func (sk40 *Client) parseKmerOutput(kmerSize int) ([]float64, []float64, error) 
 			continue
 		}
 
-		if xR <= 0 || yR < 0 {
+		if xR <= 0 || yR <= 0 {
 			continue
 		}
 
 		x = append(x, xR)
 		y = append(y, yR)
+		count++
 	}
 
 	return x, y, nil
@@ -242,6 +247,8 @@ func (sk40 *Client) scatterPlotChart(identifier, size string, x, y []float64) er
 	p := plot.New()
 	p.X.Scale = plot.LogScale{}
 	p.X.Tick.Marker = plot.LogTicks{Prec: -1}
+
+	p.Title.Text = fmt.Sprintf("%s expected vs observed %s-mer count", identifier, size)
 
 	p.X.Label.Text = fmt.Sprintf("observed %s-mer count", size)
 	p.Y.Label.Text = fmt.Sprintf("%s-mer score", size)
