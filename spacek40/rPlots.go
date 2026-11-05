@@ -22,19 +22,27 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 	log.Println("PrePlotProcessing begin")
 	outputPath := filepath.Join(sk40.TempDir, "full_logos", bI.Identifier())
 
-	// Get output of space Done previously to get spacek40output #1
-	// "spacek40 --f -dinuc -m=", current_MULTINOMIAL, " ", seqlength_option, "", background_seq_file, signal_seq_file, current_SEED, current_CUTOFF
-
-	// Get spacek40 -c cmd #2
-	// "spacek40 -s -c", seqlength_option, background_seq_file, signal_seq_file, "10 10 5"
-
-	const (
-		sk40COut  = ".sk40SCOut"
-		dinucGOut = ".dinucGrepOut"
-		kmerCount = ".kmercount_outfile"
-	)
-
 	out, err := runSpacek40Cmd([]string{
+		"--f",
+		"-dinuc",
+		"-m=" + strconv.Itoa(bI.Mul),
+		"-" + bI.KmerStrSize() + "N",
+		"-outname=" + outputPath + ".svg",
+		bI.BakFile(),
+		bI.SigFile(),
+		bI.Seed,
+		"500",
+	}, sk40.TempDir)
+	if err != nil {
+		return err
+	}
+
+	err = sk40.recordOutput(out, outputPath+sk40OutDinuc)
+	if err != nil {
+		return err
+	}
+
+	out, err = runSpacek40Cmd([]string{
 		"-s",
 		"-c",
 		"-" + bI.KmerStrSize() + "N",
@@ -49,18 +57,15 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		return err
 	}
 
-	err = sk40.recordOutput(out, outputPath+sk40COut)
+	err = sk40.recordOutput(out, outputPath+sk40SCOut)
 	if err != nil {
 		return err
 	}
 
-	// Process sk40 output
-	// grep sig | sort -n -k4 | tail -n20 >", kmercount_outfile)
-
 	out, err = runCmd([]string{
 		"grep",
 		"sig",
-		outputPath + sk40COut,
+		outputPath + sk40SCOut,
 		"|",
 		"sort",
 		"-r",
@@ -83,7 +88,7 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 	out, err = runGrepCmd([]string{
 		"-P",
 		"\\tic\\t",
-		sk40.findFileBySuffix(spacek40output),
+		sk40.findFileBySuffix(sk40OutDinuc),
 	}, sk40.TempDir)
 	if err != nil {
 		return err
@@ -93,13 +98,6 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 	if err != nil {
 		return err
 	}
-
-	// Trim PFM Path
-	// shortPfm := sk40.findFileBySuffix("_short.pfm")
-
-	// expected observed six mer
-	// expected observed eight mer
-	// expected observed ten mer
 
 	return nil
 }
@@ -213,7 +211,8 @@ func (sk40 *Client) parseKmerOutput(kmerSize int) ([]float64, []float64, error) 
 	maxCount := math.Pow(4, float64(kmerSize))
 
 	var count float64 = 0
-	for count <= maxCount {
+	for count < maxCount {
+		count++
 		record, err := r.Read()
 		if err != nil {
 			if err == io.EOF {
@@ -222,11 +221,11 @@ func (sk40 *Client) parseKmerOutput(kmerSize int) ([]float64, []float64, error) 
 			return nil, nil, err
 		}
 
-		xR, err := strconv.ParseFloat(record[3], 64)
+		xR, err := strconv.ParseFloat(record[2], 64)
 		if err != nil {
 			continue
 		}
-		yR, err := strconv.ParseFloat(record[4], 64)
+		yR, err := strconv.ParseFloat(record[3], 64)
 		if err != nil {
 			continue
 		}
@@ -237,7 +236,6 @@ func (sk40 *Client) parseKmerOutput(kmerSize int) ([]float64, []float64, error) 
 
 		x = append(x, xR)
 		y = append(y, yR)
-		count++
 	}
 
 	return x, y, nil
@@ -266,7 +264,7 @@ func (sk40 *Client) scatterPlotChart(identifier, size string, x, y []float64) er
 
 	s.Shape = draw.CircleGlyph{}
 	s.GlyphStyle.Color = color.RGBA{R: 0, G: 0, B: 0, A: 255}
-	s.GlyphStyle.Radius = vg.Points(1)
+	s.GlyphStyle.Radius = vg.Points(2)
 
 	p.Add(s)
 

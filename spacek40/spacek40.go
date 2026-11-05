@@ -34,6 +34,10 @@ const (
 	expObsKmerPlot    = ".expObsKmerPlot.png"
 	kmerSpace         = ".kmerSpace"
 	kmerSpaceFiltered = ".kmerSpaceFiltered"
+	sk40OutDinuc      = ".sk40KDOut"
+	sk40SCOut         = ".sk40SCOut"
+	dinucGOut         = ".dinucGrepOut"
+	kmerCount         = ".kmercount_outfile"
 )
 
 type Client struct {
