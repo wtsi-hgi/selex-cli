@@ -163,8 +163,29 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
 		return err
 	}
 
-	for _, f := range sk40.outputFiles {
-		err = sk40.moveFile(f, filepath.Join(sk40.TempDir, "full_logos", filepath.Base(f)), true)
+	//for _, f := range sk40.outputFiles {
+	//	err = sk40.moveFile(f, filepath.Join(sk40.TempDir, "full_logos", filepath.Base(f)), true)
+	//	if err != nil {
+	//		return err
+	//	}
+	//}
+
+	outFile := sk40.findFileBySuffix(strconv.Itoa(kmerSize) + expObsKmerPlot)
+	switch {
+	case sk40.OutputMode == Directory:
+		destFile := filepath.Join(sk40.RootDir, filepath.Base(outFile))
+		err = sk40.moveFile(outFile, destFile, true)
+		if err != nil {
+			return err
+		}
+	case sk40.OutputMode == Php:
+		kSize := strconv.Itoa(kmerSize)
+		destFile := filepath.Join(sk40.RootDir, "thum", kSize, bI.Identifier()+"_"+kSize+"_s.png")
+		err = sk40.moveFile(outFile, destFile, true)
+		if err != nil {
+			return err
+		}
+		err = sk40.copyFile(destFile, filepath.Join(sk40.RootDir, "png", kSize, bI.Identifier()+"_"+kSize+".png"))
 		if err != nil {
 			return err
 		}
@@ -222,8 +243,8 @@ func (sk40 *Client) scatterPlotChart(identifier, size string, x, y []float64) er
 	p.X.Scale = plot.LogScale{}
 	p.X.Tick.Marker = plot.LogTicks{Prec: -1}
 
-	p.X.Label.Text = fmt.Sprintf("observed %d-mer count", 6)
-	p.Y.Label.Text = fmt.Sprintf("%d-mer score", 6)
+	p.X.Label.Text = fmt.Sprintf("observed %s-mer count", size)
+	p.Y.Label.Text = fmt.Sprintf("%s-mer score", size)
 
 	xys := make(plotter.XYs, len(x))
 	for i := range len(x) {
@@ -242,7 +263,7 @@ func (sk40 *Client) scatterPlotChart(identifier, size string, x, y []float64) er
 
 	p.Add(s)
 
-	outputPath := filepath.Join(sk40.TempDir, identifier+"."+size+"."+expObsKmerPlot)
+	outputPath := filepath.Join(sk40.TempDir, identifier+"."+size+expObsKmerPlot)
 
 	err = p.Save(500, 500, outputPath)
 	if err != nil {
