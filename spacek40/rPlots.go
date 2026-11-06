@@ -8,10 +8,13 @@ import (
 	"log"
 	"math"
 	"os"
+	"path"
 	"path/filepath"
 	"selex-cli/batch"
 	"strconv"
 
+	"github.com/beevik/etree"
+	"github.com/dgryski/go-onlinestats"
 	"gonum.org/v1/plot"
 	"gonum.org/v1/plot/plotter"
 	"gonum.org/v1/plot/vg"
@@ -162,12 +165,10 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
 		return err
 	}
 
-	//for _, f := range sk40.outputFiles {
-	//	err = sk40.moveFile(f, filepath.Join(sk40.TempDir, "full_logos", filepath.Base(f)), true)
-	//	if err != nil {
-	//		return err
-	//	}
-	//}
+	corText := "NA"
+	if res := spearmanTest(x, y); res != nil {
+		corText = strconv.FormatFloat(res.Rho, 'E', -1, 64)
+	}
 
 	outFile := sk40.findFileBySuffix(strconv.Itoa(kmerSize) + expObsKmerPlot)
 	switch {
@@ -179,15 +180,34 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
 		}
 	case sk40.OutputMode == Php:
 		kSize := strconv.Itoa(kmerSize)
-		destFile := filepath.Join(sk40.RootDir, "thum", kSize, bI.Identifier()+"_"+kSize+"_s.png")
-		err = sk40.moveFile(outFile, destFile, true)
+		thumbPath := filepath.Join(sk40.RootDir, "thum", kSize, bI.Identifier()+"_"+kSize+"_s.svg")
+
+		graphPath := filepath.Join("png", kSize, bI.Identifier()+"_"+kSize+".png")
+		err = sk40.moveFile(outFile, filepath.Join(sk40.RootDir, graphPath), true)
 		if err != nil {
 			return err
 		}
-		err = sk40.copyFile(destFile, filepath.Join(sk40.RootDir, "png", kSize, bI.Identifier()+"_"+kSize+".png"))
+
+		rootElem := etree.NewElement("svg")
+		rootElem.CreateAttr("xmlns", "http://www.w3.org/2000/svg")
+		svg := etree.NewDocumentWithRoot(rootElem)
+		img := etree.NewElement("image")
+		img.CreateAttr("width", "100%")
+		img.CreateAttr("height", "100%")
+		img.CreateAttr("href", path.Join("/php", "data", graphPath))
+		txt := etree.NewElement("text")
+		txt.CreateAttr("dx", "20%")
+		txt.CreateAttr("dy", "100%")
+		txt.CreateAttr("style", "font-size:40vw")
+		txt.SetText(corText)
+		svg.Root().AddChild(img)
+		svg.Root().AddChild(txt)
+
+		err = svg.WriteToFile(thumbPath)
 		if err != nil {
 			return err
 		}
+
 	}
 
 	return nil
@@ -278,4 +298,41 @@ func (sk40 *Client) scatterPlotChart(identifier, size string, x, y []float64) er
 	sk40.outputFiles = append(sk40.outputFiles, outputPath)
 
 	return nil
+}
+
+type spearmanResult struct {
+	Rho    float64
+	PValue float64
+}
+
+// spearmanTest mirrors R's
+// tryCatch(cor.test(x, exp(yLog), method = "spearman"), error = function(e) NULL).
+// It returns nil wherever R would error. The p-value is two-sided and uses the
+// t-distribution approximation (R uses an exact p only for small n without ties).
+func spearmanTest(x, yLog []float64) *spearmanResult {
+	if len(x) != len(yLog) {
+		return nil // R: 'x' and 'y' must have the same length
+	}
+	// R drops incomplete pairs.
+	xs := make([]float64, 0, len(x))
+	ys := make([]float64, 0, len(x))
+	for i := range x {
+		y := math.Exp(yLog[i])
+		if math.IsNaN(x[i]) || math.IsNaN(y) {
+			continue
+		}
+		xs = append(xs, x[i])
+		ys = append(ys, y)
+	}
+	if len(xs) < 3 {
+		return nil // R: not enough finite observations
+	}
+	rho, p := onlinestats.Spearman(xs, ys)
+	if math.IsNaN(rho) {
+		return nil // e.g. a constant vector
+	}
+	if math.Abs(rho) >= 1 {
+		p = 0 // onlinestats leaves p unset for a perfect correlation
+	}
+	return &spearmanResult{Rho: rho, PValue: p}
 }
