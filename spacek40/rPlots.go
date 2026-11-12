@@ -16,6 +16,7 @@ import (
 	"github.com/beevik/etree"
 	"github.com/dgryski/go-onlinestats"
 	"gonum.org/v1/plot"
+	"gonum.org/v1/plot/palette/moreland"
 	"gonum.org/v1/plot/plotter"
 	"gonum.org/v1/plot/vg"
 	"gonum.org/v1/plot/vg/draw"
@@ -71,7 +72,6 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		outputPath + sk40SCOut,
 		"|",
 		"sort",
-		"-r",
 		"-n",
 		"-k4",
 		"|",
@@ -165,10 +165,15 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
 		return err
 	}
 
-	corText := "NA"
-	if res := spearmanTest(x, y); res != nil {
-		corText = strconv.FormatFloat(res.Rho, 'E', -1, 64)
+	var yExp []float64
+	for _, yVal := range y {
+		yExp = append(yExp, math.Exp(yVal))
 	}
+
+	corText := "NA"
+	rho, p := onlinestats.Spearman(x, yExp)
+	fmt.Println("Rho:", rho, "P:", p, "CorText:", corText)
+	corText = strconv.FormatFloat(rho, 'E', -1, 64)
 
 	outFile := sk40.findFileBySuffix(strconv.Itoa(kmerSize) + expObsKmerPlot)
 	switch {
@@ -199,7 +204,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
 		txt.CreateAttr("dx", "20%")
 		txt.CreateAttr("dy", "100%")
 		txt.CreateAttr("style", "font-size:40vw")
-		txt.SetText(corText)
+		//txt.SetText(corText)
 		svg.Root().AddChild(img)
 		svg.Root().AddChild(txt)
 
@@ -300,39 +305,104 @@ func (sk40 *Client) scatterPlotChart(identifier, size string, x, y []float64) er
 	return nil
 }
 
-type spearmanResult struct {
-	Rho    float64
-	PValue float64
-}
+type grid [][]float64
 
-// spearmanTest mirrors R's
-// tryCatch(cor.test(x, exp(yLog), method = "spearman"), error = function(e) NULL).
-// It returns nil wherever R would error. The p-value is two-sided and uses the
-// t-distribution approximation (R uses an exact p only for small n without ties).
-func spearmanTest(x, yLog []float64) *spearmanResult {
-	if len(x) != len(yLog) {
-		return nil // R: 'x' and 'y' must have the same length
+func (g grid) Dims() (c, r int)   { return len(g[0]), len(g) }
+func (g grid) Z(c, r int) float64 { return g[r][c] }
+func (g grid) X(c int) float64    { return float64(c) }
+func (g grid) Y(r int) float64    { return float64(r) }
+
+func (sk40 *Client) KmerHeatmap(bI *batch.BInfo) error {
+	infile := sk40.findFileBySuffix(kmerCount)
+
+	f, err := os.Open(infile)
+	if err != nil {
+		return nil
 	}
-	// R drops incomplete pairs.
-	xs := make([]float64, 0, len(x))
-	ys := make([]float64, 0, len(x))
-	for i := range x {
-		y := math.Exp(yLog[i])
-		if math.IsNaN(x[i]) || math.IsNaN(y) {
+	defer f.Close()
+	r := csv.NewReader(f)
+	r.Comma = '\t'
+	r.FieldsPerRecord = -1
+
+	cmap := moreland.SmoothGreenRed() // continuous colour map
+	cmap.SetMin(0)
+	var maxVal float64
+
+	var matrix grid
+	for {
+		record, err := r.Read()
+		if err != nil {
+			if err == io.EOF {
+				break
+			}
+			return err
+		}
+
+		width := len(record)
+		var row []float64
+		var rMax float64
+		for j := 6; j < width-1; j++ {
+			v, err := strconv.ParseFloat(record[j], 64)
+			if err != nil {
+				return err
+			}
+			maxVal = max(maxVal, v)
+			rMax = max(rMax, v)
+			row = append(row, v)
+		}
+
+		for i, rVal := range row {
+			switch {
+			case rMax/2 >= rVal:
+				row[i] = 1
+			case rMax/2 < rVal:
+				row[i] = 0
+			}
+		}
+
+		if len(row) == 0 {
 			continue
 		}
-		xs = append(xs, x[i])
-		ys = append(ys, y)
+		if len(matrix) > 0 && len(row) != len(matrix[0]) {
+			return fmt.Errorf("row %d has %d values, expected %d", len(matrix), len(row), len(matrix[0]))
+		}
+
+		matrix = append(matrix, row)
 	}
-	if len(xs) < 3 {
-		return nil // R: not enough finite observations
+
+	cmap.SetMax(maxVal + 1)
+
+	p := plot.New()
+
+	hm := plotter.NewHeatMap(matrix, cmap.Palette(2))
+	p.Add(hm)
+
+	plotDir := filepath.Join(sk40.TempDir, bI.Identifier()+".png")
+	err = p.Save(1000, 1000, plotDir)
+	if err != nil {
+		return err
 	}
-	rho, p := onlinestats.Spearman(xs, ys)
-	if math.IsNaN(rho) {
-		return nil // e.g. a constant vector
+
+	var destDir string
+	switch sk40.OutputMode {
+	case Directory:
+		destDir = filepath.Join(sk40.RootDir, bI.Identifier()+".10mer_spacing.png")
+	case Php:
+		destDir = filepath.Join(sk40.RootDir, "png", "10merspace", bI.Identifier()+".10mer_spacing.png")
 	}
-	if math.Abs(rho) >= 1 {
-		p = 0 // onlinestats leaves p unset for a perfect correlation
+	err = sk40.moveFile(plotDir, destDir, true)
+	if err != nil {
+		return err
 	}
-	return &spearmanResult{Rho: rho, PValue: p}
+
+	return nil
+}
+
+func (sk40 *Client) MoveAll() {
+	for _, outputPath := range sk40.outputFiles {
+		err := sk40.moveFile(outputPath, filepath.Join("/home/ubuntu/selex-revenge/full_logos", filepath.Base(outputPath)), true)
+		if err != nil {
+			panic(err)
+		}
+	}
 }
