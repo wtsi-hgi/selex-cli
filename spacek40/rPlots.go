@@ -312,6 +312,10 @@ func (g grid) Z(c, r int) float64 { return g[r][c] }
 func (g grid) X(c int) float64    { return float64(c) }
 func (g grid) Y(r int) float64    { return float64(r) }
 
+type customPalette []color.Color
+
+func (p customPalette) Colors() []color.Color { return p }
+
 func (sk40 *Client) KmerHeatmap(bI *batch.BInfo) error {
 	infile := sk40.findFileBySuffix(kmerCount)
 
@@ -374,7 +378,10 @@ func (sk40 *Client) KmerHeatmap(bI *batch.BInfo) error {
 
 	p := plot.New()
 
-	hm := plotter.NewHeatMap(matrix, cmap.Palette(2))
+	hm := plotter.NewHeatMap(matrix, customPalette{
+		color.RGBA{R: 0, G: 255, B: 0, A: 255},
+		color.RGBA{R: 255, G: 0, B: 0, A: 255},
+	})
 	p.Add(hm)
 
 	plotDir := filepath.Join(sk40.TempDir, bI.Identifier()+".png")
@@ -389,6 +396,10 @@ func (sk40 *Client) KmerHeatmap(bI *batch.BInfo) error {
 		destDir = filepath.Join(sk40.RootDir, bI.Identifier()+".10mer_spacing.png")
 	case Php:
 		destDir = filepath.Join(sk40.RootDir, "png", "10merspace", bI.Identifier()+".10mer_spacing.png")
+		err = sk40.copyFile(plotDir, filepath.Join(sk40.RootDir, "thum", "10merspace", bI.Identifier()+".10mer_spacing_s.png"))
+		if err != nil {
+			return err
+		}
 	}
 	err = sk40.moveFile(plotDir, destDir, true)
 	if err != nil {
