@@ -41,7 +41,7 @@ func (sk40 *Client) TotalDinucPlotter(bI *batch.BInfo) error {
 
 	p.Add(sc)
 
-	plotDest := filepath.Join(sk40.TempDir, "plot.png")
+	plotDest := filepath.Join(sk40.TempDir, "totalDinucPlot.png")
 	err = p.Save(1000, 1000, plotDest)
 	if err != nil {
 		return err
