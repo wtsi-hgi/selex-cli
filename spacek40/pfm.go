@@ -136,12 +136,12 @@ func (sk40 *Client) pfmHandleOutput() error {
 		shortPfmFileDest = filepath.Join(sk40.RootDir, "pfm", "shortspacek", filepath.Base(shortPfmFile))
 	}
 
-	err := sk40.moveFile(shortPfmLogo, shortPfmLogoDest, true)
+	err := sk40.moveFile(shortPfmLogo, shortPfmLogoDest)
 	if err != nil {
 		return fmt.Errorf("could not move pfm output to output dir: %w", err)
 	}
 
-	err = sk40.moveFile(shortPfmFile, shortPfmFileDest, true)
+	err = sk40.moveFile(shortPfmFile, shortPfmFileDest)
 	if err != nil {
 		return fmt.Errorf("could not move pfm output to output dir: %w", err)
 	}

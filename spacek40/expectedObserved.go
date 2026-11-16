@@ -178,7 +178,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
 	switch {
 	case sk40.OutputMode == Directory:
 		destFile := filepath.Join(sk40.RootDir, filepath.Base(outFile))
-		err = sk40.moveFile(outFile, destFile, true)
+		err = sk40.moveFile(outFile, destFile)
 		if err != nil {
 			return err
 		}
@@ -187,7 +187,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
 		thumbPath := filepath.Join(sk40.RootDir, "thum", kSize, bI.Identifier()+"_"+kSize+"_s.svg")
 
 		graphPath := filepath.Join("png", kSize, bI.Identifier()+"_"+kSize+".png")
-		err = sk40.moveFile(outFile, filepath.Join(sk40.RootDir, graphPath), true)
+		err = sk40.moveFile(outFile, filepath.Join(sk40.RootDir, graphPath))
 		if err != nil {
 			return err
 		}

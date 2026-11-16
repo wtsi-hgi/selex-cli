@@ -38,6 +38,8 @@ const (
 	sk40SCOut         = ".sk40SCOut"
 	dinucGOut         = ".dinucGrepOut"
 	kmerCount         = ".kmercount_outfile"
+	kmerHeatmapPlot   = ".10mer_spacing.png"
+	kmerHeatmapThumb  = ".10mer_spacing_s.png"
 )
 
 type Client struct {
@@ -152,27 +154,27 @@ func (sk40 *Client) fullLogosHandleOutput(bI *batch.BInfo) error {
 		sk40Output = filepath.Join(sk40.RootDir, "text", "spacek_log", filepath.Base(sk40.findFileBySuffix(spacek40output)))
 	}
 
-	err = sk40.moveFile(oneHitLogo, oneHitLogoDest, true)
+	err = sk40.moveFile(oneHitLogo, oneHitLogoDest)
 	if err != nil {
 		return fmt.Errorf("could not move one_hit logos: %w", err)
 	}
 
-	err = sk40.moveFile(dinucFile, dinucFileDest, true)
+	err = sk40.moveFile(dinucFile, dinucFileDest)
 	if err != nil {
 		return fmt.Errorf("could not move dinuc_dep logos: %w", err)
 	}
 
-	err = sk40.moveFile(logoFile, logoFileDest, true)
+	err = sk40.moveFile(logoFile, logoFileDest)
 	if err != nil {
 		return fmt.Errorf("could not move logos logos: %w", err)
 	}
 
-	err = sk40.moveFile(sk40.findFileBySuffix("_ADM_riverlake_logo.svg"), admRiverLakeDest, true)
+	err = sk40.moveFile(sk40.findFileBySuffix("_ADM_riverlake_logo.svg"), admRiverLakeDest)
 	if err != nil {
 		return fmt.Errorf("could not move ADM_riverlake logos: %w", err)
 	}
 
-	err = sk40.moveFile(sk40.findFileBySuffix(spacek40output), sk40Output, true)
+	err = sk40.moveFile(sk40.findFileBySuffix(spacek40output), sk40Output)
 	if err != nil {
 		return fmt.Errorf("could not move spacek40 output: %w", err)
 	}
@@ -245,7 +247,7 @@ func (sk40 *Client) recordOutput(data, fileAbsPath string) error {
 
 // moveFile moves files from the source to the destination path.
 // Optionally recording the paths into the global output files for later use.
-func (sk40 *Client) moveFile(sourcePath, destPath string, record bool) error {
+func (sk40 *Client) moveFile(sourcePath, destPath string) error {
 	inputFile, err := os.Open(sourcePath)
 	if err != nil {
 		return err
@@ -275,13 +277,11 @@ func (sk40 *Client) moveFile(sourcePath, destPath string, record bool) error {
 		return err
 	}
 
-	if record {
-		idx := slices.Index(sk40.outputFiles, sourcePath)
-		if idx != -1 {
-			sk40.outputFiles = slices.Delete(sk40.outputFiles, idx, idx+1)
-		}
-		sk40.outputFiles = append(sk40.outputFiles, destPath)
+	idx := slices.Index(sk40.outputFiles, sourcePath)
+	if idx != -1 {
+		sk40.outputFiles = slices.Delete(sk40.outputFiles, idx, idx+1)
 	}
+	sk40.outputFiles = append(sk40.outputFiles, destPath)
 	return nil
 }
 

@@ -41,7 +41,7 @@ func (sk40 *Client) KmerSpace(bI *batch.BInfo, overwrite bool) error {
 
 	sk40.outputFiles = append(sk40.outputFiles, outputPath)
 
-	err = sk40.moveFile(outputPath, destPath, true)
+	err = sk40.moveFile(outputPath, destPath)
 	if err != nil {
 		return err
 	}

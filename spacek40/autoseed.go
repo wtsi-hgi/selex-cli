@@ -105,7 +105,7 @@ func (sk40 *Client) AutoSeedStep(bI *batch.BInfo, id string) error {
 		return fmt.Errorf("could not write autoseed output svg file: %w", err)
 	}
 
-	err = sk40.moveFile(svgPath, destPath, true)
+	err = sk40.moveFile(svgPath, destPath)
 	if err != nil {
 		return fmt.Errorf("error writing autoseed output svg file: %w", err)
 	}
@@ -181,7 +181,7 @@ func (sk40 *Client) AutoSeedJoin(bI *batch.BInfo, dir string) error {
 		return fmt.Errorf("could not write autoseed output svg file: %w", err)
 	}
 
-	err = sk40.moveFile(svgPath, destPath, true)
+	err = sk40.moveFile(svgPath, destPath)
 	if err != nil {
 		return fmt.Errorf("error writing autoseed output svg file: %w", err)
 	}
@@ -276,7 +276,7 @@ func (sk40 *Client) AutoSeedGenJoin(b *batch.Batch, dir string, batchDir string,
 		return fmt.Errorf("error writing autoseed batch outputs: %w", err)
 	}
 
-	err = sk40.moveFile(outPath, filepath.Join(batchDir, filepath.Base(outPath)), true)
+	err = sk40.moveFile(outPath, filepath.Join(batchDir, filepath.Base(outPath)))
 	if err != nil {
 		return fmt.Errorf("error writing autoseed batch file: %w", err)
 	}
