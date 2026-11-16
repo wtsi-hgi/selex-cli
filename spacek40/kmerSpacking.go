@@ -2,7 +2,6 @@ package spacek40
 
 import (
 	"encoding/csv"
-	"fmt"
 	"image/color"
 	"io"
 	"os"
@@ -10,9 +9,11 @@ import (
 	"selex-cli/batch"
 	"strconv"
 
+	"golang.org/x/image/font"
 	"gonum.org/v1/plot"
 	"gonum.org/v1/plot/palette/moreland"
 	"gonum.org/v1/plot/plotter"
+	"gonum.org/v1/plot/vg"
 )
 
 type grid [][]float64
@@ -43,6 +44,7 @@ func (sk40 *Client) KmerHeatmap(bI *batch.BInfo) error {
 	var maxVal float64
 
 	var matrix grid
+	var rowLabels []string
 	for {
 		record, err := r.Read()
 		if err != nil {
@@ -51,6 +53,7 @@ func (sk40 *Client) KmerHeatmap(bI *batch.BInfo) error {
 			}
 			return err
 		}
+		rowLabels = append(rowLabels, record[2])
 
 		width := len(record)
 		var row []float64
@@ -74,14 +77,12 @@ func (sk40 *Client) KmerHeatmap(bI *batch.BInfo) error {
 			}
 		}
 
-		if len(row) == 0 {
-			continue
-		}
-		if len(matrix) > 0 && len(row) != len(matrix[0]) {
-			return fmt.Errorf("row %d has %d values, expected %d", len(matrix), len(row), len(matrix[0]))
-		}
-
 		matrix = append(matrix, row)
+	}
+
+	ticks := make([]plot.Tick, len(rowLabels))
+	for i, l := range rowLabels {
+		ticks[i] = plot.Tick{Value: matrix.Y(i), Label: l}
 	}
 
 	cmap.SetMax(maxVal + 1)
@@ -93,8 +94,20 @@ func (sk40 *Client) KmerHeatmap(bI *batch.BInfo) error {
 		color.RGBA{R: 255, G: 0, B: 0, A: 255},
 	})
 	p.Add(hm)
+	thumDir := filepath.Join(sk40.TempDir, bI.Identifier()+".10mer_spacing_s.png")
+	err = p.Save(1000, 1000, thumDir)
+	if err != nil {
+		return err
+	}
 
-	plotDir := filepath.Join(sk40.TempDir, bI.Identifier()+".png")
+	p.Y.Tick.Marker = plot.ConstantTicks(ticks)
+	p.Y.Tick.Length = 0
+	p.Y.LineStyle.Width = 0
+	p.Y.Tick.Label.Font.Size = vg.Points(25)
+	p.Y.Tick.Label.Font.Weight = font.WeightBold
+	p.Y.Padding = 0
+
+	plotDir := filepath.Join(sk40.TempDir, bI.Identifier()+".10mer_spacing.png")
 	err = p.Save(1000, 1000, plotDir)
 	if err != nil {
 		return err
@@ -103,10 +116,10 @@ func (sk40 *Client) KmerHeatmap(bI *batch.BInfo) error {
 	var destDir string
 	switch sk40.OutputMode {
 	case Directory:
-		destDir = filepath.Join(sk40.RootDir, bI.Identifier()+".10mer_spacing.png")
+		destDir = filepath.Join(sk40.RootDir, filepath.Base(plotDir))
 	case Php:
-		destDir = filepath.Join(sk40.RootDir, "png", "10merspace", bI.Identifier()+".10mer_spacing.png")
-		err = sk40.copyFile(plotDir, filepath.Join(sk40.RootDir, "thum", "10merspace", bI.Identifier()+".10mer_spacing_s.png"))
+		destDir = filepath.Join(sk40.RootDir, "png", "10merspace", filepath.Base(plotDir))
+		err = sk40.moveFile(thumDir, filepath.Join(sk40.RootDir, "thum", "10merspace", filepath.Base(thumDir)), true)
 		if err != nil {
 			return err
 		}
