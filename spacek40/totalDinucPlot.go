@@ -10,6 +10,7 @@ import (
 	"selex-cli/batch"
 	"strconv"
 
+	"github.com/pickeringtech/go-collections/stats"
 	"gonum.org/v1/plot"
 	"gonum.org/v1/plot/plotter"
 	"gonum.org/v1/plot/vg"
@@ -24,11 +25,25 @@ func (sk40 *Client) TotalDinucPlotter(bI *batch.BInfo) error {
 
 	p := plot.New()
 
+	fit, _ := stats.LinearRegression(x, y)
+
 	xys := make(plotter.XYs, len(x))
+	xysLine := make(plotter.XYs, 2)
+	var minX float64 = 100000
+	var maxX float64 = 0
 	for i := range len(x) {
 		xys[i].X = x[i]
 		xys[i].Y = y[i]
+
+		minX = math.Min(minX, x[i])
+		maxX = math.Max(maxX, x[i])
 	}
+
+	xysLine[0].X = minX
+	xysLine[0].Y = fit.Predict(minX)
+
+	xysLine[1].X = maxX
+	xysLine[1].Y = fit.Predict(maxX)
 
 	sc, err := plotter.NewScatter(xys)
 	if err != nil {
@@ -40,6 +55,16 @@ func (sk40 *Client) TotalDinucPlotter(bI *batch.BInfo) error {
 	sc.GlyphStyle.Radius = vg.Points(2)
 
 	p.Add(sc)
+
+	l, err := plotter.NewLine(xysLine)
+	if err != nil {
+		return err
+	}
+
+	l.LineStyle.Width = vg.Points(2)
+	l.LineStyle.Color = color.RGBA{G: 255, A: 255}
+
+	p.Add(l)
 
 	plotDest := filepath.Join(sk40.TempDir, "totalDinucPlot.png")
 	err = p.Save(1000, 1000, plotDest)
