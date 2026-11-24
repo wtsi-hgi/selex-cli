@@ -170,7 +170,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 		return err
 	}
 
-	err = sk40.scatterPlotChart(bI.Identifier(), strconv.Itoa(kmerSize), x, y)
+	err = sk40.expObsScatterPlotChart(bI.Identifier(), strconv.Itoa(kmerSize), jmeme, x, y)
 	if err != nil {
 		return err
 	}
@@ -401,12 +401,16 @@ func (sk40 *Client) parseTpfmJmeme(bI *batch.BInfo) (string, error) {
 	return pfmPath + ".jmeme_em_pfm", nil
 }
 
-func (sk40 *Client) scatterPlotChart(identifier, size string, x, y []float64) error {
+func (sk40 *Client) expObsScatterPlotChart(identifier, size string, jmeme bool, x, y []float64) error {
 	p := plot.New()
 	p.X.Scale = plot.LogScale{}
 	p.X.Tick.Marker = plot.LogTicks{Prec: -1}
 
 	p.Title.Text = fmt.Sprintf("%s expected vs observed %s-mer count", identifier, size)
+
+	if jmeme {
+		p.Title.Text += " jmeme"
+	}
 
 	p.X.Label.Text = fmt.Sprintf("observed %s-mer count", size)
 	p.Y.Label.Text = fmt.Sprintf("%s-mer score", size)
