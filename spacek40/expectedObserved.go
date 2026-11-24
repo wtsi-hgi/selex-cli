@@ -105,7 +105,7 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 	return nil
 }
 
-func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
+func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool) error {
 	var cutoff int
 	switch {
 	case kmerSize == 10:
@@ -115,7 +115,17 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
 	}
 	outPath := filepath.Join(sk40.TempDir, "full_logos", bI.Identifier()+"."+strconv.Itoa(kmerSize))
 
-	shortPfm := sk40.findFileBySuffix(trimmedPfm)
+	var shortPfm string
+	switch {
+	case jmeme:
+		pfm, err := sk40.jmemeEmPfm(bI)
+		if err != nil {
+			return err
+		}
+		shortPfm = pfm
+	case jmeme == false:
+		shortPfm = sk40.findFileBySuffix(trimmedPfm)
+	}
 
 	args := []string{
 		"-" + bI.KmerStrSize() + "N",
@@ -184,10 +194,21 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int) error {
 			return err
 		}
 	case sk40.OutputMode == Php:
-		kSize := strconv.Itoa(kmerSize)
-		thumbPath := filepath.Join(sk40.RootDir, "thum", kSize, bI.Identifier()+"_"+kSize+"_s.svg")
+		var kSizeFolder string
+		var kSizeSuffix string
+		k := strconv.Itoa(kmerSize)
+		switch {
+		case jmeme:
+			kSizeFolder = k + "em"
+			kSizeSuffix = "_em_" + k
+		case jmeme == false:
+			kSizeFolder = k
+			kSizeSuffix = "_" + k
+		}
 
-		graphPath := filepath.Join("png", kSize, bI.Identifier()+"_"+kSize+".png")
+		thumbPath := filepath.Join(sk40.RootDir, "thum", kSizeFolder, bI.Identifier()+kSizeSuffix+"_s.svg")
+
+		graphPath := filepath.Join("png", kSizeFolder, bI.Identifier()+kSizeSuffix+".png")
 		err = sk40.moveFile(outFile, filepath.Join(sk40.RootDir, graphPath))
 		if err != nil {
 			return err
@@ -266,7 +287,7 @@ func (sk40 *Client) parseKmerOutput(kmerSize int) ([]float64, []float64, error) 
 	return x, y, nil
 }
 
-func (sk40 *Client) JmemeEm(bI *batch.BInfo) error {
+func (sk40 *Client) jmemeEmPfm(bI *batch.BInfo) (string, error) {
 	tPfm, err := sk40.parseTpfmJmeme(bI)
 	fmt.Println(tPfm)
 
@@ -281,12 +302,12 @@ func (sk40 *Client) JmemeEm(bI *batch.BInfo) error {
 	}, sk40.TempDir)
 
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	err = sk40.recordOutput(out, tPfm+".pre-meme_em")
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	out, err = runCmd([]string{
@@ -300,17 +321,17 @@ func (sk40 *Client) JmemeEm(bI *batch.BInfo) error {
 		"x",
 	}, sk40.TempDir)
 	if err != nil {
-		return err
+		return "", err
 	}
 
-	fmt.Println(out)
+	pfmPath := tPfm + ".meme_em"
 
-	err = sk40.recordOutput(out, tPfm+".meme_em")
+	err = sk40.recordOutput(out, pfmPath)
 	if err != nil {
-		return err
+		return "", err
 	}
 
-	return nil
+	return pfmPath, nil
 }
 
 func (sk40 *Client) parseTpfmJmeme(bI *batch.BInfo) (string, error) {
