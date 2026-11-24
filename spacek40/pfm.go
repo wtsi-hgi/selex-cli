@@ -20,7 +20,7 @@ func (sk40 *Client) PFM(bI *batch.BInfo) error {
 
 	args := []string{
 		"One.Hit......[ACGTU]",
-		sk40.findFileBySuffix(spacek40output),
+		sk40.FindFileBySuffix(Spacek40output),
 	}
 
 	stdout, err := runGrepCmd(args, sk40.TempDir)
@@ -34,7 +34,7 @@ func (sk40 *Client) PFM(bI *batch.BInfo) error {
 		return err
 	}
 
-	shortPfmPath := basePath + trimmedPfm
+	shortPfmPath := basePath + TrimmedPfm
 	err = sk40.trimPfm(pfmPath, shortPfmPath, bI.Seed)
 	if err != nil {
 		return fmt.Errorf("could not trim pfm file: %w", err)
@@ -122,8 +122,8 @@ func (sk40 *Client) trimPfm(pfmPath, shortPfmPath, seed string) error {
 
 // pfmToPhp moves the pfm files to the Php file structure
 func (sk40 *Client) pfmHandleOutput() error {
-	shortPfmLogo := sk40.findFileBySuffix(trimmedPfmLogo)
-	shortPfmFile := sk40.findFileBySuffix(trimmedPfm)
+	shortPfmLogo := sk40.FindFileBySuffix(TrimmedPfmLogo)
+	shortPfmFile := sk40.FindFileBySuffix(TrimmedPfm)
 
 	var shortPfmLogoDest string
 	var shortPfmFileDest string

@@ -1,8 +1,6 @@
 package cmd
 
 import (
-	"fmt"
-
 	"github.com/spf13/cobra"
 )
 
@@ -23,8 +21,47 @@ var processExpObsCmd = &cobra.Command{
 			return err
 		}
 
-		fmt.Println(info)
-		fmt.Println(sk40Client)
+		sk40Client.AddFile(pExpObsSk40Out)
+
+		err = sk40Client.PFM(info)
+		if err != nil {
+			return err
+		}
+
+		err = sk40Client.PrePlotProcessing(info)
+		if err != nil {
+			return err
+		}
+
+		err = sk40Client.ExpectObservedPlot(info, 6, false)
+		if err != nil {
+			return err
+		}
+
+		err = sk40Client.ExpectObservedPlot(info, 8, false)
+		if err != nil {
+			return err
+		}
+
+		err = sk40Client.ExpectObservedPlot(info, 10, false)
+		if err != nil {
+			return err
+		}
+
+		err = sk40Client.KmerHeatmapPlotter(info)
+		if err != nil {
+			return err
+		}
+
+		err = sk40Client.TotalDinucPlotter(info)
+		if err != nil {
+			return err
+		}
+
+		err = sk40Client.ExpectObservedPlot(info, 10, true)
+		if err != nil {
+			return err
+		}
 
 		return nil
 	},

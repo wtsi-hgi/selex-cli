@@ -27,19 +27,19 @@ const (
 )
 
 const (
-	spacek40output    = ".sk40out"
-	trimmedPfm        = "_short.pfm"
-	trimmedPfmLogo    = trimmedPfm + ".png"
-	autoGenSeedStep   = ".autogenseed"
-	expObsKmerPlot    = ".expObsKmerPlot.png"
-	kmerSpace         = ".kmerSpace"
-	kmerSpaceFiltered = ".kmerSpaceFiltered"
-	sk40OutDinuc      = ".sk40KDOut"
-	sk40SCOut         = ".sk40SCOut"
-	dinucGOut         = ".dinucGrepOut"
-	kmerCount         = ".kmercount_outfile"
-	kmerHeatmapPlot   = ".10mer_spacing.png"
-	kmerHeatmapThumb  = ".10mer_spacing_s.png"
+	Spacek40output    = ".sk40out"
+	TrimmedPfm        = "_short.pfm"
+	TrimmedPfmLogo    = TrimmedPfm + ".png"
+	AutoGenSeedStep   = ".autogenseed"
+	ExpObsKmerPlot    = ".expObsKmerPlot.png"
+	KmerSpace         = ".kmerSpace"
+	KmerSpaceFiltered = ".kmerSpaceFiltered"
+	Sk40OutDinuc      = ".sk40KDOut"
+	Sk40SCOut         = ".sk40SCOut"
+	DinucGOut         = ".dinucGrepOut"
+	KmerCount         = ".kmercount_outfile"
+	KmerHeatmapPlot   = ".10mer_spacing.png"
+	KmerHeatmapThumb  = ".10mer_spacing_s.png"
 )
 
 type Client struct {
@@ -82,7 +82,7 @@ func (sk40 *Client) FullLogosCmd(bI *batch.BInfo, cutoff int) error {
 		return fmt.Errorf("could not run full_logos init cmd: %w", err)
 	}
 
-	stdoutPath := outputPath + spacek40output
+	stdoutPath := outputPath + Spacek40output
 	err = sk40.recordOutput(stdout, stdoutPath)
 	if err != nil {
 		return fmt.Errorf("could not write full_logos output: %w", err)
@@ -102,7 +102,7 @@ func (sk40 *Client) FullLogosCmd(bI *batch.BInfo, cutoff int) error {
 
 // fullLogosHandleOutput moves files to the Php file structure
 func (sk40 *Client) fullLogosHandleOutput(bI *batch.BInfo) error {
-	logoFile := sk40.findFileBySuffix(bI.Identifier() + ".svg")
+	logoFile := sk40.FindFileBySuffix(bI.Identifier() + ".svg")
 
 	destPath := filepath.Join(
 		sk40.TempDir,
@@ -145,13 +145,13 @@ func (sk40 *Client) fullLogosHandleOutput(bI *batch.BInfo) error {
 		dinucFileDest = filepath.Join(sk40.RootDir, filepath.Base(dinucFile))
 		logoFileDest = filepath.Join(sk40.RootDir, bI.Identifier()+".svg")
 		admRiverLakeDest = filepath.Join(sk40.RootDir, bI.Identifier()+"_ADM_riverlake_logo.svg")
-		sk40Output = filepath.Join(sk40.RootDir, filepath.Base(sk40.findFileBySuffix(spacek40output)))
+		sk40Output = filepath.Join(sk40.RootDir, filepath.Base(sk40.FindFileBySuffix(Spacek40output)))
 	case Php:
 		oneHitLogoDest = filepath.Join(sk40.RootDir, "png", "onehit", filepath.Base(oneHitLogo))
 		dinucFileDest = filepath.Join(sk40.RootDir, "thum", "dinucdep_sub", filepath.Base(dinucFile))
 		logoFileDest = filepath.Join(sk40.RootDir, "svg", "svg", bI.Identifier()+".svg")
 		admRiverLakeDest = filepath.Join(sk40.RootDir, "png", "ADM_riverlake", bI.Identifier()+"_ADM_riverlake_logo.svg")
-		sk40Output = filepath.Join(sk40.RootDir, "text", "spacek_log", filepath.Base(sk40.findFileBySuffix(spacek40output)))
+		sk40Output = filepath.Join(sk40.RootDir, "text", "spacek_log", filepath.Base(sk40.FindFileBySuffix(Spacek40output)))
 	}
 
 	err = sk40.moveFile(oneHitLogo, oneHitLogoDest)
@@ -169,12 +169,12 @@ func (sk40 *Client) fullLogosHandleOutput(bI *batch.BInfo) error {
 		return fmt.Errorf("could not move logos logos: %w", err)
 	}
 
-	err = sk40.moveFile(sk40.findFileBySuffix("_ADM_riverlake_logo.svg"), admRiverLakeDest)
+	err = sk40.moveFile(sk40.FindFileBySuffix("_ADM_riverlake_logo.svg"), admRiverLakeDest)
 	if err != nil {
 		return fmt.Errorf("could not move ADM_riverlake logos: %w", err)
 	}
 
-	err = sk40.moveFile(sk40.findFileBySuffix(spacek40output), sk40Output)
+	err = sk40.moveFile(sk40.FindFileBySuffix(Spacek40output), sk40Output)
 	if err != nil {
 		return fmt.Errorf("could not move spacek40 output: %w", err)
 	}
@@ -316,8 +316,8 @@ func (sk40 *Client) fullLogosOutputFiles(bI *batch.BInfo) []string {
 	return out
 }
 
-// findFileBySuffix searches for files listed on the sk40.outputFiles record
-func (sk40 *Client) findFileBySuffix(suffix string) string {
+// FindFileBySuffix searches for files listed on the sk40.outputFiles record
+func (sk40 *Client) FindFileBySuffix(suffix string) string {
 	fileIdx := slices.IndexFunc(sk40.outputFiles, func(s string) bool { return strings.HasSuffix(s, suffix) })
 	return sk40.outputFiles[fileIdx]
 }
@@ -480,4 +480,8 @@ func DeleteTmpDir(path string) error {
 	}
 
 	return nil
+}
+
+func (sk40 *Client) AddFile(path string) {
+	sk40.outputFiles = append(sk40.outputFiles, path)
 }

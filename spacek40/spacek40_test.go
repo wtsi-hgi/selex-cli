@@ -130,8 +130,8 @@ func runTestPfm(bI *batch.BInfo, sk40 *Client, testId string) {
 	err := sk40.PFM(bI)
 	So(err, ShouldBeNil)
 
-	pfmFile := bI.Identifier() + trimmedPfm
-	pfmPngfile := bI.Identifier() + trimmedPfmLogo
+	pfmFile := bI.Identifier() + TrimmedPfm
+	pfmPngfile := bI.Identifier() + TrimmedPfmLogo
 	var oMode string
 	switch sk40.OutputMode {
 	case Directory:

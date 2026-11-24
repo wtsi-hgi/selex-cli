@@ -34,6 +34,7 @@ const (
 	selexAutoSeedFork     = "2-selex-cli-autoseed"
 	selexAutoSeedStep     = "4-selex-cli-autoSeedStep"
 	selexAutoSeedJoin     = "5-selex-cli-autoSeedJoin"
+	selexPfmPlots         = "2-selex-cli-pfm"
 )
 
 func initSubCommand(row string, dirMode string, outputDir *string) (*batch.BInfo, *spacek40.Client, error) {

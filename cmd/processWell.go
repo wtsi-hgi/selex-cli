@@ -56,15 +56,8 @@ var processWellCmd = &cobra.Command{
 			return err
 		}
 
-		log.Println("Starting PFM")
-
-		err = sk40Client.PFM(info)
-		if err != nil {
-			return err
-		}
-
-		log.Println("Starting KmerSpace")
-		asCmds, ksCmds, err := generateKsAsCmds(info, pwOutputMode, pwOutputDir, pwId, pwCutoff, pwOverwrite)
+		log.Println("Generate KemerSpace and Autoseed commands")
+		asCmds, ksCmds, pfmCmd, err := generateChildCmds(info, sk40Client, pwOutputMode, pwOutputDir, pwId, pwCutoff, pwOverwrite)
 		if err != nil {
 			return err
 		}
@@ -74,8 +67,12 @@ var processWellCmd = &cobra.Command{
 			return err
 		}
 		defer wrClient.Close()
-
 		wrClient.SetJobRerun(pwOverwrite)
+
+		err = wrClient.Execute(pfmCmd, pwId, selexPfmPlots, nil)
+		if err != nil {
+			return err
+		}
 
 		err = wrClient.Execute(ksCmds, pwId, selexKmerSpace, nil)
 		if err != nil {
@@ -91,12 +88,12 @@ var processWellCmd = &cobra.Command{
 	},
 }
 
-func generateKsAsCmds(info *batch.BInfo, oMode, oDir, id string, cutoff int, overwrite bool) (asCmds, ksCmds []string, err error) {
+func generateChildCmds(info *batch.BInfo, sk40 *spacek40.Client, oMode, oDir, id string, cutoff int, overwrite bool) (asCmds, ksCmds, pfmCmd []string, err error) {
+	i, err := info.Marshal()
+	if err != nil {
+		return nil, nil, nil, err
+	}
 	for _, cyc := range info.CycleIterations() {
-		i, err := info.Marshal()
-		if err != nil {
-			return nil, nil, err
-		}
 
 		c1 := []string{
 			"selex-cli",
@@ -137,6 +134,19 @@ func generateKsAsCmds(info *batch.BInfo, oMode, oDir, id string, cutoff int, ove
 		ksCmds = append(ksCmds, strings.Join(c1, " "))
 		asCmds = append(asCmds, strings.Join(c2, " "))
 	}
+
+	pfmCmd = []string{strings.Join([]string{
+		"selex-cli",
+		"processExpObs",
+		"--row",
+		strconv.Quote(i),
+		"--outputMode",
+		oMode,
+		"--outputDir",
+		strconv.Quote(oDir),
+		"--sk40Out",
+		sk40.FindFileBySuffix(spacek40.Spacek40output),
+	}, " ")}
 
 	return
 }
