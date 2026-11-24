@@ -11,6 +11,7 @@ import (
 	"path"
 	"path/filepath"
 	"selex-cli/batch"
+	"slices"
 	"strconv"
 
 	"github.com/beevik/etree"
@@ -263,6 +264,120 @@ func (sk40 *Client) parseKmerOutput(kmerSize int) ([]float64, []float64, error) 
 	}
 
 	return x, y, nil
+}
+
+func (sk40 *Client) JmemeEm(bI *batch.BInfo) error {
+	tPfm, err := sk40.parseTpfmJmeme(bI)
+	fmt.Println(tPfm)
+
+	out, err := runCmd([]string{
+		"jmeme_em",
+		bI.SigFile(),
+		tPfm,
+		"0.5",
+		"0.0003",
+		"--prior",
+		"dirichlet",
+	}, sk40.TempDir)
+
+	if err != nil {
+		return err
+	}
+
+	err = sk40.recordOutput(out, tPfm+".pre-meme_em")
+	if err != nil {
+		return err
+	}
+
+	out, err = runCmd([]string{
+		"grep",
+		"-A5",
+		"meme_em",
+		tPfm + ".pre-meme_em",
+		"|",
+		"grep",
+		"-v",
+		"x",
+	}, sk40.TempDir)
+	if err != nil {
+		return err
+	}
+
+	fmt.Println(out)
+
+	err = sk40.recordOutput(out, tPfm+".meme_em")
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (sk40 *Client) parseTpfmJmeme(bI *batch.BInfo) (string, error) {
+	pfmPath := sk40.findFileBySuffix(trimmedPfm)
+
+	f, err := os.Open(pfmPath)
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
+
+	c := csv.NewReader(f)
+	c.Comma = '\t'
+	c.FieldsPerRecord = -1
+
+	pfmMatrix, err := c.ReadAll()
+	if err != nil {
+		return "", err
+	}
+
+	var resMatrix = make([][]string, len(pfmMatrix))
+
+	for col := range pfmMatrix[0] {
+		var rowSum float64
+		for row := range pfmMatrix {
+			val, err := strconv.ParseFloat(pfmMatrix[row][col], 64)
+			if err != nil {
+				return "", err
+			}
+			if val <= 0 {
+				pfmMatrix[row][col] = "0"
+			}
+			rowSum += val
+		}
+
+		for row := range pfmMatrix {
+			val, err := strconv.ParseFloat(pfmMatrix[row][col], 64)
+			if err != nil {
+				return "", err
+			}
+			val = val / rowSum
+			resMatrix[row] = append(resMatrix[row], strconv.FormatFloat(val, 'f', -1, 64))
+		}
+	}
+
+	resMatrix = slices.Insert(resMatrix, 0, []string{"4x" + strconv.Itoa(len(bI.Seed))})
+
+	for _, row := range resMatrix {
+		fmt.Println(row)
+	}
+
+	f2, err := os.Create(pfmPath + ".jmeme_em_pfm")
+	if err != nil {
+		return "", err
+	}
+	defer f2.Close()
+	c2 := csv.NewWriter(f2)
+	c2.Comma = '\t'
+
+	err = c2.WriteAll(resMatrix)
+	if err != nil {
+		return "", err
+	}
+
+	sk40.outputFiles = append(sk40.outputFiles, pfmPath+".jmeme_em_pfm")
+
+	return pfmPath + ".jmeme_em_pfm", nil
 }
 
 func (sk40 *Client) scatterPlotChart(identifier, size string, x, y []float64) error {
