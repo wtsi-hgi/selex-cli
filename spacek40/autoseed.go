@@ -53,7 +53,8 @@ func (sk40 *Client) AutoSeedStep(bI *batch.BInfo, id string) error {
 	}
 	fullLogosOutput := filepath.Join(sk40.TempDir, id+".svg")
 
-	_, err = runSpacek40Cmd([]string{
+	_, err = runCmd([]string{
+		"spacek40",
 		"--f",
 		"-nocall",
 		"-m=" + multiNomial,
@@ -295,6 +296,7 @@ func (sk40 *Client) autoSeedGeneration(bI *batch.BInfo, minLength, maxLength, se
 	rawLogosInputSvg := filepath.Join(sk40.TempDir, outBaseName+".svg")
 
 	args := []string{
+		"spacek40",
 		"-" + bI.KmerStrSize() + "N",
 		"-longer=" + lengthCutoff,
 		"-outname=" + rawLogosInputSvg,
@@ -305,7 +307,7 @@ func (sk40 *Client) autoSeedGeneration(bI *batch.BInfo, minLength, maxLength, se
 		localMaxCutoff,
 	}
 
-	out, err := runSpacek40Cmd(args, sk40.TempDir)
+	out, err := runCmd(args, sk40.TempDir)
 	if err != nil {
 		return nil, fmt.Errorf("error running cmd 1 autoseed: %w", err)
 	}

@@ -25,6 +25,7 @@ func (sk40 *Client) KmerSpace(bI *batch.BInfo, overwrite bool) error {
 	}
 
 	args := []string{
+		"spacek40",
 		"-" + bI.KmerStrSize() + "N",
 		"-outname=" + outputPath,
 		bI.BakFile(),
@@ -34,7 +35,7 @@ func (sk40 *Client) KmerSpace(bI *batch.BInfo, overwrite bool) error {
 		"50000",
 	}
 
-	_, err := runSpacek40Cmd(args, sk40.TempDir)
+	_, err := runCmd(args, sk40.TempDir)
 	if err != nil {
 		return fmt.Errorf("error running kmerspace command: %w", err)
 	}

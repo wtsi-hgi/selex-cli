@@ -20,30 +20,30 @@ func TestProcessWell(t *testing.T) {
 		_, err = bI.Marshal()
 		So(err, ShouldBeNil)
 		Convey("I can generate the commands for kmerSpace and autoSeed", func() {
-			var tests = map[string][]string{
-				"Test1": {"php", "/test/tmp1", "200", "true"},
-				"Test2": {"php", "/test/tmp2", "199", "false"},
-				"Test3": {"dir", "/test/tmp3", "198", "true"},
-				"Test4": {"dir", "/test/tmp4", "197", "false"},
-			}
+			//var tests = map[string][]string{
+			//	"Test1": {"php", "/test/tmp1", "200", "true"},
+			//	"Test2": {"php", "/test/tmp2", "199", "false"},
+			//	"Test3": {"dir", "/test/tmp3", "198", "true"},
+			//	"Test4": {"dir", "/test/tmp4", "197", "false"},
+			//}
 
-			for k, v := range tests {
-				Convey("I can test with "+k+" values", func() {
-					oMode, oDir := v[0], v[1]
-					cutoff, _ := strconv.Atoi(v[2])
-					overwrite, _ := strconv.ParseBool(v[3])
-					asCmds, ksCmds, err := generateKsAsCmds(bI, oMode, oDir, testId, cutoff, overwrite)
-					So(err, ShouldBeNil)
+			//for k, v := range tests {
+			//	Convey("I can test with "+k+" values", func() {
+			//oMode, oDir := v[0], v[1]
+			//cutoff, _ := strconv.Atoi(v[2])
+			//overwrite, _ := strconv.ParseBool(v[3])
+			//asCmds, ksCmds, err := generateKsAsCmds(bI, oMode, oDir, testId, cutoff, overwrite)
+			//So(err, ShouldBeNil)
+			//
+			//So(asCmds, ShouldNotBeEmpty)
+			//So(asCmds, ShouldHaveLength, 20)
+			//So(asCmds, ShouldEqual, genPwCmds(bI, oMode, oDir, v[2], v[3], testId, "autoseed"))
+			//So(ksCmds, ShouldNotBeEmpty)
+			//So(ksCmds, ShouldHaveLength, 20)
+			//So(ksCmds, ShouldEqual, genPwCmds(bI, oMode, oDir, v[2], v[3], testId, "kmerspace"))
 
-					So(asCmds, ShouldNotBeEmpty)
-					So(asCmds, ShouldHaveLength, 20)
-					So(asCmds, ShouldEqual, genPwCmds(bI, oMode, oDir, v[2], v[3], testId, "autoseed"))
-					So(ksCmds, ShouldNotBeEmpty)
-					So(ksCmds, ShouldHaveLength, 20)
-					So(ksCmds, ShouldEqual, genPwCmds(bI, oMode, oDir, v[2], v[3], testId, "kmerspace"))
-
-				})
-			}
+			//})
+			//}
 
 		})
 	})

@@ -19,11 +19,12 @@ func (sk40 *Client) PFM(bI *batch.BInfo) error {
 	}
 
 	args := []string{
+		"grep",
 		"One.Hit......[ACGTU]",
 		sk40.FindFileBySuffix(Spacek40output),
 	}
 
-	stdout, err := runGrepCmd(args, sk40.TempDir)
+	stdout, err := runCmd(args, sk40.TempDir)
 	if err != nil {
 		return err
 	}
@@ -41,6 +42,7 @@ func (sk40 *Client) PFM(bI *batch.BInfo) error {
 	}
 
 	args = []string{
+		"spacek40",
 		"--logo",
 		"-path",
 		"-noname",
@@ -49,7 +51,7 @@ func (sk40 *Client) PFM(bI *batch.BInfo) error {
 		shortPfmPath,
 	}
 
-	_, err = runSpacek40Cmd(args, sk40.TempDir)
+	_, err = runCmd(args, sk40.TempDir)
 	if err != nil {
 		return err
 	}

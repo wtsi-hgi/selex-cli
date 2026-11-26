@@ -26,7 +26,8 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 	log.Println("PrePlotProcessing begin")
 	outputPath := filepath.Join(sk40.TempDir, bI.Identifier())
 
-	out, err := runSpacek40Cmd([]string{
+	out, err := runCmd([]string{
+		"spacek40",
 		"--f",
 		"-dinuc",
 		"-m=" + strconv.Itoa(bI.Mul),
@@ -46,7 +47,8 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		return err
 	}
 
-	out, err = runSpacek40Cmd([]string{
+	out, err = runCmd([]string{
+		"spacek40",
 		"-s",
 		"-c",
 		"-" + bI.KmerStrSize() + "N",
@@ -88,9 +90,10 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		return err
 	}
 
-	out, err = runGrepCmd([]string{
+	out, err = runCmd([]string{
+		"grep",
 		"-P",
-		"\\tic\\t",
+		"'\\tic\\t'",
 		sk40.FindFileBySuffix(Sk40OutDinuc),
 	}, sk40.TempDir)
 	if err != nil {
@@ -128,6 +131,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 	}
 
 	args := []string{
+		"spacek40",
 		"-" + bI.KmerStrSize() + "N",
 		"-kmer",
 		//"-nogaps",
@@ -140,7 +144,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 		shortPfm,
 	}
 
-	out, err := runSpacek40Cmd(args, sk40.TempDir)
+	out, err := runCmd(args, sk40.TempDir)
 	if err != nil {
 		return fmt.Errorf("error running kmerSpace command: %w", err)
 	}
@@ -152,7 +156,8 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 		return err
 	}
 
-	out, err = runGrepCmd([]string{
+	out, err = runCmd([]string{
+		"grep",
 		"::",
 		outPath,
 	}, sk40.TempDir)

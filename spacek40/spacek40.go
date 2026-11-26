@@ -65,6 +65,7 @@ func (sk40 *Client) FullLogosCmd(bI *batch.BInfo, cutoff int) error {
 	err := os.MkdirAll(filepath.Dir(outputPath), os.ModePerm)
 
 	args := []string{
+		"spacek40",
 		"--f",
 		"-dinuc",
 		"-nocall",
@@ -77,7 +78,7 @@ func (sk40 *Client) FullLogosCmd(bI *batch.BInfo, cutoff int) error {
 		strconv.Itoa(cutoff),
 	}
 
-	stdout, err := runSpacek40Cmd(args, sk40.TempDir)
+	stdout, err := runCmd(args, sk40.TempDir)
 	if err != nil {
 		return fmt.Errorf("could not run full_logos init cmd: %w", err)
 	}
@@ -182,38 +183,6 @@ func (sk40 *Client) fullLogosHandleOutput(bI *batch.BInfo) error {
 	return nil
 }
 
-// runSpacek40Cmd runs a spacek40 command with the given args
-func runSpacek40Cmd(args []string, cwd string) (string, error) {
-	log.Println("Running: spacek40 " + strings.Join(args, " "))
-
-	cmd := exec.Command("spacek40", args...)
-	cmd.Dir = cwd
-	stdout, err := cmd.Output()
-	if err != nil {
-		return string(stdout), fmt.Errorf(
-			"Error running spacek40 command: %w\nCMD: %s\nSTDOUT: %s",
-			err,
-			"spacek40 "+strings.Join(args, " "),
-			string(stdout),
-		)
-	}
-
-	return string(stdout), nil
-
-}
-
-// runGrepCmd runs a grep command with the given args
-func runGrepCmd(args []string, cwd string) (string, error) {
-	cmd := exec.Command("grep", args...)
-	cmd.Dir = cwd
-	stdout, err := cmd.Output()
-	if err != nil {
-		return string(stdout), fmt.Errorf("error running spacek40 command %w", err)
-	}
-
-	return string(stdout), nil
-}
-
 // runCmd runs a shell command
 func runCmd(cmd_ []string, cwd string) (string, error) {
 	log.Println("Running: " + strings.Join(cmd_, " "))
@@ -222,7 +191,7 @@ func runCmd(cmd_ []string, cwd string) (string, error) {
 	cmd.Dir = cwd
 	stdout, err := cmd.Output()
 	if err != nil {
-		return string(stdout), fmt.Errorf("error running generic command %w", err)
+		return string(stdout), fmt.Errorf("error running %s command %w", cmd_[0], err)
 	}
 
 	return string(stdout), nil
