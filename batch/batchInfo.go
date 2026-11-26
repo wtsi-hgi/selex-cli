@@ -27,6 +27,8 @@ type BInfo struct {
 	Unique          bool
 }
 
+var kmerSizeRegex = regexp.MustCompile(`(\d\d)N`)
+
 func UnmarshalBInfo(data []byte) (*BInfo, error) {
 	info := new(BInfo)
 	err := json.Unmarshal(data, &info)
@@ -69,13 +71,12 @@ func (bI *BInfo) SetSeed(seed string) error {
 }
 
 func (bI *BInfo) KmerSize() (int, error) {
-
-	r, err := regexp.Compile(`(\d\d)N`)
-	if err != nil {
-		return 0, err
+	kStrSlice := kmerSizeRegex.FindStringSubmatch(bI.Barcode)
+	if kStrSlice == nil {
+		return 0, errors.New("invalid kmer: " + bI.Barcode)
 	}
 
-	kLen, err := strconv.Atoi(r.FindStringSubmatch(bI.Barcode)[1])
+	kLen, err := strconv.Atoi(kStrSlice[1])
 	if err != nil {
 		return 0, err
 	}
@@ -127,10 +128,6 @@ func (bI *BInfo) SigUniquePath() string {
 
 func (bI *BInfo) BakUniquePath() string {
 	return bI.bakBasePath() + UniqueFileSuffix
-}
-
-func (b *Batch) Close() {
-	b.file.Close()
 }
 
 func (bI *BInfo) String() string {

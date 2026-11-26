@@ -37,7 +37,7 @@ var processWellCmd = &cobra.Command{
 		log.Println("Checking if files exist...")
 		err = spacek40.VerifyBaseInputFiles(info)
 		if err != nil {
-			return nil
+			return err
 		}
 
 		log.Println("Starting dedup")
@@ -123,7 +123,7 @@ func generateChildCmds(info *batch.BInfo, sk40Output, oMode, oDir, id string, cu
 			"--cycle",
 			cyc,
 			"--id",
-			id,
+			strconv.Quote(id),
 		}
 
 		if overwrite {
@@ -137,7 +137,7 @@ func generateChildCmds(info *batch.BInfo, sk40Output, oMode, oDir, id string, cu
 
 	pfmCmd = []string{strings.Join([]string{
 		"selex-cli",
-		"processExpObs",
+		"processPFM",
 		"--row",
 		strconv.Quote(i),
 		"--outputMode",
@@ -145,7 +145,7 @@ func generateChildCmds(info *batch.BInfo, sk40Output, oMode, oDir, id string, cu
 		"--outputDir",
 		strconv.Quote(oDir),
 		"--sk40Out",
-		sk40Output,
+		strconv.Quote(sk40Output),
 	}, " ")}
 
 	return
@@ -156,7 +156,7 @@ func init() {
 	processWellCmd.Flags().StringVar(&pwRow, "row", "", "")
 	err := processWellCmd.MarkFlagRequired("row")
 	if err != nil {
-		return
+		log.Fatal(err)
 	}
 
 	processWellCmd.Flags().StringVar(&pwOutputMode, "outputMode", "", "")

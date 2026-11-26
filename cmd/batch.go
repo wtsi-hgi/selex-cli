@@ -46,15 +46,19 @@ SELEX_BATCH_DIR: Directory matching the batch directory
 			return err
 		}
 
-		batch, err := parser.Parse(batchName)
+		batchFile, err := parser.Parse(batchName)
 		if err != nil {
 			return err
 		}
+		defer batchFile.Close()
 
 		cmds := []string{}
 
-		for batch.Rows() {
-			info, err := batch.Info()
+		for batchFile.Rows() {
+			if batchFile.Err != nil {
+				return err
+			}
+			info, err := batchFile.Info()
 			if err != nil {
 				return err
 			}

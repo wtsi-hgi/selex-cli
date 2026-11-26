@@ -35,7 +35,7 @@ var processKsCmd = &cobra.Command{
 
 		err = spacek40.VerifyBaseInputFiles(info)
 		if err != nil {
-			return nil
+			return err
 		}
 
 		if info.Unique {
@@ -59,7 +59,7 @@ func init() {
 	processKsCmd.Flags().StringVar(&pksRow, "row", "", "")
 	err := processKsCmd.MarkFlagRequired("row")
 	if err != nil {
-		return
+		log.Fatal(err)
 	}
 
 	processKsCmd.Flags().StringVar(&pksOutputMode, "outputMode", "", "If 0 : dir mode, If 1 : php mode")

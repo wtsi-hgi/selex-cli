@@ -25,7 +25,7 @@ func (sk40 *Client) TotalDinucPlotter(bI *batch.BInfo) error {
 
 	p := plot.New()
 
-	fit, _ := stats.LinearRegression(x, y)
+	fit, fitOk := stats.LinearRegression(x, y)
 
 	xys := make(plotter.XYs, len(x))
 	xysLine := make(plotter.XYs, 2)
@@ -56,15 +56,16 @@ func (sk40 *Client) TotalDinucPlotter(bI *batch.BInfo) error {
 
 	p.Add(sc)
 
-	l, err := plotter.NewLine(xysLine)
-	if err != nil {
-		return err
+	if fitOk {
+		l, err := plotter.NewLine(xysLine)
+		if err != nil {
+			return err
+		}
+		l.LineStyle.Width = vg.Points(2)
+		l.LineStyle.Color = color.RGBA{G: 255, A: 255}
+
+		p.Add(l)
 	}
-
-	l.LineStyle.Width = vg.Points(2)
-	l.LineStyle.Color = color.RGBA{G: 255, A: 255}
-
-	p.Add(l)
 
 	plotDest := filepath.Join(sk40.TempDir, "totalDinucPlot.png")
 	err = p.Save(1000, 1000, plotDest)
@@ -75,7 +76,7 @@ func (sk40 *Client) TotalDinucPlotter(bI *batch.BInfo) error {
 	var dest string
 	switch sk40.OutputMode {
 	case Directory:
-		dest = filepath.Join(sk40.TempDir, "plot.png")
+		dest = filepath.Join(sk40.RootDir, bI.Identifier()+".dinuc.png")
 	case Php:
 		dest = filepath.Join(sk40.RootDir, "png", "dinuc", bI.Identifier()+".dinuc.png")
 		err = sk40.copyFile(plotDest, filepath.Join(sk40.RootDir, "thum", "dinuc", bI.Identifier()+".dinuc_s.png"))

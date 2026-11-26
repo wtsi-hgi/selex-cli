@@ -31,6 +31,9 @@ func (sk40 *Client) KmerHeatmapPlotter(bI *batch.BInfo) error {
 	if err != nil {
 		return err
 	}
+	if len(matrix) == 0 {
+		return nil
+	}
 
 	ticks := make([]plot.Tick, len(rowLabels))
 	for i, l := range rowLabels {

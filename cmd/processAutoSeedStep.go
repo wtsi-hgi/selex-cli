@@ -18,7 +18,12 @@ var processAutoSeedStepCmd = &cobra.Command{
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		val, err := checkEnvVar("SELEX_SEQ_DIR")
-		if err = checkDirExists(val); err != nil {
+		if err != nil {
+			return err
+		}
+
+		err = checkDirExists(val)
+		if err != nil {
 			return err
 		}
 		batch.SequencesDir = val

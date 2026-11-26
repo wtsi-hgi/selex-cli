@@ -7,9 +7,10 @@ require (
 	github.com/beevik/etree v1.7.0
 	github.com/dgryski/go-onlinestats v0.0.0-20170612111826-1c7d19468768
 	github.com/inconshreveable/log15/v3 v3.2.1
-	github.com/montanaflynn/stats v0.14.0
+	github.com/pickeringtech/go-collections v0.1.0
 	github.com/smartystreets/goconvey v1.8.1
 	github.com/spf13/cobra v1.10.2
+	golang.org/x/image v0.44.1-0.20260713201139-315273a91ff5
 	gonum.org/v1/plot v0.17.0
 )
 
@@ -87,7 +88,6 @@ require (
 	github.com/opencontainers/image-spec v1.1.1 // indirect
 	github.com/patrickmn/go-cache v2.1.0+incompatible // indirect
 	github.com/philhofer/fwd v1.2.0 // indirect
-	github.com/pickeringtech/go-collections v0.1.0 // indirect
 	github.com/pkg/sftp v1.13.10 // indirect
 	github.com/power-devops/perfstat v0.0.0-20240221224432-82ca36839d55 // indirect
 	github.com/ricochet2200/go-disk-usage/du v0.0.0-20210707232629-ac9918953285 // indirect
@@ -112,7 +112,6 @@ require (
 	go.opentelemetry.io/otel/trace v1.44.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 	golang.org/x/crypto v0.58.0 // indirect
-	golang.org/x/image v0.44.1-0.20260713201139-315273a91ff5 // indirect
 	golang.org/x/net v0.61.1-0.20261013155913-7e562009b388 // indirect
 	golang.org/x/sys v0.49.0 // indirect
 	golang.org/x/term v0.47.0 // indirect

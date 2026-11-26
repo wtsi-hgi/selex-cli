@@ -68,20 +68,29 @@ func checkEnvVar(env string) (string, error) {
 }
 
 func checkDirExists(dir string) error {
-	if _, err := os.Stat(dir); os.IsNotExist(err) {
-		return err
+	_, err := os.Stat(dir)
+	switch {
+	case errors.Is(err, os.ErrNotExist):
+		return errors.New(dir + " does not exist")
+	case errors.Is(err, os.ErrPermission):
+		return errors.New(dir + " permission denied")
 	}
 	return nil
 }
 
 func parseArgs(dirMode string, outputDir *string, tmpDir string) (*spacek40.Client, error) {
 	val, err := checkEnvVar("SELEX_SEQ_DIR")
-	if err = checkDirExists(val); err != nil {
+	if err != nil {
+		return nil, err
+	}
+
+	err = checkDirExists(val)
+	if err != nil {
 		return nil, err
 	}
 	batch.SequencesDir = val
 
-	log.Println("Setting output mode to:", outputMode)
+	log.Println("Setting output mode to:", dirMode)
 
 	var oMode spacek40.OutMode
 	switch dirMode {

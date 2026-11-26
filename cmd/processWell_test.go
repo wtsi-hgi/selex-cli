@@ -86,7 +86,7 @@ func genPwCmds(bI *batch.BInfo, oMode, oDir, cutoff, overwrite, id, cmdType stri
 		case "autoseed":
 			cmd = append(cmd, []string{
 				"--id",
-				id,
+				strconv.Quote(id),
 			}...)
 		}
 

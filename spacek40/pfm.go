@@ -95,6 +95,9 @@ func (sk40 *Client) trimPfm(pfmPath, shortPfmPath, seed string) error {
 			}
 			return fmt.Errorf("could not read pfm file: %w", err)
 		}
+		if len(record) < 12 || len(record) < len(seed)+12 {
+			return fmt.Errorf("invalid pfm file. Not enough columns for given seed")
+		}
 		record = record[12 : 12+len(seed)]
 
 		for idx, col := range record {
@@ -116,6 +119,9 @@ func (sk40 *Client) trimPfm(pfmPath, shortPfmPath, seed string) error {
 		}
 	}
 	writer.Flush()
+	if writer.Error() != nil {
+		return fmt.Errorf("could not write to pfm file: %w", writer.Error())
+	}
 	if err == io.EOF {
 		return nil
 	}

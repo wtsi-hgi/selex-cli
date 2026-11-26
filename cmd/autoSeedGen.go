@@ -44,10 +44,11 @@ It will then create a new batch file or overwrite the existing one to run the pi
 			return err
 		}
 
-		batch, err := parser.Parse(asBatchName)
+		batchFile, err := parser.Parse(asBatchName)
 		if err != nil {
 			return err
 		}
+		defer batchFile.Close()
 
 		tmpDir, err := sk40Client.CreateTmpDir()
 		if err != nil {
@@ -61,8 +62,8 @@ It will then create a new batch file or overwrite the existing one to run the pi
 
 		var cmds []string
 
-		for batch.Rows() {
-			info, err := batch.Info()
+		for batchFile.Rows() {
+			info, err := batchFile.Info()
 			if err != nil {
 				return err
 			}
@@ -120,6 +121,9 @@ It will then create a new batch file or overwrite the existing one to run the pi
 		err = wrClient.Execute(cmds, asBatchName, selexAutoGenSeedJoin, []string{
 			depGroup(selexAutoGenSeedStep, asBatchName),
 		})
+		if err != nil {
+			return err
+		}
 
 		bCmd := []string{
 			"selex-cli",
@@ -161,7 +165,7 @@ func init() {
 	rootCmd.AddCommand(autoSeedCmd)
 	autoSeedCmd.Flags().StringVar(&asBatchName, "name", "", "The name of the batch file to process without the extension")
 	if err := autoSeedCmd.MarkFlagRequired("name"); err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 
 	autoSeedCmd.Flags().BoolVar(&asOverwrite, "overwrite", false, "Whether the plots and graphs should be overwritten")

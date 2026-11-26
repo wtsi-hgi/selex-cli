@@ -63,6 +63,9 @@ func New(outputMode OutMode, outputDir, tempDir string) (c *Client) {
 func (sk40 *Client) FullLogosCmd(bI *batch.BInfo, cutoff int) (string, error) {
 	outputPath := filepath.Join(sk40.TempDir, "full_logos", bI.Identifier())
 	err := os.MkdirAll(filepath.Dir(outputPath), os.ModePerm)
+	if err != nil {
+		return "", err
+	}
 
 	args := []string{
 		"spacek40",
@@ -189,12 +192,15 @@ func runCmd(cmd_ []string, cwd string) (string, error) {
 
 	cmd := exec.Command("bash", "-c", strings.Join(cmd_, " "))
 	cmd.Dir = cwd
-	stdout, err := cmd.Output()
+	stdout, stderr := &strings.Builder{}, &strings.Builder{}
+	cmd.Stdout = stdout
+	cmd.Stderr = stderr
+	err := cmd.Run()
 	if err != nil {
-		return string(stdout), fmt.Errorf("error running %s command %w", cmd_[0], err)
+		return stdout.String() + "\n" + stderr.String(), fmt.Errorf("error running %s command %w", cmd_[0], err)
 	}
 
-	return string(stdout), nil
+	return stdout.String(), nil
 }
 
 // Writes a file with the given data and path
@@ -311,8 +317,7 @@ func pruneSvg(sourcePath, svgGroup, destPath string, trim bool, cwd string) (str
 
 		minTranslate := 10000.0
 		for _, groupChildren := range elem.ChildElements() {
-			groupChildren.SelectAttrValue("x", "10000")
-			x, err := strconv.ParseFloat(groupChildren.SelectAttrValue("x", "100000"), 32)
+			x, err := strconv.ParseFloat(groupChildren.SelectAttrValue("x", "100000"), 64)
 			if err != nil {
 				return "", err
 			}
@@ -328,6 +333,9 @@ func pruneSvg(sourcePath, svgGroup, destPath string, trim bool, cwd string) (str
 	defer create.Close()
 
 	output, err := svg.WriteToBytes()
+	if err != nil {
+		return "", err
+	}
 	_, err = create.Write(output)
 	if err != nil {
 		return "", err
@@ -352,6 +360,9 @@ func trimWhiteSpaceSvg(path string, cwd string) error {
 		"-trim",
 		pngPath,
 	}, cwd)
+	if err != nil {
+		return err
+	}
 
 	stdout, err := runCmd([]string{
 		"identify",
@@ -360,9 +371,18 @@ func trimWhiteSpaceSvg(path string, cwd string) error {
 		"-Eo",
 		"' [0-9]+x[0-9]+ '",
 	}, cwd)
+	if err != nil {
+		return err
+	}
 
 	height, err := strconv.Atoi(strings.TrimSpace(strings.Split(stdout, "x")[1]))
+	if err != nil {
+		return err
+	}
 	width, err := strconv.Atoi(strings.TrimSpace(strings.Split(stdout, "x")[0]))
+	if err != nil {
+		return err
+	}
 
 	height = int(math.Ceil(float64(height)/100) * 100)
 	width = int(math.Ceil(float64(width)/100) * 100)
@@ -407,7 +427,7 @@ func VerifyBaseInputFiles(bI *batch.BInfo) error {
 		return fmt.Errorf("file %s does not exist", bI.BakPath())
 	}
 	if !fileExists(bI.SigPath()) {
-		return fmt.Errorf("file %s does not exist", bI.SigFile())
+		return fmt.Errorf("file %s does not exist", bI.SigPath())
 	}
 	return nil
 }

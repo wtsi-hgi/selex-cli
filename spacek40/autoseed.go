@@ -2,6 +2,7 @@ package spacek40
 
 import (
 	"encoding/csv"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -78,6 +79,9 @@ func (sk40 *Client) AutoSeedStep(bI *batch.BInfo, id string) error {
 
 	for _, elem := range inputLogosSvgRoot.ChildElements() {
 		if elem.SelectAttrValue("id", "nil") == "group3" {
+			if len(elem.Child) == 0 {
+				return errors.New("error no group3 on svg output")
+			}
 
 			elem.SelectAttr("transform").Value = "translate(0," + strconv.Itoa(idS*110) + ")"
 			textElem := elem.ChildElements()[len(elem.ChildElements())-1]
@@ -119,13 +123,21 @@ func (sk40 *Client) AutoSeedJoin(bI *batch.BInfo, dir string) error {
 	if err != nil {
 		return err
 	}
+	var err2, err3 error
 	slices.SortFunc(ls, func(a, b string) int {
+		var ai, bi int
 		a, b = filepath.Base(a), filepath.Base(b)
 		a, b = a[:len(a)-4], b[:len(b)-4]
-		ai, _ := strconv.Atoi(a)
-		bi, _ := strconv.Atoi(b)
+		ai, err2 = strconv.Atoi(a)
+		bi, err3 = strconv.Atoi(b)
 		return ai - bi
 	})
+	if err2 != nil {
+		return fmt.Errorf("error converting svg files to ints: %w", err2)
+	}
+	if err3 != nil {
+		return fmt.Errorf("error converting svg files to ints: %w", err3)
+	}
 
 	outputSvg := etree.NewDocument()
 	var outputSvgRoot *etree.Element
@@ -229,6 +241,9 @@ func (sk40 *Client) AutoSeedGenStep(bI *batch.BInfo) (string, error) {
 		return "", err
 	}
 
+	if len(seeds) == 0 {
+		return "", errors.New("could not find a seed for " + bI.Identifier())
+	}
 	err = sk40.recordOutput(bI.Identifier()+":"+seeds[0], filepath.Join(sk40.RootDir, bI.Identifier()+":"+seeds[0]+autoGenSeedStep))
 	if err != nil {
 		return "", err
@@ -241,6 +256,9 @@ func (sk40 *Client) AutoSeedGenStep(bI *batch.BInfo) (string, error) {
 func (sk40 *Client) AutoSeedGenJoin(b *batch.Batch, dir string, batchDir string, overwrite bool) error {
 	seeds := make(map[string]string)
 	ls, err := filepath.Glob(filepath.Join(dir, "*"+autoGenSeedStep))
+	if err != nil {
+		return fmt.Errorf("could not list autoseed steps: %w", err)
+	}
 
 	for _, asOutput := range ls {
 		asOutput = strings.TrimSuffix(asOutput, autoGenSeedStep)
@@ -371,6 +389,9 @@ func (sk40 *Client) autoSeedGeneration(bI *batch.BInfo, minLength, maxLength, se
 			return nil, fmt.Errorf("error reading seed record autoseed: %w", err)
 		}
 
+		if len(record) < seedFields {
+			return nil, errors.New("seed record is too short")
+		}
 		seed := record[seedFields]
 		seed = strings.Replace(seed, "n", "N", -1)
 		seeds = append(seeds, seed)

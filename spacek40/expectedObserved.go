@@ -109,7 +109,7 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 }
 
 func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool) error {
-	var cutoff int
+	var cutoff = 100
 	switch {
 	case kmerSize == 10:
 		cutoff = 100
@@ -134,7 +134,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 		"spacek40",
 		"-" + bI.KmerStrSize() + "N",
 		"-kmer",
-		//"-nogaps",
+		"-nogaps",
 		"-outname=" + outPath + kmerSpace,
 		bI.BakFile(),
 		bI.SigFile(),
@@ -145,9 +145,9 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 	}
 
 	out, err := runCmd(args, sk40.TempDir)
-	if err != nil {
-		return fmt.Errorf("error running kmerSpace command: %w", err)
-	}
+	//if err != nil {
+	//	return fmt.Errorf("error running kmerSpace command: %w", err)
+	//}
 
 	sk40.outputFiles = append(sk40.outputFiles, outPath+kmerSpace)
 
@@ -187,7 +187,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 
 	corText := "NA"
 	rho, p := onlinestats.Spearman(x, yExp)
-	fmt.Println("Rho:", rho, "P:", p, "CorText:", corText)
+	log.Println("Rho:", rho, "P:", p, "CorText:", corText)
 	corText = strconv.FormatFloat(rho, 'E', -1, 64)
 
 	outFile := sk40.findFileBySuffix(strconv.Itoa(kmerSize) + expObsKmerPlot)
@@ -294,7 +294,9 @@ func (sk40 *Client) parseKmerOutput(kmerSize int) ([]float64, []float64, error) 
 
 func (sk40 *Client) jmemeEmPfm(bI *batch.BInfo) (string, error) {
 	tPfm, err := sk40.parseTpfmJmeme(bI)
-	fmt.Println(tPfm)
+	if err != nil {
+		return "", fmt.Errorf("error parsing trimmed pfm: %w", err)
+	}
 
 	out, err := runCmd([]string{
 		"jmeme_em",
@@ -377,7 +379,11 @@ func (sk40 *Client) parseTpfmJmeme(bI *batch.BInfo) (string, error) {
 			if err != nil {
 				return "", err
 			}
-			val = val / rowSum
+			if rowSum == 0 {
+				val = 0
+			} else {
+				val = val / rowSum
+			}
 			resMatrix[row] = append(resMatrix[row], strconv.FormatFloat(val, 'f', -1, 64))
 		}
 	}

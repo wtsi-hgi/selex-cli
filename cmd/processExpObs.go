@@ -4,24 +4,24 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var pExpObsRow string
-var pExpObsOutputMode string
-var pExpObsOutputDir string
-var pExpObsSk40Out string
+var processPFMRow string
+var processPFMOutputMode string
+var processPFMOutputDir string
+var processPFMSk40Out string
 
-// processExpObsCmd represents the processExpObs command
-var processExpObsCmd = &cobra.Command{
-	Use:    "processExpObs",
+// processPFM represents the processExpObs command
+var processPFMCmd = &cobra.Command{
+	Use:    "processPFM",
 	Hidden: true,
 	Short:  "",
 	Long:   ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		info, sk40Client, err := initSubCommand(pExpObsRow, pExpObsOutputMode, &pExpObsOutputDir)
+		info, sk40Client, err := initSubCommand(processPFMRow, processPFMOutputMode, &processPFMOutputDir)
 		if err != nil {
 			return err
 		}
 
-		sk40Client.AddFile(pExpObsSk40Out)
+		sk40Client.AddFile(processPFMSk40Out)
 
 		err = sk40Client.PFM(info)
 		if err != nil {
@@ -33,6 +33,7 @@ var processExpObsCmd = &cobra.Command{
 			return err
 		}
 
+		// TODO: this job does not take an --overwrite flag, so outputs are always regenerated, unlike processKs and processAutoSeed.
 		err = sk40Client.ExpectObservedPlot(info, 6, false)
 		if err != nil {
 			return err
@@ -68,18 +69,18 @@ var processExpObsCmd = &cobra.Command{
 }
 
 func init() {
-	rootCmd.AddCommand(processExpObsCmd)
+	rootCmd.AddCommand(processPFMCmd)
 
-	processExpObsCmd.Flags().StringVar(&pExpObsRow, "row", "", "")
-	err := processExpObsCmd.MarkFlagRequired("row")
+	processPFMCmd.Flags().StringVar(&processPFMRow, "row", "", "")
+	err := processPFMCmd.MarkFlagRequired("row")
 	if err != nil {
 		panic(err)
 	}
 
-	processExpObsCmd.Flags().StringVar(&pExpObsOutputMode, "outputMode", "", "If 0 : dir mode, If 1 : php mode")
-	processExpObsCmd.Flags().StringVar(&pExpObsOutputDir, "outputDir", "", "")
-	processExpObsCmd.Flags().StringVar(&pExpObsSk40Out, "sk40Out", "", "")
-	err = processExpObsCmd.MarkFlagRequired("sk40Out")
+	processPFMCmd.Flags().StringVar(&processPFMOutputMode, "outputMode", "", "If 0 : dir mode, If 1 : php mode")
+	processPFMCmd.Flags().StringVar(&processPFMOutputDir, "outputDir", "", "")
+	processPFMCmd.Flags().StringVar(&processPFMSk40Out, "sk40Out", "", "")
+	err = processPFMCmd.MarkFlagRequired("sk40Out")
 	if err != nil {
 		panic(err)
 	}
