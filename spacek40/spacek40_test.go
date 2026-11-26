@@ -90,7 +90,7 @@ func initSp40Output(t *testing.T, mode OutMode) *Client {
 }
 
 func runTestFullLogos(bI *batch.BInfo, sk40 *Client, testId string) {
-	err := sk40.FullLogosCmd(bI, 200)
+	_, err := sk40.FullLogosCmd(bI, 200)
 	So(err, ShouldBeNil)
 
 	paths := fullLogosTestOutputs(bI, sk40)
@@ -130,8 +130,8 @@ func runTestPfm(bI *batch.BInfo, sk40 *Client, testId string) {
 	err := sk40.PFM(bI)
 	So(err, ShouldBeNil)
 
-	pfmFile := bI.Identifier() + TrimmedPfm
-	pfmPngfile := bI.Identifier() + TrimmedPfmLogo
+	pfmFile := bI.Identifier() + trimmedPfm
+	pfmPngfile := bI.Identifier() + trimmedPfmLogo
 	var oMode string
 	switch sk40.OutputMode {
 	case Directory:

@@ -27,19 +27,19 @@ const (
 )
 
 const (
-	Spacek40output    = ".sk40out"
-	TrimmedPfm        = "_short.pfm"
-	TrimmedPfmLogo    = TrimmedPfm + ".png"
-	AutoGenSeedStep   = ".autogenseed"
-	ExpObsKmerPlot    = ".expObsKmerPlot.png"
-	KmerSpace         = ".kmerSpace"
-	KmerSpaceFiltered = ".kmerSpaceFiltered"
-	Sk40OutDinuc      = ".sk40KDOut"
-	Sk40SCOut         = ".sk40SCOut"
-	DinucGOut         = ".dinucGrepOut"
-	KmerCount         = ".kmercount_outfile"
-	KmerHeatmapPlot   = ".10mer_spacing.png"
-	KmerHeatmapThumb  = ".10mer_spacing_s.png"
+	spacek40output    = ".sk40out"
+	trimmedPfm        = "_short.pfm"
+	trimmedPfmLogo    = trimmedPfm + ".png"
+	autoGenSeedStep   = ".autogenseed"
+	expObsKmerPlot    = ".expObsKmerPlot.png"
+	kmerSpace         = ".kmerSpace"
+	kmerSpaceFiltered = ".kmerSpaceFiltered"
+	sk40OutDinuc      = ".sk40KDOut"
+	sk40SCOut         = ".sk40SCOut"
+	dinucGOut         = ".dinucGrepOut"
+	kmerCount         = ".kmercount_outfile"
+	kmerHeatmapPlot   = ".10mer_spacing.png"
+	kmerHeatmapThumb  = ".10mer_spacing_s.png"
 )
 
 type Client struct {
@@ -60,7 +60,7 @@ func New(outputMode OutMode, outputDir, tempDir string) (c *Client) {
 }
 
 // FullLogosCmd runs the sequence of actions to generate the logos, dinuc cropouts and the main logos output.
-func (sk40 *Client) FullLogosCmd(bI *batch.BInfo, cutoff int) error {
+func (sk40 *Client) FullLogosCmd(bI *batch.BInfo, cutoff int) (string, error) {
 	outputPath := filepath.Join(sk40.TempDir, "full_logos", bI.Identifier())
 	err := os.MkdirAll(filepath.Dir(outputPath), os.ModePerm)
 
@@ -80,13 +80,13 @@ func (sk40 *Client) FullLogosCmd(bI *batch.BInfo, cutoff int) error {
 
 	stdout, err := runCmd(args, sk40.TempDir)
 	if err != nil {
-		return fmt.Errorf("could not run full_logos init cmd: %w", err)
+		return "", fmt.Errorf("could not run full_logos init cmd: %w", err)
 	}
 
-	stdoutPath := outputPath + Spacek40output
+	stdoutPath := outputPath + spacek40output
 	err = sk40.recordOutput(stdout, stdoutPath)
 	if err != nil {
-		return fmt.Errorf("could not write full_logos output: %w", err)
+		return "", fmt.Errorf("could not write full_logos output: %w", err)
 	}
 
 	for _, out := range sk40.fullLogosOutputFiles(bI) {
@@ -95,15 +95,15 @@ func (sk40 *Client) FullLogosCmd(bI *batch.BInfo, cutoff int) error {
 
 	err = sk40.fullLogosHandleOutput(bI)
 	if err != nil {
-		return fmt.Errorf("could not handle full_logos output: %w", err)
+		return "", fmt.Errorf("could not handle full_logos output: %w", err)
 	}
 
-	return nil
+	return sk40.findFileBySuffix(spacek40output), nil
 }
 
 // fullLogosHandleOutput moves files to the Php file structure
 func (sk40 *Client) fullLogosHandleOutput(bI *batch.BInfo) error {
-	logoFile := sk40.FindFileBySuffix(bI.Identifier() + ".svg")
+	logoFile := sk40.findFileBySuffix(bI.Identifier() + ".svg")
 
 	destPath := filepath.Join(
 		sk40.TempDir,
@@ -146,13 +146,13 @@ func (sk40 *Client) fullLogosHandleOutput(bI *batch.BInfo) error {
 		dinucFileDest = filepath.Join(sk40.RootDir, filepath.Base(dinucFile))
 		logoFileDest = filepath.Join(sk40.RootDir, bI.Identifier()+".svg")
 		admRiverLakeDest = filepath.Join(sk40.RootDir, bI.Identifier()+"_ADM_riverlake_logo.svg")
-		sk40Output = filepath.Join(sk40.RootDir, filepath.Base(sk40.FindFileBySuffix(Spacek40output)))
+		sk40Output = filepath.Join(sk40.RootDir, filepath.Base(sk40.findFileBySuffix(spacek40output)))
 	case Php:
 		oneHitLogoDest = filepath.Join(sk40.RootDir, "png", "onehit", filepath.Base(oneHitLogo))
 		dinucFileDest = filepath.Join(sk40.RootDir, "thum", "dinucdep_sub", filepath.Base(dinucFile))
 		logoFileDest = filepath.Join(sk40.RootDir, "svg", "svg", bI.Identifier()+".svg")
 		admRiverLakeDest = filepath.Join(sk40.RootDir, "png", "ADM_riverlake", bI.Identifier()+"_ADM_riverlake_logo.svg")
-		sk40Output = filepath.Join(sk40.RootDir, "text", "spacek_log", filepath.Base(sk40.FindFileBySuffix(Spacek40output)))
+		sk40Output = filepath.Join(sk40.RootDir, "text", "spacek_log", filepath.Base(sk40.findFileBySuffix(spacek40output)))
 	}
 
 	err = sk40.moveFile(oneHitLogo, oneHitLogoDest)
@@ -170,12 +170,12 @@ func (sk40 *Client) fullLogosHandleOutput(bI *batch.BInfo) error {
 		return fmt.Errorf("could not move logos logos: %w", err)
 	}
 
-	err = sk40.moveFile(sk40.FindFileBySuffix("_ADM_riverlake_logo.svg"), admRiverLakeDest)
+	err = sk40.moveFile(sk40.findFileBySuffix("_ADM_riverlake_logo.svg"), admRiverLakeDest)
 	if err != nil {
 		return fmt.Errorf("could not move ADM_riverlake logos: %w", err)
 	}
 
-	err = sk40.moveFile(sk40.FindFileBySuffix(Spacek40output), sk40Output)
+	err = sk40.moveFile(sk40.findFileBySuffix(spacek40output), sk40Output)
 	if err != nil {
 		return fmt.Errorf("could not move spacek40 output: %w", err)
 	}
@@ -285,8 +285,8 @@ func (sk40 *Client) fullLogosOutputFiles(bI *batch.BInfo) []string {
 	return out
 }
 
-// FindFileBySuffix searches for files listed on the sk40.outputFiles record
-func (sk40 *Client) FindFileBySuffix(suffix string) string {
+// findFileBySuffix searches for files listed on the sk40.outputFiles record
+func (sk40 *Client) findFileBySuffix(suffix string) string {
 	fileIdx := slices.IndexFunc(sk40.outputFiles, func(s string) bool { return strings.HasSuffix(s, suffix) })
 	return sk40.outputFiles[fileIdx]
 }

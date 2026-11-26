@@ -42,7 +42,7 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		return err
 	}
 
-	err = sk40.recordOutput(out, outputPath+Sk40OutDinuc)
+	err = sk40.recordOutput(out, outputPath+sk40OutDinuc)
 	if err != nil {
 		return err
 	}
@@ -63,7 +63,7 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		return err
 	}
 
-	err = sk40.recordOutput(out, outputPath+Sk40SCOut)
+	err = sk40.recordOutput(out, outputPath+sk40SCOut)
 	if err != nil {
 		return err
 	}
@@ -71,7 +71,7 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 	out, err = runCmd([]string{
 		"grep",
 		"sig",
-		outputPath + Sk40SCOut,
+		outputPath + sk40SCOut,
 		"|",
 		"sort",
 		"-n",
@@ -85,7 +85,7 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		return err
 	}
 
-	err = sk40.recordOutput(out, outputPath+KmerCount)
+	err = sk40.recordOutput(out, outputPath+kmerCount)
 	if err != nil {
 		return err
 	}
@@ -94,13 +94,13 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		"grep",
 		"-P",
 		"'\\tic\\t'",
-		sk40.FindFileBySuffix(Sk40OutDinuc),
+		sk40.findFileBySuffix(sk40OutDinuc),
 	}, sk40.TempDir)
 	if err != nil {
 		return err
 	}
 
-	err = sk40.recordOutput(out, outputPath+DinucGOut)
+	err = sk40.recordOutput(out, outputPath+dinucGOut)
 	if err != nil {
 		return err
 	}
@@ -127,7 +127,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 		}
 		shortPfm = pfm
 	case jmeme == false:
-		shortPfm = sk40.FindFileBySuffix(TrimmedPfm)
+		shortPfm = sk40.findFileBySuffix(trimmedPfm)
 	}
 
 	args := []string{
@@ -135,7 +135,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 		"-" + bI.KmerStrSize() + "N",
 		"-kmer",
 		//"-nogaps",
-		"-outname=" + outPath + KmerSpace,
+		"-outname=" + outPath + kmerSpace,
 		bI.BakFile(),
 		bI.SigFile(),
 		strconv.Itoa(kmerSize),
@@ -149,7 +149,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 		return fmt.Errorf("error running kmerSpace command: %w", err)
 	}
 
-	sk40.outputFiles = append(sk40.outputFiles, outPath+KmerSpace)
+	sk40.outputFiles = append(sk40.outputFiles, outPath+kmerSpace)
 
 	err = sk40.recordOutput(out, outPath)
 	if err != nil {
@@ -165,7 +165,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 		return err
 	}
 
-	err = sk40.recordOutput(out, outPath+"."+strconv.Itoa(kmerSize)+KmerSpaceFiltered)
+	err = sk40.recordOutput(out, outPath+"."+strconv.Itoa(kmerSize)+kmerSpaceFiltered)
 	if err != nil {
 		return err
 	}
@@ -190,7 +190,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 	fmt.Println("Rho:", rho, "P:", p, "CorText:", corText)
 	corText = strconv.FormatFloat(rho, 'E', -1, 64)
 
-	outFile := sk40.FindFileBySuffix(strconv.Itoa(kmerSize) + ExpObsKmerPlot)
+	outFile := sk40.findFileBySuffix(strconv.Itoa(kmerSize) + expObsKmerPlot)
 	switch {
 	case sk40.OutputMode == Directory:
 		destFile := filepath.Join(sk40.RootDir, filepath.Base(outFile))
@@ -245,7 +245,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 }
 
 func (sk40 *Client) parseKmerOutput(kmerSize int) ([]float64, []float64, error) {
-	outPath := sk40.FindFileBySuffix(strconv.Itoa(kmerSize) + KmerSpaceFiltered)
+	outPath := sk40.findFileBySuffix(strconv.Itoa(kmerSize) + kmerSpaceFiltered)
 	f, err := os.Open(outPath)
 	if err != nil {
 		return nil, nil, err
@@ -340,7 +340,7 @@ func (sk40 *Client) jmemeEmPfm(bI *batch.BInfo) (string, error) {
 }
 
 func (sk40 *Client) parseTpfmJmeme(bI *batch.BInfo) (string, error) {
-	pfmPath := sk40.FindFileBySuffix(TrimmedPfm)
+	pfmPath := sk40.findFileBySuffix(trimmedPfm)
 
 	f, err := os.Open(pfmPath)
 	if err != nil {
@@ -437,7 +437,7 @@ func (sk40 *Client) expObsScatterPlotChart(identifier, size string, jmeme bool, 
 
 	p.Add(s)
 
-	outputPath := filepath.Join(sk40.TempDir, identifier+"."+size+ExpObsKmerPlot)
+	outputPath := filepath.Join(sk40.TempDir, identifier+"."+size+expObsKmerPlot)
 
 	err = p.Save(500, 500, outputPath)
 	if err != nil {

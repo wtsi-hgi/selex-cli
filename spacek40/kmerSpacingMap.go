@@ -45,7 +45,7 @@ func (sk40 *Client) KmerHeatmapPlotter(bI *batch.BInfo) error {
 	})
 	p.Add(hm)
 
-	thumDir := filepath.Join(sk40.TempDir, bI.Identifier()+KmerHeatmapThumb)
+	thumDir := filepath.Join(sk40.TempDir, bI.Identifier()+kmerHeatmapThumb)
 	err = p.Save(1000, 1000, thumDir)
 	if err != nil {
 		return err
@@ -59,7 +59,7 @@ func (sk40 *Client) KmerHeatmapPlotter(bI *batch.BInfo) error {
 	p.Y.Tick.Label.Font.Weight = font.WeightBold
 	p.Y.Padding = 0
 
-	plotDir := filepath.Join(sk40.TempDir, bI.Identifier()+KmerHeatmapPlot)
+	plotDir := filepath.Join(sk40.TempDir, bI.Identifier()+kmerHeatmapPlot)
 	err = p.Save(1000, 1000, plotDir)
 	if err != nil {
 		return err
@@ -76,7 +76,7 @@ func (sk40 *Client) KmerHeatmapPlotter(bI *batch.BInfo) error {
 }
 
 func (sk40 *Client) parseKHCountOutput() (grid, []string, error) {
-	infile := sk40.FindFileBySuffix(KmerCount)
+	infile := sk40.findFileBySuffix(kmerCount)
 
 	f, err := os.Open(infile)
 	if err != nil {
@@ -130,8 +130,8 @@ func (sk40 *Client) parseKHCountOutput() (grid, []string, error) {
 }
 
 func (sk40 *Client) handleKHOutput() error {
-	plotDir := sk40.FindFileBySuffix(KmerHeatmapPlot)
-	thumDir := sk40.FindFileBySuffix(KmerHeatmapThumb)
+	plotDir := sk40.findFileBySuffix(kmerHeatmapPlot)
+	thumDir := sk40.findFileBySuffix(kmerHeatmapThumb)
 
 	var destDir string
 	switch sk40.OutputMode {

@@ -229,7 +229,7 @@ func (sk40 *Client) AutoSeedGenStep(bI *batch.BInfo) (string, error) {
 		return "", err
 	}
 
-	err = sk40.recordOutput(bI.Identifier()+":"+seeds[0], filepath.Join(sk40.RootDir, bI.Identifier()+":"+seeds[0]+AutoGenSeedStep))
+	err = sk40.recordOutput(bI.Identifier()+":"+seeds[0], filepath.Join(sk40.RootDir, bI.Identifier()+":"+seeds[0]+autoGenSeedStep))
 	if err != nil {
 		return "", err
 	}
@@ -240,10 +240,10 @@ func (sk40 *Client) AutoSeedGenStep(bI *batch.BInfo) (string, error) {
 // AutoSeedGenJoin handles the joining of all AutoSeedGen outputs. It will then write the outputs onto the same or new batch file.
 func (sk40 *Client) AutoSeedGenJoin(b *batch.Batch, dir string, batchDir string, overwrite bool) error {
 	seeds := make(map[string]string)
-	ls, err := filepath.Glob(filepath.Join(dir, "*"+AutoGenSeedStep))
+	ls, err := filepath.Glob(filepath.Join(dir, "*"+autoGenSeedStep))
 
 	for _, asOutput := range ls {
-		asOutput = strings.TrimSuffix(asOutput, AutoGenSeedStep)
+		asOutput = strings.TrimSuffix(asOutput, autoGenSeedStep)
 		asOutput = filepath.Base(asOutput)
 		discovered := strings.Split(asOutput, "\n")
 		discovered = strings.Split(discovered[len(discovered)-1], ":")

@@ -51,13 +51,13 @@ var processWellCmd = &cobra.Command{
 
 		log.Println("Starting Full logos cmd")
 
-		err = sk40Client.FullLogosCmd(info, pwCutoff)
+		sk40Output, err := sk40Client.FullLogosCmd(info, pwCutoff)
 		if err != nil {
 			return err
 		}
 
 		log.Println("Generate KemerSpace and Autoseed commands")
-		asCmds, ksCmds, pfmCmd, err := generateChildCmds(info, sk40Client, pwOutputMode, pwOutputDir, pwId, pwCutoff, pwOverwrite)
+		asCmds, ksCmds, pfmCmd, err := generateChildCmds(info, sk40Output, pwOutputMode, pwOutputDir, pwId, pwCutoff, pwOverwrite)
 		if err != nil {
 			return err
 		}
@@ -88,7 +88,7 @@ var processWellCmd = &cobra.Command{
 	},
 }
 
-func generateChildCmds(info *batch.BInfo, sk40 *spacek40.Client, oMode, oDir, id string, cutoff int, overwrite bool) (asCmds, ksCmds, pfmCmd []string, err error) {
+func generateChildCmds(info *batch.BInfo, sk40Output, oMode, oDir, id string, cutoff int, overwrite bool) (asCmds, ksCmds, pfmCmd []string, err error) {
 	i, err := info.Marshal()
 	if err != nil {
 		return nil, nil, nil, err
@@ -145,7 +145,7 @@ func generateChildCmds(info *batch.BInfo, sk40 *spacek40.Client, oMode, oDir, id
 		"--outputDir",
 		strconv.Quote(oDir),
 		"--sk40Out",
-		sk40.FindFileBySuffix(spacek40.Spacek40output),
+		sk40Output,
 	}, " ")}
 
 	return
