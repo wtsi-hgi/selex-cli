@@ -188,7 +188,7 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 	corText := "NA"
 	rho, p := onlinestats.Spearman(x, yExp)
 	log.Println("Rho:", rho, "P:", p, "CorText:", corText)
-	corText = strconv.FormatFloat(rho, 'E', -1, 64)
+	corText = strconv.FormatFloat(rho, 'f', 4, 64)
 
 	outFile := sk40.findFileBySuffix(strconv.Itoa(kmerSize) + expObsKmerPlot)
 	switch {
@@ -227,10 +227,10 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 		img.CreateAttr("height", "100%")
 		img.CreateAttr("href", path.Join("/php", "data", graphPath))
 		txt := etree.NewElement("text")
-		txt.CreateAttr("dx", "20%")
+		txt.CreateAttr("dx", "40%")
 		txt.CreateAttr("dy", "100%")
-		txt.CreateAttr("style", "font-size:40vw")
-		//txt.SetText(corText)
+		txt.CreateAttr("style", "font-size:20vw")
+		txt.SetText(corText)
 		svg.Root().AddChild(img)
 		svg.Root().AddChild(txt)
 
@@ -259,17 +259,26 @@ func (sk40 *Client) parseKmerOutput(kmerSize int) ([]float64, []float64, error) 
 	var x []float64
 	var y []float64
 
-	maxCount := math.Pow(4, float64(kmerSize))
+	if _, err := r.Read(); err != nil {
+		if err == io.EOF {
+			return nil, nil, nil
+		}
+		return nil, nil, err
+	}
 
-	var count float64 = 0
-	for count < maxCount {
-		count++
+	maxRows := int(math.Pow(4, float64(kmerSize)))
+
+	for row := 0; row < maxRows; row++ {
 		record, err := r.Read()
 		if err != nil {
 			if err == io.EOF {
 				break
 			}
 			return nil, nil, err
+		}
+
+		if len(record) < 4 {
+			continue
 		}
 
 		xR, err := strconv.ParseFloat(record[2], 64)
@@ -281,7 +290,11 @@ func (sk40 *Client) parseKmerOutput(kmerSize int) ([]float64, []float64, error) 
 			continue
 		}
 
-		if xR <= 0 || yR <= 0 {
+		if math.IsNaN(xR) || math.IsInf(xR, 0) || math.IsNaN(yR) || math.IsInf(yR, 0) {
+			continue
+		}
+
+		if xR <= 0 {
 			continue
 		}
 
