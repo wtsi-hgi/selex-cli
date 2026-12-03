@@ -35,5 +35,7 @@ jobs:
         uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
       - name: Run Tests
         run: go test `go list ./... | grep -v wr | grep -v cmd`
