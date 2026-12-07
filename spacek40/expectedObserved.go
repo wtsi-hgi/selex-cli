@@ -191,13 +191,10 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 	corText = strconv.FormatFloat(rho, 'f', 4, 64)
 
 	outFile := sk40.findFileBySuffix(strconv.Itoa(kmerSize) + expObsKmerPlot)
+	var destPath string
 	switch {
 	case sk40.OutputMode == Directory:
-		destFile := filepath.Join(sk40.RootDir, filepath.Base(outFile))
-		err = sk40.moveFile(outFile, destFile)
-		if err != nil {
-			return err
-		}
+		destPath = filepath.Join(sk40.RootDir, filepath.Base(outFile))
 	case sk40.OutputMode == Php:
 		var kSizeFolder string
 		var kSizeSuffix string
@@ -211,38 +208,48 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 			kSizeSuffix = "_" + k
 		}
 
+		graphPath := filepath.Join("png", kSizeFolder, bI.Identifier()+kSizeSuffix+".png")
 		thumbPath := filepath.Join(sk40.RootDir, "thum", kSizeFolder, bI.Identifier()+kSizeSuffix+"_s.svg")
 
-		graphPath := filepath.Join("png", kSizeFolder, bI.Identifier()+kSizeSuffix+".png")
-		err = sk40.moveFile(outFile, filepath.Join(sk40.RootDir, graphPath))
+		err = createThumbnailSubtext(corText, path.Join("/php", "data", graphPath), thumbPath)
 		if err != nil {
 			return err
 		}
 
-		rootElem := etree.NewElement("svg")
-		rootElem.CreateAttr("xmlns", "http://www.w3.org/2000/svg")
-		svg := etree.NewDocumentWithRoot(rootElem)
-		img := etree.NewElement("image")
-		img.CreateAttr("width", "100%")
-		img.CreateAttr("height", "100%")
-		img.CreateAttr("href", path.Join("/php", "data", graphPath))
-		txt := etree.NewElement("text")
-		txt.CreateAttr("dx", "40%")
-		txt.CreateAttr("dy", "100%")
-		txt.CreateAttr("style", "font-size:20vw;")
-		txt.CreateAttr("stroke", "white")
-		txt.CreateAttr("stroke-width", "5")
-		txt.CreateAttr("fill", "black")
-		txt.CreateAttr("paint-order", "stroke")
-		txt.SetText(corText)
-		svg.Root().AddChild(img)
-		svg.Root().AddChild(txt)
+		destPath = filepath.Join(sk40.RootDir, graphPath)
+	}
 
-		err = svg.WriteToFile(thumbPath)
-		if err != nil {
-			return err
-		}
+	err = sk40.moveFile(outFile, destPath)
+	if err != nil {
+		return err
+	}
 
+	return nil
+}
+
+func createThumbnailSubtext(subtext, graphPath, thumbPath string) error {
+	rootElem := etree.NewElement("svg")
+	rootElem.CreateAttr("xmlns", "http://www.w3.org/2000/svg")
+	svg := etree.NewDocumentWithRoot(rootElem)
+	img := etree.NewElement("image")
+	img.CreateAttr("width", "100%")
+	img.CreateAttr("height", "100%")
+	img.CreateAttr("href", graphPath)
+	txt := etree.NewElement("text")
+	txt.CreateAttr("dx", "35%")
+	txt.CreateAttr("dy", "100%")
+	txt.CreateAttr("style", "font-size:20vw;")
+	txt.CreateAttr("stroke", "white")
+	txt.CreateAttr("stroke-width", "5")
+	txt.CreateAttr("fill", "black")
+	txt.CreateAttr("paint-order", "stroke")
+	txt.SetText(subtext)
+	svg.Root().AddChild(img)
+	svg.Root().AddChild(txt)
+
+	err := svg.WriteToFile(thumbPath)
+	if err != nil {
+		return err
 	}
 
 	return nil

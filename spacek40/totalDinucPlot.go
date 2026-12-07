@@ -4,12 +4,15 @@ import (
 	"encoding/csv"
 	"image/color"
 	"io"
+	"log"
 	"math"
 	"os"
+	"path"
 	"path/filepath"
 	"selex-cli/batch"
 	"strconv"
 
+	"github.com/dgryski/go-onlinestats"
 	"github.com/pickeringtech/go-collections/stats"
 	"gonum.org/v1/plot"
 	"gonum.org/v1/plot/plotter"
@@ -67,19 +70,26 @@ func (sk40 *Client) TotalDinucPlotter(bI *batch.BInfo) error {
 		p.Add(l)
 	}
 
-	plotDest := filepath.Join(sk40.TempDir, "totalDinucPlot.png")
+	plotDest := filepath.Join(sk40.TempDir, "totalDinucPlot.svg")
 	err = p.Save(1000, 1000, plotDest)
 	if err != nil {
 		return err
 	}
+
+	corText := "NA"
+	rho, pVal := onlinestats.Spearman(x, y)
+	log.Println("Rho:", rho, "P:", pVal, "CorText:", corText)
+	corText = strconv.FormatFloat(rho, 'f', 4, 64)
 
 	var dest string
 	switch sk40.OutputMode {
 	case Directory:
 		dest = filepath.Join(sk40.RootDir, bI.Identifier()+".dinuc.png")
 	case Php:
-		dest = filepath.Join(sk40.RootDir, "png", "dinuc", bI.Identifier()+".dinuc.png")
-		err = sk40.copyFile(plotDest, filepath.Join(sk40.RootDir, "thum", "dinuc", bI.Identifier()+".dinuc_s.png"))
+		dest = filepath.Join(sk40.RootDir, "png", "dinuc", bI.Identifier()+".dinuc.svg")
+		thumbPath := filepath.Join(sk40.RootDir, "thum", "dinuc", bI.Identifier()+".dinuc_s.svg")
+
+		err = createThumbnailSubtext(corText, path.Join("/php", "data", "png", "dinuc", filepath.Base(dest)), thumbPath)
 		if err != nil {
 			return err
 		}
