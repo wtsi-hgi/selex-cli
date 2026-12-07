@@ -37,7 +37,7 @@ var processWellCmd = &cobra.Command{
 		log.Println("Checking if files exist...")
 		err = spacek40.VerifyBaseInputFiles(info)
 		if err != nil {
-			return err
+			return nil
 		}
 
 		log.Println("Starting dedup")

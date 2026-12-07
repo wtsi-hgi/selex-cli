@@ -41,7 +41,7 @@ var processAsCmd = &cobra.Command{
 
 		err = spacek40.VerifyBaseInputFiles(info)
 		if err != nil {
-			return err
+			return nil
 		}
 
 		if info.Unique {

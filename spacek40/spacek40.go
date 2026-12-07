@@ -422,6 +422,7 @@ func baseName(path string) string {
 	return filepath.Base(path[:pos])
 }
 
+// VerifyBaseInputFiles checks weather the Background and Signal files for a given row exist
 func VerifyBaseInputFiles(bI *batch.BInfo) error {
 	if !fileExists(bI.BakPath()) {
 		return fmt.Errorf("file %s does not exist", bI.BakPath())
