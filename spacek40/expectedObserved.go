@@ -150,21 +150,13 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 	//	return fmt.Errorf("error running kmerSpace command: %w", err)
 	//}
 
-	sk40.outputFiles = append(sk40.outputFiles, outPath+kmerSpace)
-
-	err = sk40.recordOutput(out, outPath)
-	if err != nil {
-		return err
+	nOut := strings.Builder{}
+	for _, line := range strings.Split(out, "\n") {
+		if strings.Contains(line, "::") {
+			nOut.WriteString(line + "\n")
+		}
 	}
-
-	out, err = runCmd([]string{
-		"grep",
-		"::",
-		outPath,
-	}, sk40.TempDir)
-	if err != nil {
-		return err
-	}
+	out = nOut.String()
 
 	err = sk40.recordOutput(out, outPath+"."+strconv.Itoa(kmerSize)+kmerSpaceFiltered)
 	if err != nil {
