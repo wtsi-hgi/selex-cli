@@ -13,6 +13,7 @@ import (
 	"selex-cli/batch"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/beevik/etree"
 	"github.com/dgryski/go-onlinestats"
@@ -279,7 +280,7 @@ func (sk40 *Client) parseKmerOutput(kmerSize int) ([]float64, []float64, error) 
 
 	maxRows := int(math.Pow(4, float64(kmerSize)))
 
-	for row := 0; row < maxRows; row++ {
+	for range maxRows {
 		record, err := r.Read()
 		if err != nil {
 			if err == io.EOF {
@@ -332,28 +333,20 @@ func (sk40 *Client) jmemeEmPfm(bI *batch.BInfo) (string, error) {
 		"dirichlet",
 	}, sk40.TempDir)
 
-	if err != nil {
-		return "", err
-	}
+	nOut := strings.Builder{}
+	record := 0
+	for line := range strings.SplitSeq(out, "\n") {
+		if strings.Contains(line, "meme_em") || record == 1 {
+			record++
+			continue
+		}
 
-	err = sk40.recordOutput(out, tPfm+".pre-meme_em")
-	if err != nil {
-		return "", err
+		if 2 <= record && record <= 5 {
+			nOut.WriteString(line + "\n")
+			record++
+		}
 	}
-
-	out, err = runCmd([]string{
-		"grep",
-		"-A5",
-		"meme_em",
-		tPfm + ".pre-meme_em",
-		"|",
-		"grep",
-		"-v",
-		"x",
-	}, sk40.TempDir)
-	if err != nil {
-		return "", err
-	}
+	out = nOut.String()
 
 	pfmPath := tPfm + ".meme_em"
 
