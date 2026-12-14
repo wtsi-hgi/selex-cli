@@ -401,7 +401,7 @@ func (sk40 *Client) parseTpfmJmeme(bI *batch.BInfo) (string, error) {
 	resMatrix = slices.Insert(resMatrix, 0, []string{"4x" + strconv.Itoa(len(bI.Seed))})
 
 	for _, row := range resMatrix {
-		fmt.Println(row)
+		log.Println(row)
 	}
 
 	f2, err := os.Create(pfmPath + ".jmeme_em_pfm")
