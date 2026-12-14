@@ -79,7 +79,7 @@ func (sk40 *Client) KmerHeatmapPlotter(bI *batch.BInfo) error {
 }
 
 func (sk40 *Client) parseKHCountOutput() (grid, []string, error) {
-	infile := sk40.findFileBySuffix(kmerCount)
+	infile := sk40.findFileBySuffix(parsedPfmPreload2)
 
 	f, err := os.Open(infile)
 	if err != nil {
@@ -157,8 +157,9 @@ func (sk40 *Client) handleKHOutput() error {
 }
 
 func (sk40 *Client) MoveAll() {
+	//TODO Remove
 	for _, outputPath := range sk40.outputFiles {
-		err := sk40.moveFile(outputPath, filepath.Join("/home/ubuntu/selex-revenge/full_logos", filepath.Base(outputPath)))
+		err := sk40.moveFile(outputPath, filepath.Join("/home/ubuntu/selex-revenge/test", filepath.Base(outputPath)))
 		if err != nil {
 			panic(err)
 		}

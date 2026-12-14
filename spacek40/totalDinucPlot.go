@@ -104,7 +104,7 @@ func (sk40 *Client) TotalDinucPlotter(bI *batch.BInfo) error {
 }
 
 func (sk40 *Client) parseDinucOutput() ([]float64, []float64, error) {
-	dinucFile := sk40.findFileBySuffix(dinucGOut)
+	dinucFile := sk40.findFileBySuffix(parsedPfmPreload1)
 	f, err := os.Open(dinucFile)
 	if err != nil {
 		return nil, nil, err

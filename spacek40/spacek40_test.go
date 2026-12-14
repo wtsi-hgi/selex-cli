@@ -1,6 +1,7 @@
 package spacek40
 
 import (
+	"fmt"
 	"io"
 	"log"
 	"os"
@@ -23,6 +24,14 @@ func TestFullLogos(t *testing.T) {
 			runTestFullLogos(bI, sk40, testId)
 			Convey("I can then run PFM", func() {
 				runTestPfm(bI, sk40, testId)
+				Convey("I can generate preload PFM", func() {
+					runTestPrePlotProcessing(bI, sk40, testId)
+					Convey("I can generate the middle graph plots", func() {
+						runTestExpectedObservedPlot(bI, sk40, testId)
+						runTestTotalDinucPlot(bI, sk40, testId)
+						runTestkmerSpacingPlot(bI, sk40, testId)
+					})
+				})
 			})
 		})
 		Convey("I can run full logos in Dir mode", func() {
@@ -30,6 +39,14 @@ func TestFullLogos(t *testing.T) {
 			runTestFullLogos(bI, sk40, testId)
 			Convey("I can then run PFM", func() {
 				runTestPfm(bI, sk40, testId)
+				Convey("I can generate preload PFM", func() {
+					runTestPrePlotProcessing(bI, sk40, testId)
+					Convey("I can generate the middle graph plots", func() {
+						runTestExpectedObservedPlot(bI, sk40, testId)
+						runTestTotalDinucPlot(bI, sk40, testId)
+						runTestkmerSpacingPlot(bI, sk40, testId)
+					})
+				})
 			})
 		})
 	})
@@ -158,6 +175,77 @@ func runTestPfm(bI *batch.BInfo, sk40 *Client, testId string) {
 		So(equalLen, ShouldBeTrue)
 		So(equalContent, ShouldBeTrue)
 	}
+
+}
+
+func runTestPrePlotProcessing(bI *batch.BInfo, sk40 *Client, id string) {
+	err := sk40.PrePlotProcessing(bI)
+	So(err, ShouldBeNil)
+}
+
+func runTestExpectedObservedPlot(bI *batch.BInfo, sk40 *Client, testId string) {
+	var jmeme bool
+	for _, size := range []int{6, 8, 10, 11} {
+		if size == 11 {
+			size = 10
+			jmeme = true
+		}
+
+		Convey(fmt.Sprintf("Given a size of %d and a %t jmeme: I can run expected observed", size, jmeme), func() {
+			err := sk40.ExpectObservedPlot(bI, size, jmeme)
+			So(err, ShouldBeNil)
+
+			var kSizeFolder string
+			var kSizeSuffix string
+			k := strconv.Itoa(size)
+			switch jmeme {
+			case true:
+				kSizeFolder = k + "em"
+				kSizeSuffix = "_em_" + k
+			case false:
+				kSizeFolder = k
+				kSizeSuffix = "_" + k
+			}
+
+			var oMode string
+			var files = []string{}
+			switch sk40.OutputMode {
+			case Directory:
+				oMode = "dir"
+				files = []string{
+					filepath.Join(sk40.RootDir, bI.Identifier()+kSizeSuffix+".png"),
+					filepath.Join(sk40.RootDir, bI.Identifier()+kSizeSuffix+"_s.svg"),
+				}
+			case Php:
+				oMode = "php"
+				files = []string{
+					filepath.Join(sk40.RootDir, "png", kSizeFolder, bI.Identifier()+kSizeSuffix+".png"),
+					filepath.Join(sk40.RootDir, "thum", kSizeFolder, bI.Identifier()+kSizeSuffix+"_s.svg"),
+				}
+			}
+
+			for _, f := range files {
+				So(fileExists(f), ShouldBeTrue)
+
+				f1, err := internal.GetTestFileContents(filepath.Join("outputs", testId, oMode, filepath.Base(f)))
+				So(err, ShouldBeNil)
+
+				f2, err := os.ReadFile(f)
+				So(err, ShouldBeNil)
+
+				equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 10, 0)
+
+				So(equalLen, ShouldBeTrue)
+				So(equalContent, ShouldBeTrue)
+			}
+		})
+	}
+}
+
+func runTestTotalDinucPlot(bI *batch.BInfo, sk40 *Client, id string) {
+
+}
+func runTestkmerSpacingPlot(bI *batch.BInfo, sk40 *Client, id string) {
 
 }
 

@@ -43,7 +43,22 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		return err
 	}
 
-	err = sk40.recordOutput(out, outputPath+sk40OutDinuc)
+	err = sk40.recordOutput(out, outputPath+sk40PfmPreload1)
+	if err != nil {
+		return err
+	}
+
+	out, err = runCmd([]string{
+		"grep",
+		"-P",
+		"'\\tic\\t'",
+		sk40.findFileBySuffix(sk40PfmPreload1),
+	}, sk40.TempDir)
+	if err != nil {
+		return err
+	}
+
+	err = sk40.recordOutput(out, outputPath+parsedPfmPreload1)
 	if err != nil {
 		return err
 	}
@@ -64,7 +79,7 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		return err
 	}
 
-	err = sk40.recordOutput(out, outputPath+sk40SCOut)
+	err = sk40.recordOutput(out, outputPath+sk40PfmPreload2)
 	if err != nil {
 		return err
 	}
@@ -72,7 +87,7 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 	out, err = runCmd([]string{
 		"grep",
 		"sig",
-		outputPath + sk40SCOut,
+		outputPath + sk40PfmPreload2,
 		"|",
 		"sort",
 		"-n",
@@ -86,22 +101,7 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		return err
 	}
 
-	err = sk40.recordOutput(out, outputPath+kmerCount)
-	if err != nil {
-		return err
-	}
-
-	out, err = runCmd([]string{
-		"grep",
-		"-P",
-		"'\\tic\\t'",
-		sk40.findFileBySuffix(sk40OutDinuc),
-	}, sk40.TempDir)
-	if err != nil {
-		return err
-	}
-
-	err = sk40.recordOutput(out, outputPath+dinucGOut)
+	err = sk40.recordOutput(out, outputPath+parsedPfmPreload2)
 	if err != nil {
 		return err
 	}
@@ -185,22 +185,23 @@ func (sk40 *Client) ExpectObservedPlot(bI *batch.BInfo, kmerSize int, jmeme bool
 
 	outFile := sk40.findFileBySuffix(strconv.Itoa(kmerSize) + expObsKmerPlot)
 	var destPath string
+
+	var kSizeFolder string
+	var kSizeSuffix string
+	k := strconv.Itoa(kmerSize)
+	switch {
+	case jmeme:
+		kSizeFolder = k + "em"
+		kSizeSuffix = "_em_" + k
+	case jmeme == false:
+		kSizeFolder = k
+		kSizeSuffix = "_" + k
+	}
+
 	switch {
 	case sk40.OutputMode == Directory:
-		destPath = filepath.Join(sk40.RootDir, filepath.Base(outFile))
+		destPath = filepath.Join(sk40.RootDir, bI.Identifier()+kSizeSuffix+".png")
 	case sk40.OutputMode == Php:
-		var kSizeFolder string
-		var kSizeSuffix string
-		k := strconv.Itoa(kmerSize)
-		switch {
-		case jmeme:
-			kSizeFolder = k + "em"
-			kSizeSuffix = "_em_" + k
-		case jmeme == false:
-			kSizeFolder = k
-			kSizeSuffix = "_" + k
-		}
-
 		graphPath := filepath.Join("png", kSizeFolder, bI.Identifier()+kSizeSuffix+".png")
 		thumbPath := filepath.Join(sk40.RootDir, "thum", kSizeFolder, bI.Identifier()+kSizeSuffix+"_s.svg")
 

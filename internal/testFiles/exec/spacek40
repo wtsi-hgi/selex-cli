@@ -38,6 +38,10 @@ while [ $# -gt 0 ]; do
     declare f=true;;
   -dinuc)
     declare dinuc=true;;
+  -s)
+    declare s=true;;
+  -c)
+    declare c=true;;
   -nocall)
     declare nocall=true;;
   -longer=*)
@@ -59,6 +63,27 @@ done
 if [ -z "$output_path" ]; then
   echo "No outname"
   exit 1
+fi
+
+# printFixture prints the fixture $1 found next to this script
+printFixture() {
+  if [ ! -f "$SCRIPT_DIR/$1" ]; then
+    echo "No fixture $1"
+    exit 1
+  fi
+  cat "$SCRIPT_DIR/$1"
+}
+
+# Pre plot processing (dinuc): prints the spacek40 dinuc output of the seed
+if [ $f ] && [ $dinuc ] && [ ! $nocall ] && [ -v m ] && [ -v kmerLen ] && [ ${#positional[@]} -eq 4 ]; then
+  printFixture "$(basename "$output_path" .svg).sk40PfmPreload1"
+  exit 0;
+fi
+
+# Pre plot processing (spacing): prints the spacek40 kmer gap lengths output
+if [ $s ] && [ $c ] && [ -v kmerLen ] && [ ${#positional[@]} -eq 5 ]; then
+  printFixture "$(basename "$output_path").sk40PfmPreload2"
+  exit 0;
 fi
 
 # PFM: creates the logo png of the short pfm given as the positional argument
