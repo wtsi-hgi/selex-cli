@@ -232,7 +232,7 @@ func runTestExpectedObservedPlot(bI *batch.BInfo, sk40 *Client, testId string) {
 				f2, err := os.ReadFile(f)
 				So(err, ShouldBeNil)
 
-				equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 10, 0)
+				equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 0, 0)
 
 				So(equalLen, ShouldBeTrue)
 				So(equalContent, ShouldBeTrue)
