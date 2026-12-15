@@ -241,9 +241,43 @@ func runTestExpectedObservedPlot(bI *batch.BInfo, sk40 *Client, testId string) {
 	}
 }
 
-func runTestTotalDinucPlot(bI *batch.BInfo, sk40 *Client, id string) {
+func runTestTotalDinucPlot(bI *batch.BInfo, sk40 *Client, testId string) {
+	Convey("I can run total dinuc plotter for "+testId, func() {
+		err := sk40.TotalDinucPlotter(bI)
+		So(err, ShouldBeNil)
 
+		var oMode string
+		var files []string
+		switch sk40.OutputMode {
+		case Directory:
+			oMode = "dir"
+			files = append(files, filepath.Join(sk40.RootDir, bI.Identifier()+".dinuc.svg"))
+		case Php:
+			oMode = "php"
+			files = []string{
+				filepath.Join(sk40.RootDir, "png", "dinuc", bI.Identifier()+".dinuc.svg"),
+				filepath.Join(sk40.RootDir, "thum", "dinuc", bI.Identifier()+".dinuc_s.svg"),
+			}
+		}
+
+		for _, f := range files {
+			So(fileExists(f), ShouldBeTrue)
+
+			f1, err := internal.GetTestFileContents(filepath.Join("outputs", testId, oMode, filepath.Base(f)))
+			So(err, ShouldBeNil)
+
+			f2, err := os.ReadFile(f)
+			So(err, ShouldBeNil)
+
+			equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 0, 0)
+
+			So(equalLen, ShouldBeTrue)
+			So(equalContent, ShouldBeTrue)
+		}
+
+	})
 }
+
 func runTestkmerSpacingPlot(bI *batch.BInfo, sk40 *Client, id string) {
 
 }

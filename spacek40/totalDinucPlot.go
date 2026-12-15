@@ -84,7 +84,7 @@ func (sk40 *Client) TotalDinucPlotter(bI *batch.BInfo) error {
 	var dest string
 	switch sk40.OutputMode {
 	case Directory:
-		dest = filepath.Join(sk40.RootDir, bI.Identifier()+".dinuc.png")
+		dest = filepath.Join(sk40.RootDir, bI.Identifier()+".dinuc.svg")
 	case Php:
 		dest = filepath.Join(sk40.RootDir, "png", "dinuc", bI.Identifier()+".dinuc.svg")
 		thumbPath := filepath.Join(sk40.RootDir, "thum", "dinuc", bI.Identifier()+".dinuc_s.svg")
