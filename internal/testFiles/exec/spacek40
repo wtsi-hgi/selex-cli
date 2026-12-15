@@ -52,6 +52,10 @@ while [ $# -gt 0 ]; do
     declare path=true;;
   -noname)
     declare noname=true;;
+  -kmer)
+    declare kmer=true;;
+  -nogaps)
+    declare nogaps=true;;
   -*N)
     declare kmerLen=$(cut -d N -f1 <<< ${k:1});;
   *)
@@ -133,6 +137,16 @@ if [ $f ] && [ $nocall ] && [ -v m ] && [ -v kmerLen ] && [ ${#positional[@]} -e
     echo "No seed $idx on autoseed fixture $fixture"
     exit 1
   fi
+  exit 0;
+fi
+
+# Expected/observed kmer: prints the spacek40 kmer counts output; a jmeme pfm (*.meme_em) uses the "em" fixture
+if [ $kmer ] && [ $nogaps ] && [ -v kmerLen ] && [ ${#positional[@]} -eq 6 ]; then
+  name=$(basename "$output_path")
+  if [[ ${positional[5]} == *.meme_em ]]; then
+    name="${name%.kmerSpace}em.kmerSpace"
+  fi
+  printFixture "$name"
   exit 0;
 fi
 

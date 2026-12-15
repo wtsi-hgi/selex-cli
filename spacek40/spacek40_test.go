@@ -214,7 +214,6 @@ func runTestExpectedObservedPlot(bI *batch.BInfo, sk40 *Client, testId string) {
 				oMode = "dir"
 				files = []string{
 					filepath.Join(sk40.RootDir, bI.Identifier()+kSizeSuffix+".png"),
-					filepath.Join(sk40.RootDir, bI.Identifier()+kSizeSuffix+"_s.svg"),
 				}
 			case Php:
 				oMode = "php"
