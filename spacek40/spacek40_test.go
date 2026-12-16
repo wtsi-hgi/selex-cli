@@ -29,7 +29,7 @@ func TestFullLogos(t *testing.T) {
 					Convey("I can generate the middle graph plots", func() {
 						runTestExpectedObservedPlot(bI, sk40, testId)
 						runTestTotalDinucPlot(bI, sk40, testId)
-						runTestkmerSpacingPlot(bI, sk40, testId)
+						runTestKmerHeatmapPlot(bI, sk40, testId)
 					})
 				})
 			})
@@ -44,7 +44,7 @@ func TestFullLogos(t *testing.T) {
 					Convey("I can generate the middle graph plots", func() {
 						runTestExpectedObservedPlot(bI, sk40, testId)
 						runTestTotalDinucPlot(bI, sk40, testId)
-						runTestkmerSpacingPlot(bI, sk40, testId)
+						runTestKmerHeatmapPlot(bI, sk40, testId)
 					})
 				})
 			})
@@ -191,7 +191,7 @@ func runTestExpectedObservedPlot(bI *batch.BInfo, sk40 *Client, testId string) {
 			jmeme = true
 		}
 
-		Convey(fmt.Sprintf("Given a size of %d and a %t jmeme: I can run expected observed", size, jmeme), func() {
+		Convey(fmt.Sprintf("Given a size of %d and a %t jmeme: I can create the expected observed plots", size, jmeme), func() {
 			err := sk40.ExpectObservedPlot(bI, size, jmeme)
 			So(err, ShouldBeNil)
 
@@ -242,7 +242,7 @@ func runTestExpectedObservedPlot(bI *batch.BInfo, sk40 *Client, testId string) {
 }
 
 func runTestTotalDinucPlot(bI *batch.BInfo, sk40 *Client, testId string) {
-	Convey("I can run total dinuc plotter for "+testId, func() {
+	Convey("I can create the total dinuc plots for "+testId, func() {
 		err := sk40.TotalDinucPlotter(bI)
 		So(err, ShouldBeNil)
 
@@ -278,8 +278,42 @@ func runTestTotalDinucPlot(bI *batch.BInfo, sk40 *Client, testId string) {
 	})
 }
 
-func runTestkmerSpacingPlot(bI *batch.BInfo, sk40 *Client, id string) {
+func runTestKmerHeatmapPlot(bI *batch.BInfo, sk40 *Client, testId string) {
+	Convey("I can create the KmerHeatmap plots for: "+testId, func() {
+		err := sk40.KmerHeatmapPlotter(bI)
+		So(err, ShouldBeNil)
 
+		var oMode string
+		var files []string
+		switch sk40.OutputMode {
+		case Directory:
+			oMode = "dir"
+			files = []string{
+				filepath.Join(sk40.RootDir, bI.Identifier()+kmerHeatmapPlot),
+			}
+		case Php:
+			oMode = "php"
+			files = []string{
+				filepath.Join(sk40.RootDir, "png", "10merspace", bI.Identifier()+kmerHeatmapPlot),
+				filepath.Join(sk40.RootDir, "thum", "10merspace", bI.Identifier()+kmerHeatmapThumb),
+			}
+		}
+
+		for _, f := range files {
+			So(fileExists(f), ShouldBeTrue)
+
+			f1, err := internal.GetTestFileContents(filepath.Join("outputs", testId, oMode, filepath.Base(f)))
+			So(err, ShouldBeNil)
+
+			f2, err := os.ReadFile(f)
+			So(err, ShouldBeNil)
+
+			equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 0, 0)
+
+			So(equalLen, ShouldBeTrue)
+			So(equalContent, ShouldBeTrue)
+		}
+	})
 }
 
 func fullLogosTestOutputs(bI *batch.BInfo, sk40 *Client) (paths []string) {
