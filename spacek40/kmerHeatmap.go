@@ -155,13 +155,3 @@ func (sk40 *Client) handleKHOutput() error {
 
 	return nil
 }
-
-func (sk40 *Client) MoveAll() {
-	//TODO Remove
-	for _, outputPath := range sk40.outputFiles {
-		err := sk40.moveFile(outputPath, filepath.Join("/home/ubuntu/selex-revenge/test", filepath.Base(outputPath)))
-		if err != nil {
-			panic(err)
-		}
-	}
-}

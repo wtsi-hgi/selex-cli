@@ -404,7 +404,9 @@ func (sk40 *Client) parseTpfmJmeme(bI *batch.BInfo) (string, error) {
 		log.Println(row)
 	}
 
-	f2, err := os.Create(pfmPath + ".jmeme_em_pfm")
+	const jmemePfmExtension = ".jmeme_em_pfm"
+
+	f2, err := os.Create(pfmPath + jmemePfmExtension)
 	if err != nil {
 		return "", err
 	}
@@ -417,9 +419,9 @@ func (sk40 *Client) parseTpfmJmeme(bI *batch.BInfo) (string, error) {
 		return "", err
 	}
 
-	sk40.outputFiles = append(sk40.outputFiles, pfmPath+".jmeme_em_pfm")
+	sk40.outputFiles = append(sk40.outputFiles, pfmPath+jmemePfmExtension)
 
-	return pfmPath + ".jmeme_em_pfm", nil
+	return pfmPath + jmemePfmExtension, nil
 }
 
 func (sk40 *Client) expObsScatterPlotChart(identifier, size string, jmeme bool, x, y []float64) error {
