@@ -6,7 +6,7 @@ import (
 	"selex-cli/batch"
 )
 
-// KmerSpace runs the sequence of actions to generate the KmerSpace logos of a given row.
+// kmerSpace runs the sequence of actions to generate the kmerSpace logos of a given row.
 func (sk40 *Client) KmerSpace(bI *batch.BInfo, overwrite bool) error {
 	outputPath := filepath.Join(sk40.TempDir, bI.SimpleIdentifier()+"_sig.seq_Kmer_summary10to10.svg")
 
@@ -25,6 +25,7 @@ func (sk40 *Client) KmerSpace(bI *batch.BInfo, overwrite bool) error {
 	}
 
 	args := []string{
+		"spacek40",
 		"-" + bI.KmerStrSize() + "N",
 		"-outname=" + outputPath,
 		bI.BakFile(),
@@ -34,18 +35,17 @@ func (sk40 *Client) KmerSpace(bI *batch.BInfo, overwrite bool) error {
 		"50000",
 	}
 
-	_, err := runSpacek40Cmd(args, sk40.TempDir)
+	_, err := runCmd(args, sk40.TempDir)
 	if err != nil {
 		return fmt.Errorf("error running kmerspace command: %w", err)
 	}
 
 	sk40.outputFiles = append(sk40.outputFiles, outputPath)
 
-	err = sk40.moveFile(outputPath, destPath, true)
+	err = sk40.moveFile(outputPath, destPath)
 	if err != nil {
 		return err
 	}
 
 	return nil
-
 }

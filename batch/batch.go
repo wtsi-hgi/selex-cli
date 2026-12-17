@@ -169,6 +169,10 @@ func (b *Batch) Info() (*BInfo, error) {
 		f3 = b.currentRow[9]
 	}
 
+	if len(b.currentRow) < 6 {
+		return nil, errors.New("malformed batch file. expected at least 6 columns")
+	}
+
 	mul, err := strconv.Atoi(b.currentRow[5])
 	if err != nil {
 		return nil, fmt.Errorf("error parsing batch file on line %d. Invalid mul value: %w", b.currRowNum, err)
@@ -254,4 +258,10 @@ func (b *Batch) LoadReader(reader io.Reader) error {
 	b.table = make([]*BInfo, 0)
 
 	return nil
+}
+
+func (b *Batch) Close() {
+	if b.file != nil {
+		b.file.Close()
+	}
 }

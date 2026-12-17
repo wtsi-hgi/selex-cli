@@ -26,6 +26,22 @@ const (
 	Php
 )
 
+const (
+	spacek40output    = ".sk40out"
+	trimmedPfm        = "_short.pfm"
+	trimmedPfmLogo    = trimmedPfm + ".png"
+	autoGenSeedStep   = ".autogenseed"
+	expObsKmerPlot    = ".expObsKmerPlot.png"
+	kmerSpace         = ".kmerSpace"
+	kmerSpaceFiltered = ".kmerSpaceFiltered"
+	sk40PfmPreload1   = ".sk40PfmPreload1"
+	sk40PfmPreload2   = ".sk40PfmPreload2"
+	parsedPfmPreload1 = ".parsedPfmPreload1"
+	parsedPfmPreload2 = ".parsedPfmPreload2"
+	kmerHeatmapPlot   = ".10mer_spacing.png"
+	kmerHeatmapThumb  = ".10mer_spacing_s.png"
+)
+
 type Client struct {
 	OutputMode  OutMode
 	RootDir     string
@@ -44,11 +60,15 @@ func New(outputMode OutMode, outputDir, tempDir string) (c *Client) {
 }
 
 // FullLogosCmd runs the sequence of actions to generate the logos, dinuc cropouts and the main logos output.
-func (sk40 *Client) FullLogosCmd(bI *batch.BInfo, cutoff int) error {
+func (sk40 *Client) FullLogosCmd(bI *batch.BInfo, cutoff int) (string, error) {
 	outputPath := filepath.Join(sk40.TempDir, "full_logos", bI.Identifier())
 	err := os.MkdirAll(filepath.Dir(outputPath), os.ModePerm)
+	if err != nil {
+		return "", err
+	}
 
 	args := []string{
+		"spacek40",
 		"--f",
 		"-dinuc",
 		"-nocall",
@@ -61,15 +81,15 @@ func (sk40 *Client) FullLogosCmd(bI *batch.BInfo, cutoff int) error {
 		strconv.Itoa(cutoff),
 	}
 
-	stdout, err := runSpacek40Cmd(args, sk40.TempDir)
+	stdout, err := runCmd(args, sk40.TempDir)
 	if err != nil {
-		return fmt.Errorf("could not run full_logos init cmd: %w", err)
+		return "", fmt.Errorf("could not run full_logos init cmd: %w", err)
 	}
 
-	stdoutPath := outputPath + ".spacek40output"
+	stdoutPath := outputPath + spacek40output
 	err = sk40.recordOutput(stdout, stdoutPath)
 	if err != nil {
-		return fmt.Errorf("could not write full_logos output: %w", err)
+		return "", fmt.Errorf("could not write full_logos output: %w", err)
 	}
 
 	for _, out := range sk40.fullLogosOutputFiles(bI) {
@@ -78,10 +98,10 @@ func (sk40 *Client) FullLogosCmd(bI *batch.BInfo, cutoff int) error {
 
 	err = sk40.fullLogosHandleOutput(bI)
 	if err != nil {
-		return fmt.Errorf("could not handle full_logos output: %w", err)
+		return "", fmt.Errorf("could not handle full_logos output: %w", err)
 	}
 
-	return nil
+	return sk40.findFileBySuffix(spacek40output), nil
 }
 
 // fullLogosHandleOutput moves files to the Php file structure
@@ -129,73 +149,41 @@ func (sk40 *Client) fullLogosHandleOutput(bI *batch.BInfo) error {
 		dinucFileDest = filepath.Join(sk40.RootDir, filepath.Base(dinucFile))
 		logoFileDest = filepath.Join(sk40.RootDir, bI.Identifier()+".svg")
 		admRiverLakeDest = filepath.Join(sk40.RootDir, bI.Identifier()+"_ADM_riverlake_logo.svg")
-		sk40Output = filepath.Join(sk40.RootDir, filepath.Base(sk40.findFileBySuffix(".spacek40output")))
+		sk40Output = filepath.Join(sk40.RootDir, filepath.Base(sk40.findFileBySuffix(spacek40output)))
 	case Php:
 		oneHitLogoDest = filepath.Join(sk40.RootDir, "png", "onehit", filepath.Base(oneHitLogo))
 		dinucFileDest = filepath.Join(sk40.RootDir, "thum", "dinucdep_sub", filepath.Base(dinucFile))
 		logoFileDest = filepath.Join(sk40.RootDir, "svg", "svg", bI.Identifier()+".svg")
 		admRiverLakeDest = filepath.Join(sk40.RootDir, "png", "ADM_riverlake", bI.Identifier()+"_ADM_riverlake_logo.svg")
-		sk40Output = filepath.Join(sk40.RootDir, "text", "spacek_log", filepath.Base(sk40.findFileBySuffix(".spacek40output")))
+		sk40Output = filepath.Join(sk40.RootDir, "text", "spacek_log", filepath.Base(sk40.findFileBySuffix(spacek40output)))
 	}
 
-	err = sk40.moveFile(oneHitLogo, oneHitLogoDest, true)
+	err = sk40.moveFile(oneHitLogo, oneHitLogoDest)
 	if err != nil {
 		return fmt.Errorf("could not move one_hit logos: %w", err)
 	}
 
-	err = sk40.moveFile(dinucFile, dinucFileDest, true)
+	err = sk40.moveFile(dinucFile, dinucFileDest)
 	if err != nil {
 		return fmt.Errorf("could not move dinuc_dep logos: %w", err)
 	}
 
-	err = sk40.moveFile(logoFile, logoFileDest, true)
+	err = sk40.moveFile(logoFile, logoFileDest)
 	if err != nil {
 		return fmt.Errorf("could not move logos logos: %w", err)
 	}
 
-	err = sk40.moveFile(sk40.findFileBySuffix("_ADM_riverlake_logo.svg"), admRiverLakeDest, true)
+	err = sk40.moveFile(sk40.findFileBySuffix("_ADM_riverlake_logo.svg"), admRiverLakeDest)
 	if err != nil {
 		return fmt.Errorf("could not move ADM_riverlake logos: %w", err)
 	}
 
-	err = sk40.moveFile(sk40.findFileBySuffix(".spacek40output"), sk40Output, true)
+	err = sk40.moveFile(sk40.findFileBySuffix(spacek40output), sk40Output)
 	if err != nil {
 		return fmt.Errorf("could not move spacek40 output: %w", err)
 	}
 
 	return nil
-}
-
-// runSpacek40Cmd runs a spacek40 command with the given args
-func runSpacek40Cmd(args []string, cwd string) (string, error) {
-	log.Println("Running: spacek40 " + strings.Join(args, " "))
-
-	cmd := exec.Command("spacek40", args...)
-	cmd.Dir = cwd
-	stdout, err := cmd.Output()
-	if err != nil {
-		return string(stdout), fmt.Errorf(
-			"Error running spacek40 command: %w\nCMD: %s\nSTDOUT: %s",
-			err,
-			"spacek40 "+strings.Join(args, " "),
-			string(stdout),
-		)
-	}
-
-	return string(stdout), nil
-
-}
-
-// runGrepCmd runs a grep command with the given args
-func runGrepCmd(args []string, cwd string) (string, error) {
-	cmd := exec.Command("grep", args...)
-	cmd.Dir = cwd
-	stdout, err := cmd.Output()
-	if err != nil {
-		return string(stdout), fmt.Errorf("error running spacek40 command %w", err)
-	}
-
-	return string(stdout), nil
 }
 
 // runCmd runs a shell command
@@ -204,12 +192,15 @@ func runCmd(cmd_ []string, cwd string) (string, error) {
 
 	cmd := exec.Command("bash", "-c", strings.Join(cmd_, " "))
 	cmd.Dir = cwd
-	stdout, err := cmd.Output()
+	stdout, stderr := &strings.Builder{}, &strings.Builder{}
+	cmd.Stdout = stdout
+	cmd.Stderr = stderr
+	err := cmd.Run()
 	if err != nil {
-		return string(stdout), fmt.Errorf("error running generic command %w", err)
+		return stdout.String() + "\n" + stderr.String(), fmt.Errorf("error running %s command %w", cmd_[0], err)
 	}
 
-	return string(stdout), nil
+	return stdout.String(), nil
 }
 
 // Writes a file with the given data and path
@@ -231,7 +222,7 @@ func (sk40 *Client) recordOutput(data, fileAbsPath string) error {
 
 // moveFile moves files from the source to the destination path.
 // Optionally recording the paths into the global output files for later use.
-func (sk40 *Client) moveFile(sourcePath, destPath string, record bool) error {
+func (sk40 *Client) moveFile(sourcePath, destPath string) error {
 	inputFile, err := os.Open(sourcePath)
 	if err != nil {
 		return err
@@ -261,12 +252,29 @@ func (sk40 *Client) moveFile(sourcePath, destPath string, record bool) error {
 		return err
 	}
 
-	if record {
-		idx := slices.Index(sk40.outputFiles, sourcePath)
-		if idx != -1 {
-			sk40.outputFiles = slices.Delete(sk40.outputFiles, idx, idx+1)
-		}
-		sk40.outputFiles = append(sk40.outputFiles, destPath)
+	idx := slices.Index(sk40.outputFiles, sourcePath)
+	if idx != -1 {
+		sk40.outputFiles = slices.Delete(sk40.outputFiles, idx, idx+1)
+	}
+	sk40.outputFiles = append(sk40.outputFiles, destPath)
+	return nil
+}
+
+func (sk40 *Client) copyFile(sourcePath, destPath string) error {
+	data, err := os.ReadFile(sourcePath)
+	if err != nil {
+		return err
+	}
+
+	f, err := os.Create(destPath)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	_, err = f.Write(data)
+	if err != nil {
+		return err
 	}
 	return nil
 }
@@ -309,8 +317,7 @@ func pruneSvg(sourcePath, svgGroup, destPath string, trim bool, cwd string) (str
 
 		minTranslate := 10000.0
 		for _, groupChildren := range elem.ChildElements() {
-			groupChildren.SelectAttrValue("x", "10000")
-			x, err := strconv.ParseFloat(groupChildren.SelectAttrValue("x", "100000"), 32)
+			x, err := strconv.ParseFloat(groupChildren.SelectAttrValue("x", "100000"), 64)
 			if err != nil {
 				return "", err
 			}
@@ -326,6 +333,9 @@ func pruneSvg(sourcePath, svgGroup, destPath string, trim bool, cwd string) (str
 	defer create.Close()
 
 	output, err := svg.WriteToBytes()
+	if err != nil {
+		return "", err
+	}
 	_, err = create.Write(output)
 	if err != nil {
 		return "", err
@@ -350,6 +360,9 @@ func trimWhiteSpaceSvg(path string, cwd string) error {
 		"-trim",
 		pngPath,
 	}, cwd)
+	if err != nil {
+		return err
+	}
 
 	stdout, err := runCmd([]string{
 		"identify",
@@ -358,9 +371,18 @@ func trimWhiteSpaceSvg(path string, cwd string) error {
 		"-Eo",
 		"' [0-9]+x[0-9]+ '",
 	}, cwd)
+	if err != nil {
+		return err
+	}
 
 	height, err := strconv.Atoi(strings.TrimSpace(strings.Split(stdout, "x")[1]))
+	if err != nil {
+		return err
+	}
 	width, err := strconv.Atoi(strings.TrimSpace(strings.Split(stdout, "x")[0]))
+	if err != nil {
+		return err
+	}
 
 	height = int(math.Ceil(float64(height)/100) * 100)
 	width = int(math.Ceil(float64(width)/100) * 100)
@@ -400,12 +422,13 @@ func baseName(path string) string {
 	return filepath.Base(path[:pos])
 }
 
+// VerifyBaseInputFiles checks weather the Background and Signal files for a given row exist
 func VerifyBaseInputFiles(bI *batch.BInfo) error {
 	if !fileExists(bI.BakPath()) {
 		return fmt.Errorf("file %s does not exist", bI.BakPath())
 	}
 	if !fileExists(bI.SigPath()) {
-		return fmt.Errorf("file %s does not exist", bI.SigFile())
+		return fmt.Errorf("file %s does not exist", bI.SigPath())
 	}
 	return nil
 }
@@ -447,4 +470,8 @@ func DeleteTmpDir(path string) error {
 	}
 
 	return nil
+}
+
+func (sk40 *Client) AddFile(path string) {
+	sk40.outputFiles = append(sk40.outputFiles, path)
 }

@@ -32,7 +32,7 @@ func TestProcessWell(t *testing.T) {
 					oMode, oDir := v[0], v[1]
 					cutoff, _ := strconv.Atoi(v[2])
 					overwrite, _ := strconv.ParseBool(v[3])
-					asCmds, ksCmds, err := generateKsAsCmds(bI, oMode, oDir, testId, cutoff, overwrite)
+					asCmds, ksCmds, pfmPath, err := generateChildCmds(bI, "testPath", oMode, oDir, testId, cutoff, overwrite)
 					So(err, ShouldBeNil)
 
 					So(asCmds, ShouldNotBeEmpty)
@@ -41,6 +41,7 @@ func TestProcessWell(t *testing.T) {
 					So(ksCmds, ShouldNotBeEmpty)
 					So(ksCmds, ShouldHaveLength, 20)
 					So(ksCmds, ShouldEqual, genPwCmds(bI, oMode, oDir, v[2], v[3], testId, "kmerspace"))
+					So(pfmPath, ShouldNotBeEmpty)
 
 				})
 			}
@@ -85,7 +86,7 @@ func genPwCmds(bI *batch.BInfo, oMode, oDir, cutoff, overwrite, id, cmdType stri
 		case "autoseed":
 			cmd = append(cmd, []string{
 				"--id",
-				id,
+				strconv.Quote(id),
 			}...)
 		}
 

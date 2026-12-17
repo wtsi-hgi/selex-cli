@@ -245,6 +245,10 @@ func CompareFiles(file1, file2 string, startTrim, endTrim int) (equalLen, equalC
 	lines1, lines2 := strings.Split(file1, "\n"), strings.Split(file2, "\n")
 	equalLen = len(lines1) == len(lines2)
 
+	if !equalLen {
+		return false, false
+	}
+
 	for i := range lines1 {
 		if i < startTrim || i > (len(lines1)-endTrim) {
 			continue

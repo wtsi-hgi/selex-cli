@@ -112,6 +112,7 @@ var processAsCmd = &cobra.Command{
 			"--outputMode",
 			pasOutputMode,
 			"--outputDir",
+			strconv.Quote(pasOutputDir),
 			pasOutputDir,
 			"--row",
 			strconv.Quote(i),
@@ -124,6 +125,9 @@ var processAsCmd = &cobra.Command{
 		err = wrClient.Execute(cmds, jId, selexAutoSeedJoin, []string{
 			depGroup(selexAutoSeedStep, jId),
 		})
+		if err != nil {
+			return err
+		}
 
 		return nil
 	},

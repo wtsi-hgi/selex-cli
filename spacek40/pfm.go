@@ -19,11 +19,12 @@ func (sk40 *Client) PFM(bI *batch.BInfo) error {
 	}
 
 	args := []string{
+		"grep",
 		"One.Hit......[ACGTU]",
-		sk40.findFileBySuffix(".spacek40output"),
+		sk40.findFileBySuffix(spacek40output),
 	}
 
-	stdout, err := runGrepCmd(args, sk40.TempDir)
+	stdout, err := runCmd(args, sk40.TempDir)
 	if err != nil {
 		return err
 	}
@@ -34,13 +35,14 @@ func (sk40 *Client) PFM(bI *batch.BInfo) error {
 		return err
 	}
 
-	shortPfmPath := basePath + "_short.pfm"
+	shortPfmPath := basePath + trimmedPfm
 	err = sk40.trimPfm(pfmPath, shortPfmPath, bI.Seed)
 	if err != nil {
 		return fmt.Errorf("could not trim pfm file: %w", err)
 	}
 
 	args = []string{
+		"spacek40",
 		"--logo",
 		"-path",
 		"-noname",
@@ -49,7 +51,7 @@ func (sk40 *Client) PFM(bI *batch.BInfo) error {
 		shortPfmPath,
 	}
 
-	_, err = runSpacek40Cmd(args, sk40.TempDir)
+	_, err = runCmd(args, sk40.TempDir)
 	if err != nil {
 		return err
 	}
@@ -93,6 +95,9 @@ func (sk40 *Client) trimPfm(pfmPath, shortPfmPath, seed string) error {
 			}
 			return fmt.Errorf("could not read pfm file: %w", err)
 		}
+		if len(record) < 12 || len(record) < len(seed)+12 {
+			return fmt.Errorf("invalid pfm file. Not enough columns for given seed")
+		}
 		record = record[12 : 12+len(seed)]
 
 		for idx, col := range record {
@@ -114,6 +119,9 @@ func (sk40 *Client) trimPfm(pfmPath, shortPfmPath, seed string) error {
 		}
 	}
 	writer.Flush()
+	if writer.Error() != nil {
+		return fmt.Errorf("could not write to pfm file: %w", writer.Error())
+	}
 	if err == io.EOF {
 		return nil
 	}
@@ -122,8 +130,8 @@ func (sk40 *Client) trimPfm(pfmPath, shortPfmPath, seed string) error {
 
 // pfmToPhp moves the pfm files to the Php file structure
 func (sk40 *Client) pfmHandleOutput() error {
-	shortPfmLogo := sk40.findFileBySuffix("_short.pfm.png")
-	shortPfmFile := sk40.findFileBySuffix("_short.pfm")
+	shortPfmLogo := sk40.findFileBySuffix(trimmedPfmLogo)
+	shortPfmFile := sk40.findFileBySuffix(trimmedPfm)
 
 	var shortPfmLogoDest string
 	var shortPfmFileDest string
@@ -136,12 +144,12 @@ func (sk40 *Client) pfmHandleOutput() error {
 		shortPfmFileDest = filepath.Join(sk40.RootDir, "pfm", "shortspacek", filepath.Base(shortPfmFile))
 	}
 
-	err := sk40.moveFile(shortPfmLogo, shortPfmLogoDest, true)
+	err := sk40.moveFile(shortPfmLogo, shortPfmLogoDest)
 	if err != nil {
 		return fmt.Errorf("could not move pfm output to output dir: %w", err)
 	}
 
-	err = sk40.moveFile(shortPfmFile, shortPfmFileDest, true)
+	err = sk40.moveFile(shortPfmFile, shortPfmFileDest)
 	if err != nil {
 		return fmt.Errorf("could not move pfm output to output dir: %w", err)
 	}

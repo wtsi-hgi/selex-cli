@@ -59,7 +59,7 @@ func init() {
 	processKsCmd.Flags().StringVar(&pksRow, "row", "", "")
 	err := processKsCmd.MarkFlagRequired("row")
 	if err != nil {
-		return
+		log.Fatal(err)
 	}
 
 	processKsCmd.Flags().StringVar(&pksOutputMode, "outputMode", "", "If 0 : dir mode, If 1 : php mode")

@@ -10,7 +10,18 @@ The Selex CLI drives the pipeline that processes selex experiments using spacek4
 
 ## Usage
 ```
-$ selex-cli process --batch-name nameOfBatchfile
+Usage:
+  selex-cli [command]
+
+Available Commands:
+  autoseedgen         Chooses the first seed returned by autoseed and then runs the batch command on the resulting batch file
+  batch               Do the analysis for a determined batch file
+```
+```
+$ selex-cli batch --batch-name nameOfBatchfile
+```
+```
+$ selex-cli autoseedgen --batch-name nameOfBatchfile
 ```
 
 ### Description
