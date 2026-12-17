@@ -149,33 +149,21 @@ func runTestPfm(bI *batch.BInfo, sk40 *Client, testId string) {
 
 	pfmFile := bI.Identifier() + trimmedPfm
 	pfmPngfile := bI.Identifier() + trimmedPfmLogo
-	var oMode string
-	switch sk40.OutputMode {
-	case Directory:
-		oMode = "dir"
-		pfmFile = filepath.Join(sk40.RootDir, pfmFile)
-		pfmPngfile = filepath.Join(sk40.RootDir, pfmPngfile)
-	case Php:
-		oMode = "php"
-		pfmFile = filepath.Join(sk40.RootDir, "pfm", "shortspacek", pfmFile)
-		pfmPngfile = filepath.Join(sk40.RootDir, "png", "shortpfm", pfmPngfile)
-	}
 
-	for _, p := range []string{pfmFile} {
-		So(fileExists(p), ShouldBeTrue)
-
-		f1, err := internal.GetTestFileContents(filepath.Join("outputs", testId, oMode, filepath.Base(p)))
-		So(err, ShouldBeNil)
-
-		f2, err := os.ReadFile(p)
-		So(err, ShouldBeNil)
-
-		equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 10, 0)
-
-		So(equalLen, ShouldBeTrue)
-		So(equalContent, ShouldBeTrue)
-	}
-
+	_resultFileComparison(
+		sk40,
+		[]string{
+			filepath.Join(sk40.RootDir, pfmFile),
+			filepath.Join(sk40.RootDir, pfmPngfile),
+		},
+		[]string{
+			filepath.Join(sk40.RootDir, "pfm", "shortspacek", pfmFile),
+			//filepath.Join(sk40.RootDir, "png", "shortpfm", pfmPngfile),
+		},
+		testId,
+		10,
+		0,
+	)
 }
 
 func runTestPrePlotProcessing(bI *batch.BInfo, sk40 *Client, id string) {
@@ -207,36 +195,19 @@ func runTestExpectedObservedPlot(bI *batch.BInfo, sk40 *Client, testId string) {
 				kSizeSuffix = "_" + k
 			}
 
-			var oMode string
-			var files = []string{}
-			switch sk40.OutputMode {
-			case Directory:
-				oMode = "dir"
-				files = []string{
+			_resultFileComparison(
+				sk40,
+				[]string{
 					filepath.Join(sk40.RootDir, bI.Identifier()+kSizeSuffix+".png"),
-				}
-			case Php:
-				oMode = "php"
-				files = []string{
+				},
+				[]string{
 					filepath.Join(sk40.RootDir, "png", kSizeFolder, bI.Identifier()+kSizeSuffix+".png"),
 					filepath.Join(sk40.RootDir, "thum", kSizeFolder, bI.Identifier()+kSizeSuffix+"_s.svg"),
-				}
-			}
-
-			for _, f := range files {
-				So(fileExists(f), ShouldBeTrue)
-
-				f1, err := internal.GetTestFileContents(filepath.Join("outputs", testId, oMode, filepath.Base(f)))
-				So(err, ShouldBeNil)
-
-				f2, err := os.ReadFile(f)
-				So(err, ShouldBeNil)
-
-				equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 0, 0)
-
-				So(equalLen, ShouldBeTrue)
-				So(equalContent, ShouldBeTrue)
-			}
+				},
+				testId,
+				0,
+				0,
+			)
 		})
 	}
 }
@@ -246,35 +217,19 @@ func runTestTotalDinucPlot(bI *batch.BInfo, sk40 *Client, testId string) {
 		err := sk40.TotalDinucPlotter(bI)
 		So(err, ShouldBeNil)
 
-		var oMode string
-		var files []string
-		switch sk40.OutputMode {
-		case Directory:
-			oMode = "dir"
-			files = append(files, filepath.Join(sk40.RootDir, bI.Identifier()+".dinuc.svg"))
-		case Php:
-			oMode = "php"
-			files = []string{
+		_resultFileComparison(
+			sk40,
+			[]string{
+				filepath.Join(sk40.RootDir, bI.Identifier()+".dinuc.svg"),
+			},
+			[]string{
 				filepath.Join(sk40.RootDir, "png", "dinuc", bI.Identifier()+".dinuc.svg"),
 				filepath.Join(sk40.RootDir, "thum", "dinuc", bI.Identifier()+".dinuc_s.svg"),
-			}
-		}
-
-		for _, f := range files {
-			So(fileExists(f), ShouldBeTrue)
-
-			f1, err := internal.GetTestFileContents(filepath.Join("outputs", testId, oMode, filepath.Base(f)))
-			So(err, ShouldBeNil)
-
-			f2, err := os.ReadFile(f)
-			So(err, ShouldBeNil)
-
-			equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 0, 0)
-
-			So(equalLen, ShouldBeTrue)
-			So(equalContent, ShouldBeTrue)
-		}
-
+			},
+			testId,
+			0,
+			0,
+		)
 	})
 }
 
@@ -283,36 +238,19 @@ func runTestKmerHeatmapPlot(bI *batch.BInfo, sk40 *Client, testId string) {
 		err := sk40.KmerHeatmapPlotter(bI)
 		So(err, ShouldBeNil)
 
-		var oMode string
-		var files []string
-		switch sk40.OutputMode {
-		case Directory:
-			oMode = "dir"
-			files = []string{
+		_resultFileComparison(
+			sk40,
+			[]string{
 				filepath.Join(sk40.RootDir, bI.Identifier()+kmerHeatmapPlot),
-			}
-		case Php:
-			oMode = "php"
-			files = []string{
+			},
+			[]string{
 				filepath.Join(sk40.RootDir, "png", "10merspace", bI.Identifier()+kmerHeatmapPlot),
 				filepath.Join(sk40.RootDir, "thum", "10merspace", bI.Identifier()+kmerHeatmapThumb),
-			}
-		}
-
-		for _, f := range files {
-			So(fileExists(f), ShouldBeTrue)
-
-			f1, err := internal.GetTestFileContents(filepath.Join("outputs", testId, oMode, filepath.Base(f)))
-			So(err, ShouldBeNil)
-
-			f2, err := os.ReadFile(f)
-			So(err, ShouldBeNil)
-
-			equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 0, 0)
-
-			So(equalLen, ShouldBeTrue)
-			So(equalContent, ShouldBeTrue)
-		}
+			},
+			testId,
+			0,
+			0,
+		)
 	})
 }
 
@@ -376,28 +314,14 @@ func runTestKmerSpace(bI *batch.BInfo, sk40 *Client, testId string) {
 
 			p := bI.SimpleIdentifier() + "_sig.seq_Kmer_summary10to10.svg"
 
-			var oMode string
-			switch sk40.OutputMode {
-			case Directory:
-				p = filepath.Join(sk40.RootDir, p)
-				oMode = "dir"
-			case Php:
-				p = filepath.Join(sk40.RootDir, "svg", "kmerspace10", p)
-				oMode = "php"
-			}
-
-			So(fileExists(p), ShouldBeTrue)
-
-			f1, err := internal.GetTestFileContents(filepath.Join("outputs", testId, oMode, filepath.Base(p)))
-			So(err, ShouldBeNil)
-
-			f2, err := os.ReadFile(p)
-			So(err, ShouldBeNil)
-
-			equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 10, 0)
-
-			So(equalLen, ShouldBeTrue)
-			So(equalContent, ShouldBeTrue)
+			_resultFileComparison(
+				sk40,
+				[]string{filepath.Join(sk40.RootDir, p)},
+				[]string{filepath.Join(sk40.RootDir, "svg", "kmerspace10", p)},
+				testId,
+				10,
+				0,
+			)
 		})
 	}
 }
@@ -432,29 +356,14 @@ func runTestAutoSeed(bI *batch.BInfo, sk40 *Client, testId string) {
 			err = sk40.AutoSeedJoin(bI, tmpDir)
 			So(err, ShouldBeNil)
 
-			p := ""
-			oMode := ""
-			switch sk40.OutputMode {
-			case Directory:
-				p = filepath.Join(sk40.RootDir, outputBaseName(bI)+".svg")
-				oMode = "dir"
-			case Php:
-				p = filepath.Join(sk40.RootDir, "svg", "totalauto_logos", outputBaseName(bI)+"_logos.svg")
-				oMode = "php"
-			}
-
-			So(fileExists(p), ShouldBeTrue)
-
-			f1, err := internal.GetTestFileContents(filepath.Join("outputs", testId, oMode, filepath.Base(p)))
-			So(err, ShouldBeNil)
-
-			f2, err := os.ReadFile(p)
-			So(err, ShouldBeNil)
-
-			equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), 10, 0)
-
-			So(equalLen, ShouldBeTrue)
-			So(equalContent, ShouldBeTrue)
+			_resultFileComparison(
+				sk40,
+				[]string{filepath.Join(sk40.RootDir, outputBaseName(bI)+".svg")},
+				[]string{filepath.Join(sk40.RootDir, "svg", "totalauto_logos", outputBaseName(bI)+"_logos.svg")},
+				testId,
+				10,
+				0,
+			)
 		})
 	}
 }
@@ -482,4 +391,32 @@ func runTempDirTests(t *testing.T, sk40 *Client) {
 		So(err, ShouldNotBeNil)
 	})
 
+}
+
+func _resultFileComparison(sk40 *Client, dirFiles, phpFiles []string, testId string, startTrim, endTrim int) {
+	var oMode string
+	var files []string
+	switch sk40.OutputMode {
+	case Directory:
+		oMode = "dir"
+		files = dirFiles
+	case Php:
+		oMode = "php"
+		files = phpFiles
+	}
+
+	for _, f := range files {
+		So(fileExists(f), ShouldBeTrue)
+
+		f1, err := internal.GetTestFileContents(filepath.Join("outputs", testId, oMode, filepath.Base(f)))
+		So(err, ShouldBeNil)
+
+		f2, err := os.ReadFile(f)
+		So(err, ShouldBeNil)
+
+		equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), startTrim, endTrim)
+
+		So(equalLen, ShouldBeTrue)
+		So(equalContent, ShouldBeTrue)
+	}
 }
