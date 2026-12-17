@@ -48,15 +48,13 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		return err
 	}
 
-	out, err = runCmd([]string{
-		"grep",
-		"-P",
-		"'\\tic\\t'",
-		sk40.findFileBySuffix(sk40PfmPreload1),
-	}, sk40.TempDir)
-	if err != nil {
-		return err
+	nout := strings.Builder{}
+	for line := range strings.SplitSeq(out, "\n") {
+		if strings.Contains(line, "\tic\t") {
+			nout.WriteString(line + "\n")
+		}
 	}
+	out = nout.String()
 
 	err = sk40.recordOutput(out, outputPath+parsedPfmPreload1)
 	if err != nil {
