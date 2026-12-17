@@ -281232,6 +281232,6 @@ Signal          	1.96	-100.00	bits
 Background      	0.63	-100.00	bits
 
 
-version spacek40 v0.173 FEB 22 2015 : command spacek40 -s -c -20N -outname=/home/ubuntu/selex-revenge/TGCGGG20NGA_AC_TGCTTTCTAGGAATTMM_m2_c4 /home/ubuntu/selex-20TB-volume/test-asks-gen/selex-data/sequence/TGCGGG20NGAAC3_sig.seq /home/ubuntu/selex-20TB-volume/test-asks-gen/selex-data/sequence/TGCGGG20NGAAC4_sig.seq 10 10 5 
+version spacek40 v0.173 FEB 22 2015 : command spacek40 -s -c -20N -outname=/home/ubuntu/selex-20TB-volume/test-asks-gen/selex-data/wr_cwd/1/3/7/c0e2853c8913720169feb44749bf6-4b970329-f332-4f0c-ae1d-21568aa703d9/cwd/TGCGGG20NGA_AC_TGCTTTCTAGGAATTMM_m2_c4 /home/ubuntu/selex-20TB-volume/test-asks-gen/selex-data/sequence/TGCGGG20NGAAC3_sig.seq /home/ubuntu/selex-20TB-volume/test-asks-gen/selex-data/sequence/TGCGGG20NGAAC4_sig.seq 10 10 5 
 
-Time: 5 seconds
+Time: 6 seconds

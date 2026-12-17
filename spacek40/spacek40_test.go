@@ -165,9 +165,25 @@ func runTestPfm(bI *batch.BInfo, sk40 *Client, testId string) {
 	)
 }
 
-func runTestPrePlotProcessing(bI *batch.BInfo, sk40 *Client, id string) {
+func runTestPrePlotProcessing(bI *batch.BInfo, sk40 *Client, testId string) {
 	err := sk40.PrePlotProcessing(bI)
 	So(err, ShouldBeNil)
+
+	pfmDataFiles := []string{
+		filepath.Join(sk40.TempDir, bI.Identifier()+sk40PfmPreload1),
+		filepath.Join(sk40.TempDir, bI.Identifier()+sk40PfmPreload2),
+		filepath.Join(sk40.TempDir, bI.Identifier()+parsedPfmPreload1),
+		filepath.Join(sk40.TempDir, bI.Identifier()+parsedPfmPreload2),
+	}
+
+	_resultFileComparison(
+		sk40,
+		pfmDataFiles,
+		pfmDataFiles,
+		testId,
+		0,
+		0,
+	)
 }
 
 func runTestExpectedObservedPlot(bI *batch.BInfo, sk40 *Client, testId string) {
