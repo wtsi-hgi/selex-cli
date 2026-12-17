@@ -48,13 +48,13 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		return err
 	}
 
-	nout := strings.Builder{}
+	nOut := strings.Builder{}
 	for line := range strings.SplitSeq(out, "\n") {
 		if strings.Contains(line, "\tic\t") {
-			nout.WriteString(line + "\n")
+			nOut.WriteString(line + "\n")
 		}
 	}
-	out = nout.String()
+	out = nOut.String()
 
 	err = sk40.recordOutput(out, outputPath+parsedPfmPreload1)
 	if err != nil {
@@ -82,22 +82,32 @@ func (sk40 *Client) PrePlotProcessing(bI *batch.BInfo) error {
 		return err
 	}
 
-	out, err = runCmd([]string{
-		"grep",
-		"sig",
-		outputPath + sk40PfmPreload2,
-		"|",
-		"sort",
-		"-n",
-		"-k4",
-		"|",
-		"tail",
-		"-n",
-		"20",
-	}, sk40.TempDir)
-	if err != nil {
-		return err
+	var sortedOut []string
+	for line := range strings.SplitSeq(out, "\n") {
+		if strings.Contains(line, "sig") && !strings.Contains(line, "GAP LENGTHS") {
+			if len(strings.Split(line, "\t")) < 4 {
+				continue
+			}
+			sortedOut = append(sortedOut, line)
+		}
 	}
+
+	slices.SortStableFunc(sortedOut, func(a, b string) int {
+		aInt, err := strconv.Atoi(strings.Split(a, "\t")[3])
+		if err != nil {
+			panic(err)
+		}
+		bInt, err := strconv.Atoi(strings.Split(b, "\t")[3])
+		if err != nil {
+			panic(err)
+		}
+
+		return aInt - bInt
+	})
+
+	out = strings.Join(sortedOut[len(sortedOut)-20:], "\n")
+
+	os.WriteFile(filepath.Join("/home/ubuntu/selex-revenge/test", filepath.Base(outputPath+parsedPfmPreload2)), []byte(out), 0644)
 
 	err = sk40.recordOutput(out, outputPath+parsedPfmPreload2)
 	if err != nil {
