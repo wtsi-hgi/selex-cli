@@ -421,17 +421,19 @@ func _resultFileComparison(sk40 *Client, dirFiles, phpFiles []string, testId str
 	}
 
 	for _, f := range files {
-		So(fileExists(f), ShouldBeTrue)
+		Convey(fmt.Sprintf("For mode %s file %s should match golden sample", oMode, filepath.Base(f)), func() {
+			So(fileExists(f), ShouldBeTrue)
 
-		f1, err := internal.GetTestFileContents(filepath.Join("outputs", testId, oMode, filepath.Base(f)))
-		So(err, ShouldBeNil)
+			f1, err := internal.GetTestFileContents(filepath.Join("outputs", testId, oMode, filepath.Base(f)))
+			So(err, ShouldBeNil)
 
-		f2, err := os.ReadFile(f)
-		So(err, ShouldBeNil)
+			f2, err := os.ReadFile(f)
+			So(err, ShouldBeNil)
 
-		equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), startTrim, endTrim)
+			equalLen, equalContent := internal.CompareFiles(string(f1), string(f2), startTrim, endTrim)
 
-		So(equalLen, ShouldBeTrue)
-		So(equalContent, ShouldBeTrue)
+			So(equalLen, ShouldBeTrue)
+			So(equalContent, ShouldBeTrue)
+		})
 	}
 }
