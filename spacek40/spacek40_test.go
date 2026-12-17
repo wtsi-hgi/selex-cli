@@ -110,7 +110,7 @@ func runTestFullLogos(bI *batch.BInfo, sk40 *Client, testId string) {
 	_, err := sk40.FullLogosCmd(bI, 200)
 	So(err, ShouldBeNil)
 
-	paths := fullLogosTestOutputs(bI, sk40)
+	paths := _fullLogosTestOutputs(bI, sk40)
 
 	for _, p := range paths {
 		So(fileExists(p), ShouldBeTrue)
@@ -158,7 +158,6 @@ func runTestPfm(bI *batch.BInfo, sk40 *Client, testId string) {
 		},
 		[]string{
 			filepath.Join(sk40.RootDir, "pfm", "shortspacek", pfmFile),
-			//filepath.Join(sk40.RootDir, "png", "shortpfm", pfmPngfile),
 		},
 		testId,
 		10,
@@ -254,55 +253,6 @@ func runTestKmerHeatmapPlot(bI *batch.BInfo, sk40 *Client, testId string) {
 	})
 }
 
-func fullLogosTestOutputs(bI *batch.BInfo, sk40 *Client) (paths []string) {
-	fnames := []string{
-		"_one_hit.svg",
-		"_dinucdep_sub_s.svg",
-		".svg",
-		"_ADM_riverlake_logo.svg",
-	}
-
-	for i, f := range fnames {
-		switch sk40.OutputMode {
-		case Directory:
-			paths = append(paths, filepath.Join(sk40.RootDir, bI.Identifier()+f))
-		case Php:
-			switch i {
-			case 0:
-				paths = append(paths, filepath.Join(
-					sk40.RootDir,
-					"png",
-					"onehit",
-					bI.Identifier()+f,
-				))
-			case 1:
-				paths = append(paths, filepath.Join(
-					sk40.RootDir,
-					"thum",
-					"dinucdep_sub",
-					bI.Identifier()+f,
-				))
-			case 2:
-				paths = append(paths, filepath.Join(
-					sk40.RootDir,
-					"svg",
-					"svg",
-					bI.Identifier()+f,
-				))
-			case 3:
-				paths = append(paths, filepath.Join(
-					sk40.RootDir,
-					"png",
-					"ADM_riverlake",
-					bI.Identifier()+f,
-				))
-			}
-		}
-	}
-
-	return
-}
-
 func runTestKmerSpace(bI *batch.BInfo, sk40 *Client, testId string) {
 	for _, c := range bI.CycleIterations() {
 		Convey("with cycle: "+c, func() {
@@ -391,6 +341,55 @@ func runTempDirTests(t *testing.T, sk40 *Client) {
 		So(err, ShouldNotBeNil)
 	})
 
+}
+
+func _fullLogosTestOutputs(bI *batch.BInfo, sk40 *Client) (paths []string) {
+	fnames := []string{
+		"_one_hit.svg",
+		"_dinucdep_sub_s.svg",
+		".svg",
+		"_ADM_riverlake_logo.svg",
+	}
+
+	for i, f := range fnames {
+		switch sk40.OutputMode {
+		case Directory:
+			paths = append(paths, filepath.Join(sk40.RootDir, bI.Identifier()+f))
+		case Php:
+			switch i {
+			case 0:
+				paths = append(paths, filepath.Join(
+					sk40.RootDir,
+					"png",
+					"onehit",
+					bI.Identifier()+f,
+				))
+			case 1:
+				paths = append(paths, filepath.Join(
+					sk40.RootDir,
+					"thum",
+					"dinucdep_sub",
+					bI.Identifier()+f,
+				))
+			case 2:
+				paths = append(paths, filepath.Join(
+					sk40.RootDir,
+					"svg",
+					"svg",
+					bI.Identifier()+f,
+				))
+			case 3:
+				paths = append(paths, filepath.Join(
+					sk40.RootDir,
+					"png",
+					"ADM_riverlake",
+					bI.Identifier()+f,
+				))
+			}
+		}
+	}
+
+	return
 }
 
 func _resultFileComparison(sk40 *Client, dirFiles, phpFiles []string, testId string, startTrim, endTrim int) {
